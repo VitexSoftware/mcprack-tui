@@ -21,9 +21,15 @@ login setup, training data, and the environment and secrets of a server.
 
 ## Connection
 
-Create an API token in the web UI. It needs the scopes for what you want to do,
-and `profile:read` so that an administrator is recognised. On the first start
-the application asks for the URL and the token.
+Users create a token in the web UI under *API tokens*, purpose *Terminal
+application (mcprack-tui)* (mcprack 1.13 or newer). It does not cover the
+*API tokens* screen or administration. For `tokens:manage` or `admin:*`, or with
+an older mcprack, use `mcprack user token create` on the server or
+`POST /api/v1/tokens`. A token needs `profile:read` so that an administrator is
+recognised. On the first start the application asks for the URL and the token.
+
+See the [documentation](https://github.com/VitexSoftware/mcprack-doc-en/blob/main/source/clients/mcprack-tui.rst)
+for the scope of each task ([česky](https://github.com/VitexSoftware/mcprack-doc-cs/blob/main/source/clients/mcprack-tui.rst)).
 
 | Priority | Source |
 | --- | --- |
