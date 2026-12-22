@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="console-application">
+  <id>cz.vitexsoftware.mcprack_tui</id>
+  <icon type="stock">mcprack-tui</icon>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>mcprack-tui</name>
+  <summary>Terminal interface for the mcprack MCP server catalog</summary>
+  <summary xml:lang="cs">Terminálové ovládání katalogu MCP serverů mcprack</summary>
+  <description>
+    <p>Control a local or remote mcprack instance from the terminal. Browse and subscribe to MCP servers, request access, set your own configuration, manage private instances, Agent Skills and API tokens, and save the client configuration.</p>
+    <p>Administrators can also manage servers, users and permissions, access requests, templates, LLM models and backends, and read the audit log.</p>
+  </description>
+  <categories>
+    <category>System</category>
+    <category>ConsoleOnly</category>
+  </categories>
+  <url type="homepage">https://github.com/VitexSoftware/mcprack-tui</url>
+  <url type="bugtracker">https://github.com/VitexSoftware/mcprack-tui/issues</url>
+  <developer id="cz.vitexsoftware">
+    <name>VitexSoftware</name>
+  </developer>
+  <provides>
+    <binary>mcprack-tui</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

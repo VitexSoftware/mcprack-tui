@@ -1,0 +1,20 @@
+Source: mcprack-tui
+Section: utils
+Priority: optional
+Maintainer: Vitex Software <info@vitexsoftware.cz>
+Build-Depends: debhelper-compat (= 13), cmake, g++, pkgconf | pkg-config, libtvision-dev, libncurses-dev | libncursesw5-dev, nlohmann-json3-dev, libcurl4-openssl-dev, gettext, python3 <!nocheck>
+Standards-Version: 4.6.2
+Homepage: https://github.com/VitexSoftware/mcprack-tui
+Rules-Requires-Root: no
+
+Package: mcprack-tui
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}, ca-certificates
+Description: terminal user interface for the mcprack MCP server catalog
+ mcprack-tui is a keyboard driven Turbo Vision application which controls a
+ local or remote mcprack instance through its REST API. It covers:
+  * the server catalog, subscriptions, access requests and own configuration
+  * private instances, Agent Skills, API tokens and client configuration
+  * LLM models and usage
+  * administration of servers, users, permissions, templates, LLM backends
+    and the audit log, for administrators

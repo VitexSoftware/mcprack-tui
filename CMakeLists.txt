@@ -1,0 +1,82 @@
+cmake_minimum_required(VERSION 3.16)
+project(mcprack-tui VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+include(GNUInstallDirs)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TVISION REQUIRED IMPORTED_TARGET tvision)
+pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl>=7.66)
+find_package(nlohmann_json REQUIRED)
+find_package(Intl REQUIRED)
+find_program(MSGFMT_EXECUTABLE msgfmt REQUIRED)
+
+set(MCPRACK_TUI_LOCALEDIR "${CMAKE_INSTALL_FULL_LOCALEDIR}" CACHE PATH
+    "Directory the .mo catalogs are loaded from at runtime")
+set(MO_FILES "")
+foreach(lang cs)
+    set(po_file "${CMAKE_SOURCE_DIR}/po/${lang}.po")
+    # Next to the binary, so that an uninstalled build is translated too.
+    set(mo_dir "${CMAKE_BINARY_DIR}/locale/${lang}/LC_MESSAGES")
+    set(mo_file "${mo_dir}/mcprack-tui.mo")
+    file(MAKE_DIRECTORY "${mo_dir}")
+    add_custom_command(OUTPUT "${mo_file}"
+        COMMAND "${MSGFMT_EXECUTABLE}" --check -o "${mo_file}" "${po_file}"
+        DEPENDS "${po_file}")
+    list(APPEND MO_FILES "${mo_file}")
+    install(FILES "${mo_file}" DESTINATION "${CMAKE_INSTALL_LOCALEDIR}/${lang}/LC_MESSAGES")
+endforeach()
+add_custom_target(translations ALL DEPENDS ${MO_FILES})
+
+# Everything that does not need a terminal; shared with the tests.
+add_library(core STATIC
+    source/ApiClient.cpp
+    source/Fields.cpp
+    source/Settings.cpp
+    source/Util.cpp
+    source/i18n.cpp
+)
+target_include_directories(core PUBLIC include ${Intl_INCLUDE_DIRS})
+target_link_libraries(core PUBLIC PkgConfig::CURL nlohmann_json::nlohmann_json ${Intl_LIBRARIES})
+target_compile_options(core PUBLIC -Wall -Wextra)
+target_compile_definitions(core PUBLIC
+    MCPRACK_TUI_LOCALEDIR="${MCPRACK_TUI_LOCALEDIR}"
+    MCPRACK_TUI_GETTEXT_DOMAIN="mcprack-tui"
+    MCPRACK_TUI_VERSION="${PROJECT_VERSION}"
+)
+
+add_executable(mcprack-tui
+    source/main.cpp
+    source/AboutView.cpp
+    source/AppButton.cpp
+    source/AppShell.cpp
+    source/AppStatusLine.cpp
+    source/Dialogs.cpp
+    source/EntityDetailView.cpp
+    source/EntityListView.cpp
+    source/EntityRegistry.cpp
+    source/FormDialog.cpp
+    source/Operations.cpp
+    source/SimpleListViewer.cpp
+    source/StatusView.cpp
+    source/WindowColors.cpp
+)
+target_link_libraries(mcprack-tui PRIVATE core PkgConfig::TVISION)
+add_dependencies(mcprack-tui translations)
+install(TARGETS mcprack-tui RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_executable(core-check tests/core_check.cpp)
+    target_link_libraries(core-check PRIVATE core)
+    add_test(NAME core COMMAND core-check)
+    add_test(NAME api COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tests/run_api_check.py" $<TARGET_FILE:core-check>)
+    set_tests_properties(core api PROPERTIES TIMEOUT 60)
+endif()

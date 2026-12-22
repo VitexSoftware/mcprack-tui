@@ -1,0 +1,842 @@
+# Czech translation of mcprack-tui.
+msgid ""
+msgstr ""
+"Project-Id-Version: mcprack-tui 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 21:24+0100\n"
+"PO-Revision-Date: 2026-12-22 21:00+0100\n"
+"Last-Translator: Vitex Software <info@vitexsoftware.cz>\n"
+"Language-Team: Czech <info@vitexsoftware.cz>\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "About"
+msgstr "O aplikaci"
+
+msgid "Space opens the link in a browser."
+msgstr "Mezerník otevře odkaz v prohlížeči."
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "The answer is too large."
+msgstr "Odpověď je příliš velká."
+
+msgid "The change may have been carried out anyway - refresh before trying again."
+msgstr "Změna se přesto mohla provést - než to zkusíte znovu, obnovte data."
+
+msgid "The server did not answer with JSON. Is the URL really a mcprack instance?"
+msgstr "Server neodpověděl ve formátu JSON. Vede URL opravdu na instanci mcprack?"
+
+msgid "The server answered with a redirect, which is not followed because the API token must not leave the configured host. Correct MCPRACK_URL."
+msgstr "Server odpověděl přesměrováním. To se nenásleduje, protože API token nesmí opustit nastavený server. Opravte MCPRACK_URL."
+
+msgid "The server refused the request."
+msgstr "Server požadavek odmítl."
+
+msgid "The API token is invalid, expired or revoked."
+msgstr "API token je neplatný, vypršel nebo byl zneplatněn."
+
+msgid "Try again in (seconds):"
+msgstr "Zkuste to znovu za (sekund):"
+
+msgid "The server returned an unexpected answer."
+msgstr "Server vrátil neočekávanou odpověď."
+
+msgid "~M~CPrack"
+msgstr "~M~CPrack"
+
+msgid "~S~tatus"
+msgstr "~S~tav"
+
+msgid "~C~onnection..."
+msgstr "~P~řipojení..."
+
+msgid "E~x~it"
+msgstr "~K~onec"
+
+msgid "~C~atalog"
+msgstr "~K~atalog"
+
+msgid "MCP ~s~ervers"
+msgstr "MCP ~s~ervery"
+
+msgid "Private ~i~nstances"
+msgstr "Soukromé ~i~nstance"
+
+msgid "Access ~r~equests"
+msgstr "Žád~o~sti o přístup"
+
+msgid "Agent S~k~ills"
+msgstr "~D~ovednosti agentů"
+
+msgid "~C~lient configuration..."
+msgstr "~K~onfigurace klienta..."
+
+msgid "API ~t~okens"
+msgstr "API ~t~okeny"
+
+msgid "~L~LM"
+msgstr "~L~LM"
+
+msgid "~M~odels"
+msgstr "~M~odely"
+
+msgid "My ~u~sage..."
+msgstr "Moje s~p~otřeba..."
+
+msgid "~A~dministration"
+msgstr "~S~práva"
+
+msgid "~S~ervers"
+msgstr "~S~ervery"
+
+msgid "~U~sers"
+msgstr "~U~živatelé"
+
+msgid "~T~emplates"
+msgstr "Šab~l~ony"
+
+msgid "LLM ~m~odels"
+msgstr "LLM ~m~odely"
+
+msgid "LLM ~b~ackends"
+msgstr "LLM ~b~ackendy"
+
+msgid "LLM usa~g~e..."
+msgstr "LLM s~p~otřeba..."
+
+msgid "~A~udit log"
+msgstr "Audit ~z~áznam"
+
+msgid "~W~indow"
+msgstr "~O~kna"
+
+msgid "~T~ile"
+msgstr "~D~laždice"
+
+msgid "C~a~scade"
+msgstr "~K~askáda"
+
+msgid "~M~inimize all"
+msgstr "~M~inimalizovat vše"
+
+msgid "~R~estore"
+msgstr "~O~bnovit"
+
+msgid "~N~ext"
+msgstr "Da~l~ší"
+
+msgid "~Z~oom"
+msgstr "~Z~většit"
+
+msgid "~C~lose"
+msgstr "Za~v~řít"
+
+msgid "Close a~l~l"
+msgstr "Zavřít vš~e~"
+
+msgid "~H~elp"
+msgstr "~N~ápověda"
+
+msgid "~A~bout"
+msgstr "O ~a~plikaci"
+
+msgid "Language: ~S~ystem"
+msgstr "Jazyk: ~s~ystémový"
+
+msgid "~Alt-X~ Exit"
+msgstr "~Alt-X~ Konec"
+
+msgid "~F10~ Menu"
+msgstr "~F10~ Menu"
+
+msgid "~F2~ Actions"
+msgstr "~F2~ Akce"
+
+msgid "(empty)"
+msgstr "(prázdné)"
+
+msgid "~Y~es"
+msgstr "~A~no"
+
+msgid "~N~o"
+msgstr "~N~e"
+
+msgid "~O~K"
+msgstr "~O~K"
+
+msgid "~S~ave to file"
+msgstr "~U~ložit do souboru"
+
+msgid "Save to file"
+msgstr "Uložit do souboru"
+
+msgid "File"
+msgstr "Soubor"
+
+msgid "The file exists. Its whole content will be replaced, not merged. Continue?"
+msgstr "Soubor existuje. Celý jeho obsah se nahradí, neslučuje se. Pokračovat?"
+
+msgid "Saved, readable only by you:"
+msgstr "Uloženo, číst jej můžete jen vy:"
+
+msgid "Choose an item"
+msgstr "Vyberte položku"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "~S~ave"
+msgstr "~U~ložit"
+
+msgid "~A~ll"
+msgstr "~V~še"
+
+msgid "~N~one"
+msgstr "~N~ic"
+
+msgid "Space switches the item"
+msgstr "Mezerník přepíná položku"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Information"
+msgstr "Informace"
+
+msgid "Confirm"
+msgstr "Potvrzení"
+
+msgid "There is nothing to choose from."
+msgstr "Není z čeho vybírat."
+
+msgid "Refresh"
+msgstr "Obnovit"
+
+msgid "Edit"
+msgstr "Upravit"
+
+msgid "Actions"
+msgstr "Akce"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "Apply"
+msgstr "Použít"
+
+msgid "New"
+msgstr "Nový"
+
+msgid "Delete"
+msgstr "Smazat"
+
+msgid "Prev"
+msgstr "Předch."
+
+msgid "Next"
+msgstr "Další"
+
+msgid "Loading..."
+msgstr "Načítám..."
+
+msgid "page"
+msgstr "strana"
+
+msgid "(filter: this page only)"
+msgstr "(filtr: jen tato strana)"
+
+msgid "yes"
+msgstr "ano"
+
+msgid "Subscribe / unsubscribe"
+msgstr "Odebírat / neodebírat"
+
+msgid "Configure..."
+msgstr "Konfigurovat..."
+
+msgid "Reset configuration to defaults"
+msgstr "Vrátit výchozí konfiguraci"
+
+msgid "MCP server catalog"
+msgstr "Katalog MCP serverů"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Subscr."
+msgstr "Odběr"
+
+msgid "Allowed"
+msgstr "Povolen"
+
+msgid "Enabled"
+msgstr "Zapnutý"
+
+msgid "Own cfg"
+msgstr "Vlastní"
+
+msgid "Request"
+msgstr "Žádost"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Label"
+msgstr "Popisek"
+
+msgid "Request access"
+msgstr "Požádat o přístup"
+
+msgid "Create private instance..."
+msgstr "Vytvořit soukromou instanci..."
+
+msgid "My private instances"
+msgstr "Moje soukromé instance"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Delete the private instance {name} with its configuration and credentials?"
+msgstr "Smazat soukromou instanci {name} včetně konfigurace a přihlašovacích údajů?"
+
+msgid "My access requests"
+msgstr "Moje žádosti o přístup"
+
+msgid "Status"
+msgstr "Stav"
+
+msgid "Requested"
+msgstr "Požádáno"
+
+msgid "Resolved"
+msgstr "Vyřízeno"
+
+msgid "Agent Skills"
+msgstr "Dovednosti agentů"
+
+msgid "Selected"
+msgstr "Vybráno"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Select / unselect"
+msgstr "Vybrat / zrušit výběr"
+
+msgid "My API tokens"
+msgstr "Moje API tokeny"
+
+msgid "Prefix"
+msgstr "Prefix"
+
+msgid "Revoked"
+msgstr "Zneplatněn"
+
+msgid "Expires"
+msgstr "Platí do"
+
+msgid "Last used"
+msgstr "Použit"
+
+msgid "Scopes"
+msgstr "Oprávnění"
+
+msgid "Revoke the API token {name} ({prefix})? Everything that uses it stops working. If it is the token of this application, you will be disconnected."
+msgstr "Zneplatnit API token {name} ({prefix})? Vše, co jej používá, přestane fungovat. Pokud jde o token této aplikace, budete odpojeni."
+
+msgid "Comma separated. * means an unrestricted token."
+msgstr "Oddělená čárkou. * znamená token bez omezení."
+
+msgid "Expires in days"
+msgstr "Platnost (dny)"
+
+msgid "Empty = the server's default."
+msgstr "Prázdné = výchozí hodnota serveru."
+
+msgid "New API token"
+msgstr "Nový API token"
+
+msgid "Copy the token now, it is never shown again:"
+msgstr "Token si teď zkopírujte, znovu se už nezobrazí:"
+
+msgid "LLM models"
+msgstr "LLM modely"
+
+msgid "Default"
+msgstr "Výchozí"
+
+msgid "Context"
+msgstr "Kontext"
+
+msgid "In $/1M"
+msgstr "Vst. $/1M"
+
+msgid "Out $/1M"
+msgstr "Výs. $/1M"
+
+msgid "Vision"
+msgstr "Obraz"
+
+msgid "Servers"
+msgstr "Servery"
+
+msgid "Transport"
+msgstr "Transport"
+
+msgid "Installed"
+msgstr "Instalace"
+
+msgid "Delete the server {name}? Its settings, credentials and all private instances of the users will be lost."
+msgstr "Smazat server {name}? Přijdete o jeho nastavení, přihlašovací údaje i všechny soukromé instance uživatelů."
+
+msgid "Command"
+msgstr "Příkaz"
+
+msgid "Program started for each user (stdio)."
+msgstr "Program spouštěný pro každého uživatele (stdio)."
+
+msgid "Arguments"
+msgstr "Argumenty"
+
+msgid "JSON array, e.g. [\"--port\", \"80\"]"
+msgstr "Pole JSON, např. [\"--port\", \"80\"]"
+
+msgid "Network server (http, sse)."
+msgstr "Síťový server (http, sse)."
+
+msgid "Users may configure"
+msgstr "Uživatel smí nastavit"
+
+msgid "Auth header"
+msgstr "Hlavička přihlášení"
+
+msgid "Auth key"
+msgstr "Klíč přihlášení"
+
+msgid "Configuration key with the credential."
+msgstr "Konfigurační klíč s přihlašovacím údajem."
+
+msgid "Timeout (s)"
+msgstr "Časový limit (s)"
+
+msgid "Tool prefix"
+msgstr "Prefix nástrojů"
+
+msgid "Changing it renames every tool of this server for all clients."
+msgstr "Změna přejmenuje všechny nástroje serveru u všech klientů."
+
+msgid "Enable / disable"
+msgstr "Zapnout / vypnout"
+
+msgid "Disable the server {name} for all users?"
+msgstr "Vypnout server {name} všem uživatelům?"
+
+msgid "Users"
+msgstr "Uživatelé"
+
+msgid "Username"
+msgstr "Uživatel"
+
+msgid "Active"
+msgstr "Aktivní"
+
+msgid "Admin"
+msgstr "Správce"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Full name"
+msgstr "Celé jméno"
+
+msgid "Delete the user {username} with all their private instances, credentials and tokens?"
+msgstr "Smazat uživatele {username} včetně soukromých instancí, přihlašovacích údajů a tokenů?"
+
+msgid "Web chat allowed"
+msgstr "Povolen webový chat"
+
+msgid "Chat file quota (MB)"
+msgstr "Kvóta souborů chatu (MB)"
+
+msgid "Chat history (days)"
+msgstr "Historie chatu (dny)"
+
+msgid "Password"
+msgstr "Heslo"
+
+msgid "Administrator"
+msgstr "Správce"
+
+msgid "Disabling stops the user's MCP servers."
+msgstr "Vypnutí zastaví MCP servery uživatele."
+
+msgid "New password"
+msgstr "Nové heslo"
+
+msgid "Local accounts only. Empty = no change."
+msgstr "Jen místní účty. Prázdné = beze změny."
+
+msgid "Allowed servers..."
+msgstr "Povolené servery..."
+
+msgid "Subscribed servers..."
+msgstr "Odebírané servery..."
+
+msgid "Apply template..."
+msgstr "Použít šablonu..."
+
+msgid "Configure a server for the user..."
+msgstr "Konfigurovat server uživateli..."
+
+msgid "Reset a server's configuration..."
+msgstr "Vrátit výchozí konfiguraci serveru..."
+
+msgid "Client configuration..."
+msgstr "Konfigurace klienta..."
+
+msgid "Revoke all tokens"
+msgstr "Zneplatnit všechny tokeny"
+
+msgid "Revoke all proxy URLs, API and OAuth tokens of {username} and stop their MCP servers? Every client must be configured again."
+msgstr "Zneplatnit všechny proxy URL, API a OAuth tokeny uživatele {username} a zastavit jeho MCP servery? Každého klienta bude nutné znovu nastavit."
+
+msgid "Done."
+msgstr "Hotovo."
+
+msgid "Access requests"
+msgstr "Žádosti o přístup"
+
+msgid "Approve"
+msgstr "Schválit"
+
+msgid "Allow {username} to use the server {server_name}?"
+msgstr "Povolit uživateli {username} server {server_name}?"
+
+msgid "Deny"
+msgstr "Zamítnout"
+
+msgid "Deny {username} the server {server_name}?"
+msgstr "Zamítnout uživateli {username} server {server_name}?"
+
+msgid "Configuration templates"
+msgstr "Konfigurační šablony"
+
+msgid "Servers of the template..."
+msgstr "Servery šablony..."
+
+msgid "Private instances of all users"
+msgstr "Soukromé instance všech uživatelů"
+
+msgid "Owner"
+msgstr "Vlastník"
+
+msgid "Delete the instance {name} of the user {owner} with its configuration and credentials?"
+msgstr "Smazat instanci {name} uživatele {owner} včetně konfigurace a přihlašovacích údajů?"
+
+msgid "LLM models (admin)"
+msgstr "LLM modely (správa)"
+
+msgid "Provider"
+msgstr "Poskytovatel"
+
+msgid "Upstream model"
+msgstr "Model na serveru"
+
+msgid "USD per 1M tokens. A manual price switches automatic prices off."
+msgstr "USD za 1M tokenů. Ruční cena vypne automatické ceny."
+
+msgid "Display name"
+msgstr "Zobrazovaný název"
+
+msgid "To change it, set another model as the default."
+msgstr "Změníte jej nastavením jiného modelu jako výchozího."
+
+msgid "Context window"
+msgstr "Kontextové okno"
+
+msgid "Max. input tokens"
+msgstr "Max. vstupních tokenů"
+
+msgid "Max. output tokens"
+msgstr "Max. výstupních tokenů"
+
+msgid "Input price"
+msgstr "Cena vstupu"
+
+msgid "Output price"
+msgstr "Cena výstupu"
+
+msgid "Cached input price"
+msgstr "Cena vstupu z cache"
+
+msgid "Automatic price"
+msgstr "Automatická cena"
+
+msgid "Reasoning efforts"
+msgstr "Úrovně uvažování"
+
+msgid "Thinking can be off"
+msgstr "Uvažování lze vypnout"
+
+msgid "Order"
+msgstr "Pořadí"
+
+msgid "LLM backends"
+msgstr "LLM backendy"
+
+msgid "Priority"
+msgstr "Priorita"
+
+msgid "Running"
+msgstr "Běží"
+
+msgid "Limit"
+msgstr "Limit"
+
+msgid "Last error"
+msgstr "Poslední chyba"
+
+msgid "API key"
+msgstr "API klíč"
+
+msgid "Empty = no change."
+msgstr "Prázdné = beze změny."
+
+msgid "Parallel requests"
+msgstr "Souběžných požadavků"
+
+msgid "Audit log"
+msgstr "Audit záznam"
+
+msgid "Time"
+msgstr "Čas"
+
+msgid "Action"
+msgstr "Akce"
+
+msgid "Result"
+msgstr "Výsledek"
+
+msgid "User"
+msgstr "Uživatel"
+
+msgid "Message"
+msgstr "Zpráva"
+
+msgid "Errors only"
+msgstr "Jen chyby"
+
+msgid "new"
+msgstr "nový"
+
+msgid "a value is required"
+msgstr "hodnota je povinná"
+
+msgid "invalid value"
+msgstr "neplatná hodnota"
+
+msgid "~P~revious"
+msgstr "~P~ředchozí"
+
+msgid "Ne~x~t"
+msgstr "~D~alší"
+
+msgid "F2: choices"
+msgstr "F2: nabídka"
+
+msgid "Too long to be edited here; it stays unchanged."
+msgstr "Pro úpravu zde je hodnota příliš dlouhá; zůstane beze změny."
+
+msgid "Configuration:"
+msgstr "Konfigurace:"
+
+msgid "Default:"
+msgstr "Výchozí:"
+
+msgid "This server declares no configuration keys."
+msgstr "Tento server neuvádí žádné konfigurační klíče."
+
+msgid "Keys marked + already have a value, which is not shown. Saving replaces the whole configuration: enter every value you want to keep."
+msgstr "Klíče označené + už hodnotu mají, ale nezobrazuje se. Uložení nahradí celou konfiguraci: zadejte všechny hodnoty, které chcete zachovat."
+
+msgid "Enter at least one value. To return to the defaults use the reset action."
+msgstr "Zadejte alespoň jednu hodnotu. K výchozímu nastavení se vrátíte akcí obnovení."
+
+msgid "These configured keys were left empty and will be REMOVED:"
+msgstr "Tyto nastavené klíče zůstaly prázdné a budou ODSTRANĚNY:"
+
+msgid "Continue?"
+msgstr "Pokračovat?"
+
+msgid "Delete the individual configuration of this server, including its credentials, and return to the defaults?"
+msgstr "Smazat individuální konfiguraci tohoto serveru včetně přihlašovacích údajů a vrátit se k výchozí?"
+
+msgid "Private instance of"
+msgstr "Soukromá instance serveru"
+
+msgid "Short name"
+msgstr "Krátký název"
+
+msgid "Letters, digits and dashes."
+msgstr "Písmena, číslice a pomlčky."
+
+msgid "Subscribe"
+msgstr "Odebírat"
+
+msgid "Client application"
+msgstr "Klientská aplikace"
+
+msgid "One aggregate URL for all servers"
+msgstr "Jedna společná URL pro všechny servery"
+
+msgid "One URL per server"
+msgstr "Samostatná URL pro každý server"
+
+msgid "Mode"
+msgstr "Režim"
+
+msgid "Access tokens are hidden here (***); the saved file contains them."
+msgstr "Přístupové tokeny jsou zde skryté (***); uložený soubor je obsahuje."
+
+msgid "LLM usage of all users"
+msgstr "Spotřeba LLM všech uživatelů"
+
+msgid "My LLM usage"
+msgstr "Moje spotřeba LLM"
+
+msgid "Month"
+msgstr "Měsíc"
+
+msgid "Group by"
+msgstr "Seskupit podle"
+
+msgid "Calls"
+msgstr "Volání"
+
+msgid "Input tok."
+msgstr "Vstup tok."
+
+msgid "Output tok."
+msgstr "Výstup tok."
+
+msgid "Total"
+msgstr "Celkem"
+
+msgid "This user has no explicit permissions yet; the server's default applies. Saving creates a rule for every server."
+msgstr "Uživatel zatím nemá výslovná oprávnění, platí výchozí nastavení serveru. Uložením vznikne pravidlo pro každý server."
+
+msgid "Allowed servers:"
+msgstr "Povolené servery:"
+
+msgid "Subscribed servers:"
+msgstr "Odebírané servery:"
+
+msgid "Some servers were not subscribed because the user is not allowed to use them."
+msgstr "Některé servery se nepřidaly, protože je uživatel nesmí používat."
+
+msgid "Template"
+msgstr "Šablona"
+
+msgid "Replace the user's permissions and subscriptions with this template? Individual credentials are kept."
+msgstr "Nahradit oprávnění a odběry uživatele touto šablonou? Individuální přihlašovací údaje zůstanou."
+
+msgid "allowed servers"
+msgstr "povolené servery"
+
+msgid "subscribed servers"
+msgstr "odebírané servery"
+
+msgid "Connection to mcprack"
+msgstr "Připojení k mcprack"
+
+msgid "mcprack URL"
+msgstr "URL mcpracku"
+
+msgid "API token"
+msgstr "API token"
+
+msgid "Create it in the web UI: user menu, API tokens. Empty keeps the current token for the same URL."
+msgstr "Vytvoříte jej ve webu: uživatelské menu, API tokeny. Prázdné ponechá token pro stejnou URL."
+
+msgid "Allow plain http"
+msgstr "Povolit nešifrované http"
+
+msgid "Only on a trusted private network: the token travels unencrypted."
+msgstr "Jen v důvěryhodné privátní síti: token putuje nešifrovaně."
+
+msgid "Save the connection anyway?"
+msgstr "Přesto připojení uložit?"
+
+msgid "The mcprack URL and an API token are required."
+msgstr "Je třeba zadat URL mcpracku a API token."
+
+msgid "The API token contains invalid characters."
+msgstr "API token obsahuje neplatné znaky."
+
+msgid "The mcprack URL must look like https://mcprack.example.com"
+msgstr "URL mcpracku má mít tvar https://mcprack.example.com"
+
+msgid "Refusing to send the API token over plain http. Use https, or allow insecure http (MCPRACK_ALLOW_INSECURE=1) on a trusted private network."
+msgstr "API token se neodešle přes nešifrované http. Použijte https, nebo v důvěryhodné privátní síti http povolte (MCPRACK_ALLOW_INSECURE=1)."
+
+msgid "mcprack status"
+msgstr "Stav mcprack"
+
+msgid "Connection..."
+msgstr "Připojení..."
+
+msgid "Role"
+msgstr "Role"
+
+msgid "Two-factor login"
+msgstr "Dvoufázové přihlášení"
+
+msgid "MCP servers"
+msgstr "MCP servery"
+
+msgid "Recommended client"
+msgstr "Doporučený klient"
+
+msgid "Recommended LLM"
+msgstr "Doporučené LLM"
+
+msgid "administrator"
+msgstr "správce"
+
+msgid "user"
+msgstr "uživatel"
+
+msgid "on"
+msgstr "zapnuto"
+
+msgid "off"
+msgstr "vypnuto"
+
+msgid "Pending requests"
+msgstr "Čekající žádosti"
+
+msgid "subscribed"
+msgstr "odebíráno"
+
+msgid "allowed"
+msgstr "povoleno"
+
+msgid "in the catalog"
+msgstr "v katalogu"
+
+msgid ""
+"Settings are read from MCPRACK_URL and MCPRACK_TOKEN, ~/.config/mcprack/client.env and\n"
+"/etc/mcprack/client.env. With --envfile only that file is used."
+msgstr ""
+"Nastavení se čte z MCPRACK_URL a MCPRACK_TOKEN, ~/.config/mcprack/client.env a\n"
+"/etc/mcprack/client.env. S volbou --envfile se použije jen daný soubor."
+
+msgid "unknown option:"
+msgstr "neznámá volba:"
+
+msgid "a terminal is required"
+msgstr "je potřeba terminál"

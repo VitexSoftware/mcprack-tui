@@ -1,0 +1,247 @@
+#include "mcpracktui/Util.h"
+
+#include <algorithm>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <locale>
+#include <sstream>
+#include <vector>
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+namespace mcpracktui {
+
+namespace fs = std::filesystem;
+
+nlohmann::json jsonAt(const nlohmann::json &obj, const std::string &path) {
+    if (!path.empty() && path[0] == '/') {
+        const nlohmann::json::json_pointer ptr(path);
+        return obj.contains(ptr) ? obj.at(ptr) : nlohmann::json();
+    }
+    if (obj.is_object()) {
+        const auto it = obj.find(path);
+        if (it != obj.end()) {
+            return *it;
+        }
+    }
+    return {};
+}
+
+std::string jsonToString(const nlohmann::json &v) {
+    if (v.is_null()) {
+        return {};
+    }
+    if (v.is_string()) {
+        return v.get<std::string>();
+    }
+    if (v.is_number_float()) {
+        std::ostringstream out; // always a decimal point, whatever the locale
+        out.imbue(std::locale::classic());
+        out.precision(10);
+        out << v.get<double>();
+        return out.str();
+    }
+    return v.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+
+bool jsonToBool(const nlohmann::json &obj, const std::string &path, bool fallback) {
+    const auto v = jsonAt(obj, path);
+    return v.is_boolean() ? v.get<bool>() : fallback;
+}
+
+int jsonToInt(const nlohmann::json &obj, const std::string &path, int fallback) {
+    const auto v = jsonAt(obj, path);
+    return v.is_number_integer() ? v.get<int>() : fallback;
+}
+
+std::string sanitize(const std::string &text) {
+    std::string out;
+    out.reserve(text.size());
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const auto c = static_cast<unsigned char>(text[i]);
+        if (c < 0x20 || c == 0x7f) {
+            out.push_back(' ');
+        } else if (c == 0xC2 && i + 1 < text.size() && static_cast<unsigned char>(text[i + 1]) >= 0x80 &&
+                   static_cast<unsigned char>(text[i + 1]) < 0xA0) {
+            out.push_back(' '); // C1 control character (U+0080..U+009F)
+            ++i;
+        } else {
+            out.push_back(text[i]);
+        }
+    }
+    return out;
+}
+
+std::string trim(const std::string &text) {
+    const char *ws = " \t\r\n";
+    const auto b = text.find_first_not_of(ws);
+    return b == std::string::npos ? std::string() : text.substr(b, text.find_last_not_of(ws) - b + 1);
+}
+
+std::string urlEncode(const std::string &text) {
+    static const char *hex = "0123456789ABCDEF";
+    std::string out;
+    for (const char ch : text) {
+        const auto c = static_cast<unsigned char>(ch);
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' ||
+            c == '.' || c == '~') {
+            out.push_back(ch);
+        } else {
+            out.push_back('%');
+            out.push_back(hex[c >> 4]);
+            out.push_back(hex[c & 15]);
+        }
+    }
+    return out;
+}
+
+std::string expandPath(const std::string &pathTemplate, const nlohmann::json &row) {
+    std::string out;
+    std::size_t pos = 0;
+    while (pos < pathTemplate.size()) {
+        const auto open = pathTemplate.find('{', pos);
+        const auto close = open == std::string::npos ? open : pathTemplate.find('}', open);
+        if (close == std::string::npos) {
+            break;
+        }
+        out += pathTemplate.substr(pos, open - pos);
+        out += urlEncode(jsonToString(jsonAt(row, pathTemplate.substr(open + 1, close - open - 1))));
+        pos = close + 1;
+    }
+    return out + pathTemplate.substr(pos);
+}
+
+namespace {
+
+std::string maskUrl(const std::string &url) {
+    const auto scheme = url.find("://");
+    if (scheme == std::string::npos) {
+        return url;
+    }
+    std::string out = url.substr(0, scheme + 3);
+    std::size_t pos = scheme + 3;
+    bool host = true;
+    while (pos <= url.size()) {
+        const auto end = std::min(url.find_first_of("/?&", pos), url.size());
+        const std::string part = url.substr(pos, end - pos);
+        out += (!host && part.size() >= 20) ? "***" : part;
+        if (end < url.size()) {
+            out.push_back(url[end]);
+        }
+        host = false;
+        pos = end + 1;
+    }
+    return out;
+}
+
+nlohmann::json maskNode(const nlohmann::json &node, bool secretValues) {
+    if (node.is_object()) {
+        nlohmann::json out = nlohmann::json::object();
+        for (auto it = node.begin(); it != node.end(); ++it) {
+            out[it.key()] = maskNode(it.value(), secretValues || it.key() == "headers" || it.key() == "env");
+        }
+        return out;
+    }
+    if (node.is_array()) {
+        nlohmann::json out = nlohmann::json::array();
+        for (const auto &item : node) {
+            out.push_back(maskNode(item, secretValues));
+        }
+        return out;
+    }
+    if (node.is_string()) {
+        const auto text = node.get<std::string>();
+        if (secretValues) {
+            // "${MCPRACK_TOKEN}" is a reference, not a credential.
+            const bool reference = text.find("${") != std::string::npos || text.find("{env:") != std::string::npos;
+            return reference ? text : std::string("***");
+        }
+        return maskUrl(text);
+    }
+    return node;
+}
+
+} // namespace
+
+nlohmann::json maskSecrets(const nlohmann::json &config) {
+    return maskNode(config, false);
+}
+
+std::string expandHome(const std::string &path) {
+    const char *home = std::getenv("HOME");
+    if (home != nullptr && (path == "~" || path.compare(0, 2, "~/") == 0)) {
+        return home + path.substr(1);
+    }
+    return path;
+}
+
+std::string defaultExportPath(const std::string &filename) {
+    // The name comes from the server: never let it choose the directory.
+    std::string name = sanitize(fs::path(filename).filename().string());
+    if (name.empty() || name == "." || name == "..") {
+        name = "mcprack.json";
+    }
+    const char *xdg = std::getenv("XDG_STATE_HOME");
+    const std::string base = (xdg != nullptr && xdg[0] != '\0') ? xdg : expandHome("~/.local/state");
+    return base + "/mcprack/" + name;
+}
+
+std::string writePrivateFile(const std::string &path, const std::string &content) {
+    std::error_code ec;
+    fs::path target = path;
+    if (fs::is_symlink(target, ec)) {
+        target = fs::weakly_canonical(target, ec);
+        if (ec) {
+            return ec.message();
+        }
+    }
+    if (fs::is_directory(target, ec)) {
+        return std::strerror(EISDIR);
+    }
+    if (target.has_parent_path()) {
+        fs::create_directories(target.parent_path(), ec);
+        if (ec) {
+            return ec.message();
+        }
+    }
+    std::string tmp = target.string() + ".XXXXXX";
+    std::vector<char> name(tmp.begin(), tmp.end());
+    name.push_back('\0');
+    const int fd = ::mkstemp(name.data()); // created 0600
+    if (fd < 0) {
+        return std::strerror(errno);
+    }
+    std::size_t done = 0;
+    int error = 0;
+    while (done < content.size()) {
+        const ssize_t n = ::write(fd, content.data() + done, content.size() - done);
+        if (n < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            error = errno;
+            break;
+        }
+        done += static_cast<std::size_t>(n);
+    }
+    if (error == 0 && ::fsync(fd) != 0) {
+        error = errno;
+    }
+    if (::close(fd) != 0 && error == 0) {
+        error = errno;
+    }
+    if (error == 0 && ::rename(name.data(), target.c_str()) != 0) {
+        error = errno;
+    }
+    if (error != 0) {
+        ::unlink(name.data());
+        return std::strerror(error);
+    }
+    return {};
+}
+
+} // namespace mcpracktui
