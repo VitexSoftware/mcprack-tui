@@ -7,7 +7,7 @@ String[] architectures = ['amd64', 'arm64']
 String[] distributions = [
     'debian:bookworm',
     'debian:trixie',
-    // 'debian:forky', // Disabled: not yet supported across the build matrix.
+    'debian:forky',
     'ubuntu:jammy',
     'ubuntu:noble',
 ]

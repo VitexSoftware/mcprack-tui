@@ -26,6 +26,34 @@ class Fake(BaseHTTPRequestHandler):
         if status != 204:
             self.wfile.write(raw)
 
+    def llm(self, body):
+        """The LLM gateway: the model name picks the behaviour."""
+        model = json.loads(body).get("model", "")
+        if model in ("denied", "missing"):
+            status = 403 if model == "denied" else 404
+            return self.reply(status, {"error": {"message": f"model {model}", "type": "x", "code": model}})
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+        def send(data):
+            self.wfile.write(f"data: {data}\n\n".encode())
+            self.wfile.flush()
+
+        def delta(text):
+            send(json.dumps({"choices": [{"delta": {"content": text}}]}))
+
+        delta("Ahoj ")
+        if model == "dropped":
+            return
+        for _ in range(3):
+            time.sleep(0.4)  # longer in total than the client's timeout
+            delta(model + " ")
+        send(json.dumps({"choices": [{"delta": {}, "finish_reason": "stop"}]}))
+        send("[DONE]")
+
     def handle_any(self):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
         parts = urlsplit(self.path)
@@ -34,6 +62,8 @@ class Fake(BaseHTTPRequestHandler):
             return self.reply(503, {"status": "degraded", "had_token": had})
         if self.headers.get("Authorization") != "Bearer mcr_test":
             return self.reply(401, {"error": {"code": "unauthorized", "message": "no token"}})
+        if parts.path == "/llm/v1/chat/completions":
+            return self.llm(body)
         path = parts.path.removeprefix("/api/v1")
         page = int(parse_qs(parts.query).get("page", ["1"])[0])
         if path == "/me":

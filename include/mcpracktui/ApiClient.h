@@ -16,6 +16,10 @@ struct ApiRequest {
     std::string path;        // below /api/v1, already percent-encoded
     nlohmann::json body;     // null = no body
     bool root = false;       // path below the base URL, sent without the token (/health)
+    bool llm = false;        // path below /llm/v1 (the LLM gateway), sent with the token
+    // Set for a stream: receives the body of a successful answer in pieces.
+    // It runs inside libcurl, so it must only store the data.
+    std::function<void(const std::string &)> onData = {};
 };
 
 struct ApiResponse {
@@ -68,7 +72,10 @@ public:
     AsyncApiQueue &operator=(const AsyncApiQueue &) = delete;
 
     void enqueue(const ApiClient &client, ApiRequest request, Callback callback);
-    void pump();
+    // `wait`: block a few milliseconds for the socket.
+    void pump(bool wait = true);
+    // Drops the running and the waiting requests; no callback is called.
+    void cancel();
     bool busy() const;
 
 private:

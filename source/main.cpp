@@ -1,3 +1,4 @@
+#include "mcpracktui/AgentTools.h"
 #include "mcpracktui/AppShell.h"
 #include "mcpracktui/i18n.h"
 
@@ -8,6 +9,7 @@
 
 int main(int argc, char **argv) {
     mcpracktui::initI18n();
+    mcpracktui::runAgentLauncher(); // a terminal window starting its agent
     std::string envFile;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];

@@ -9,6 +9,7 @@
   <summary xml:lang="cs">Terminálové ovládání katalogu MCP serverů mcprack</summary>
   <description>
     <p>Control a local or remote mcprack instance from the terminal. Browse and subscribe to MCP servers, request access, set your own configuration, manage private instances, Agent Skills and API tokens, and save the client configuration.</p>
+    <p>Chat with the models of the instance in several windows, and run the installed mcprack-sync tools to set up MCP clients.</p>
     <p>Administrators can also manage servers, users and permissions, access requests, templates, LLM models and backends, and read the audit log.</p>
   </description>
   <categories>
@@ -24,6 +25,7 @@
     <binary>mcprack-tui</binary>
   </provides>
   <releases>
+    <release version="0.2.0" date="2026-12-23"/>
     <release version="0.1.0" date="2026-12-22"/>
   </releases>
   <content_rating type="oars-1.1"/>

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(mcprack-tui VERSION 0.1.0 LANGUAGES CXX)
+project(mcprack-tui VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,6 +13,7 @@ include(GNUInstallDirs)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(TVISION REQUIRED IMPORTED_TARGET tvision)
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl>=7.66)
+pkg_check_modules(TVTERM REQUIRED IMPORTED_TARGET tvterm-core)
 find_package(nlohmann_json REQUIRED)
 find_package(Intl REQUIRED)
 find_program(MSGFMT_EXECUTABLE msgfmt REQUIRED)
@@ -36,9 +37,12 @@ add_custom_target(translations ALL DEPENDS ${MO_FILES})
 
 # Everything that does not need a terminal; shared with the tests.
 add_library(core STATIC
+    source/AgentTools.cpp
     source/ApiClient.cpp
+    source/Chat.cpp
     source/Fields.cpp
     source/Settings.cpp
+    source/SyncTools.cpp
     source/Util.cpp
     source/i18n.cpp
 )
@@ -54,20 +58,26 @@ target_compile_definitions(core PUBLIC
 add_executable(mcprack-tui
     source/main.cpp
     source/AboutView.cpp
+    source/AgentWindow.cpp
     source/AppButton.cpp
     source/AppShell.cpp
     source/AppStatusLine.cpp
+    source/ChatInput.cpp
+    source/ChatWindow.cpp
     source/Dialogs.cpp
     source/EntityDetailView.cpp
     source/EntityListView.cpp
     source/EntityRegistry.cpp
     source/FormDialog.cpp
     source/Operations.cpp
+    source/SavedChats.cpp
     source/SimpleListViewer.cpp
     source/StatusView.cpp
+    source/SyncWindow.cpp
+    source/TranscriptView.cpp
     source/WindowColors.cpp
 )
-target_link_libraries(mcprack-tui PRIVATE core PkgConfig::TVISION)
+target_link_libraries(mcprack-tui PRIVATE core PkgConfig::TVTERM PkgConfig::TVISION)
 add_dependencies(mcprack-tui translations)
 install(TARGETS mcprack-tui RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 

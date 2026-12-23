@@ -1,9 +1,9 @@
 # Czech translation of mcprack-tui.
 msgid ""
 msgstr ""
-"Project-Id-Version: mcprack-tui 0.1.0\n"
+"Project-Id-Version: mcprack-tui 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:24+0100\n"
+"POT-Creation-Date: 2026-12-23 02:01+0100\n"
 "PO-Revision-Date: 2026-12-22 21:00+0100\n"
 "Last-Translator: Vitex Software <info@vitexsoftware.cz>\n"
 "Language-Team: Czech <info@vitexsoftware.cz>\n"
@@ -12,831 +12,1418 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: source/AboutView.cpp:50
 msgid "About"
 msgstr "O aplikaci"
 
+#: source/AboutView.cpp:52
 msgid "Space opens the link in a browser."
 msgstr "Mezerník otevře odkaz v prohlížeči."
 
+#: source/AboutView.cpp:61 source/Dialogs.cpp:134
+#: source/EntityDetailView.cpp:35 source/SavedChats.cpp:37
+#: source/StatusView.cpp:21 source/SyncWindow.cpp:26
 msgid "Close"
 msgstr "Zavřít"
 
-msgid "The answer is too large."
-msgstr "Odpověď je příliš velká."
+#: source/AgentTools.cpp:76
+msgid "cannot run"
+msgstr "nelze spustit"
 
-msgid "The change may have been carried out anyway - refresh before trying again."
-msgstr "Změna se přesto mohla provést - než to zkusíte znovu, obnovte data."
+#: source/AgentWindow.cpp:97
+msgid "(finished, press a key)"
+msgstr "(skončil, stiskněte klávesu)"
 
-msgid "The server did not answer with JSON. Is the URL really a mcprack instance?"
-msgstr "Server neodpověděl ve formátu JSON. Vede URL opravdu na instanci mcprack?"
+#: source/AgentWindow.cpp:99
+msgid "(all keys)"
+msgstr "(všechny klávesy)"
 
-msgid "The server answered with a redirect, which is not followed because the API token must not leave the configured host. Correct MCPRACK_URL."
-msgstr "Server odpověděl přesměrováním. To se nenásleduje, protože API token nesmí opustit nastavený server. Opravte MCPRACK_URL."
+#: source/AgentWindow.cpp:116
+msgid "The agent is still running. Stop it and close the window?"
+msgstr "Agent stále běží. Ukončit ho a zavřít okno?"
 
-msgid "The server refused the request."
-msgstr "Server požadavek odmítl."
+#: source/AgentWindow.cpp:132
+msgid "~Alt-End~ All keys to agent"
+msgstr "~Alt-End~ Klávesy agentovi"
 
-msgid "The API token is invalid, expired or revoked."
-msgstr "API token je neplatný, vypršel nebo byl zneplatněn."
-
-msgid "Try again in (seconds):"
-msgstr "Zkuste to znovu za (sekund):"
-
-msgid "The server returned an unexpected answer."
-msgstr "Server vrátil neočekávanou odpověď."
-
-msgid "~M~CPrack"
-msgstr "~M~CPrack"
-
-msgid "~S~tatus"
-msgstr "~S~tav"
-
-msgid "~C~onnection..."
-msgstr "~P~řipojení..."
-
-msgid "E~x~it"
-msgstr "~K~onec"
-
-msgid "~C~atalog"
-msgstr "~K~atalog"
-
-msgid "MCP ~s~ervers"
-msgstr "MCP ~s~ervery"
-
-msgid "Private ~i~nstances"
-msgstr "Soukromé ~i~nstance"
-
-msgid "Access ~r~equests"
-msgstr "Žád~o~sti o přístup"
-
-msgid "Agent S~k~ills"
-msgstr "~D~ovednosti agentů"
-
-msgid "~C~lient configuration..."
-msgstr "~K~onfigurace klienta..."
-
-msgid "API ~t~okens"
-msgstr "API ~t~okeny"
-
-msgid "~L~LM"
-msgstr "~L~LM"
-
-msgid "~M~odels"
-msgstr "~M~odely"
-
-msgid "My ~u~sage..."
-msgstr "Moje s~p~otřeba..."
-
-msgid "~A~dministration"
-msgstr "~S~práva"
-
-msgid "~S~ervers"
-msgstr "~S~ervery"
-
-msgid "~U~sers"
-msgstr "~U~živatelé"
-
-msgid "~T~emplates"
-msgstr "Šab~l~ony"
-
-msgid "LLM ~m~odels"
-msgstr "LLM ~m~odely"
-
-msgid "LLM ~b~ackends"
-msgstr "LLM ~b~ackendy"
-
-msgid "LLM usa~g~e..."
-msgstr "LLM s~p~otřeba..."
-
-msgid "~A~udit log"
-msgstr "Audit ~z~áznam"
-
-msgid "~W~indow"
-msgstr "~O~kna"
-
-msgid "~T~ile"
-msgstr "~D~laždice"
-
-msgid "C~a~scade"
-msgstr "~K~askáda"
-
-msgid "~M~inimize all"
-msgstr "~M~inimalizovat vše"
-
-msgid "~R~estore"
-msgstr "~O~bnovit"
-
-msgid "~N~ext"
-msgstr "Da~l~ší"
-
-msgid "~Z~oom"
-msgstr "~Z~většit"
-
-msgid "~C~lose"
-msgstr "Za~v~řít"
-
-msgid "Close a~l~l"
-msgstr "Zavřít vš~e~"
-
-msgid "~H~elp"
-msgstr "~N~ápověda"
-
-msgid "~A~bout"
-msgstr "O ~a~plikaci"
-
-msgid "Language: ~S~ystem"
-msgstr "Jazyk: ~s~ystémový"
-
+#: source/AgentWindow.cpp:133 source/AppShell.cpp:163
 msgid "~Alt-X~ Exit"
 msgstr "~Alt-X~ Konec"
 
+#: source/AgentWindow.cpp:133 source/AppShell.cpp:164
 msgid "~F10~ Menu"
 msgstr "~F10~ Menu"
 
+#: source/AgentWindow.cpp:136
+msgid "~Alt-End~ Release keys"
+msgstr "~Alt-End~ Uvolnit klávesy"
+
+#: source/AgentWindow.cpp:138
+msgid "~Ctrl-Ins~ Copy"
+msgstr "~Ctrl-Ins~ Kopírovat"
+
+#: source/AgentWindow.cpp:139
+msgid "~Esc~ Cancel"
+msgstr "~Esc~ Zrušit"
+
+#: source/ApiClient.cpp:95 source/ApiClient.cpp:230
+msgid "The answer is too large."
+msgstr "Odpověď je příliš velká."
+
+#: source/ApiClient.cpp:101
+msgid ""
+"The change may have been carried out anyway - refresh before trying again."
+msgstr "Změna se přesto mohla provést - než to zkusíte znovu, obnovte data."
+
+#: source/ApiClient.cpp:117
+msgid ""
+"The server did not answer with JSON. Is the URL really a mcprack instance?"
+msgstr ""
+"Server neodpověděl ve formátu JSON. Vede URL opravdu na instanci mcprack?"
+
+#: source/ApiClient.cpp:128
+msgid ""
+"The server answered with a redirect, which is not followed because the API "
+"token must not leave the configured host. Correct MCPRACK_URL."
+msgstr ""
+"Server odpověděl přesměrováním. To se nenásleduje, protože API token nesmí "
+"opustit nastavený server. Opravte MCPRACK_URL."
+
+#: source/ApiClient.cpp:139
+msgid "The server refused the request."
+msgstr "Server požadavek odmítl."
+
+#: source/ApiClient.cpp:143
+msgid "The API token is invalid, expired or revoked."
+msgstr "API token je neplatný, vypršel nebo byl zneplatněn."
+
+#: source/ApiClient.cpp:148
+msgid "Try again in (seconds):"
+msgstr "Zkuste to znovu za (sekund):"
+
+#: source/ApiClient.cpp:218 source/ChatWindow.cpp:87
+#: source/EntityListView.cpp:148
+msgid "The server returned an unexpected answer."
+msgstr "Server vrátil neočekávanou odpověď."
+
+#: source/AppShell.cpp:93
+msgid "~M~CPrack"
+msgstr "~M~CPrack"
+
+#: source/AppShell.cpp:94
+msgid "~S~tatus"
+msgstr "~S~tav"
+
+#: source/AppShell.cpp:95
+msgid "~C~onnection..."
+msgstr "~P~řipojení..."
+
+#: source/AppShell.cpp:96
+msgid "E~x~it"
+msgstr "~K~onec"
+
+#: source/AppShell.cpp:97
+msgid "~C~atalog"
+msgstr "~K~atalog"
+
+#: source/AppShell.cpp:98
+msgid "MCP ~s~ervers"
+msgstr "MCP ~s~ervery"
+
+#: source/AppShell.cpp:99 source/AppShell.cpp:114
+msgid "Private ~i~nstances"
+msgstr "Soukromé ~i~nstance"
+
+#: source/AppShell.cpp:100 source/AppShell.cpp:112
+msgid "Access ~r~equests"
+msgstr "Žád~o~sti o přístup"
+
+#: source/AppShell.cpp:101
+msgid "Agent S~k~ills"
+msgstr "~D~ovednosti agentů"
+
+#: source/AppShell.cpp:102
+msgid "~C~lient configuration..."
+msgstr "~K~onfigurace klienta..."
+
+#: source/AppShell.cpp:103
+msgid "API ~t~okens"
+msgstr "API ~t~okeny"
+
+#: source/AppShell.cpp:104
+msgid "~L~LM"
+msgstr "~L~LM"
+
+#: source/AppShell.cpp:105
+msgid "~N~ew chat"
+msgstr "~N~ový chat"
+
+#: source/AppShell.cpp:106
+msgid "Saved c~h~ats..."
+msgstr "Uložené c~h~aty..."
+
+#: source/AppShell.cpp:107
+msgid "~M~odels"
+msgstr "~M~odely"
+
+#: source/AppShell.cpp:108
+msgid "My ~u~sage..."
+msgstr "Moje s~p~otřeba..."
+
+#: source/AppShell.cpp:109
+msgid "~A~dministration"
+msgstr "~S~práva"
+
+#: source/AppShell.cpp:110
+msgid "~S~ervers"
+msgstr "~S~ervery"
+
+#: source/AppShell.cpp:111
+msgid "~U~sers"
+msgstr "~U~živatelé"
+
+#: source/AppShell.cpp:113
+msgid "~T~emplates"
+msgstr "Šab~l~ony"
+
+#: source/AppShell.cpp:115
+msgid "LLM ~m~odels"
+msgstr "LLM ~m~odely"
+
+#: source/AppShell.cpp:116
+msgid "LLM ~b~ackends"
+msgstr "LLM ~b~ackendy"
+
+#: source/AppShell.cpp:117
+msgid "LLM usa~g~e..."
+msgstr "LLM s~p~otřeba..."
+
+#: source/AppShell.cpp:118
+msgid "~A~udit log"
+msgstr "Audit ~z~áznam"
+
+#: source/AppShell.cpp:119
+msgid "~W~indow"
+msgstr "~O~kna"
+
+#: source/AppShell.cpp:119
+msgid "~T~ile"
+msgstr "~D~laždice"
+
+#: source/AppShell.cpp:120
+msgid "C~a~scade"
+msgstr "~K~askáda"
+
+#: source/AppShell.cpp:121
+msgid "~M~inimize all"
+msgstr "~M~inimalizovat vše"
+
+#: source/AppShell.cpp:122
+msgid "~R~estore"
+msgstr "~O~bnovit"
+
+#: source/AppShell.cpp:123
+msgid "~N~ext"
+msgstr "Da~l~ší"
+
+#: source/AppShell.cpp:124
+msgid "~Z~oom"
+msgstr "~Z~většit"
+
+#: source/AppShell.cpp:125
+msgid "~C~lose"
+msgstr "Za~v~řít"
+
+#: source/AppShell.cpp:126
+msgid "Close a~l~l"
+msgstr "Zavřít vš~e~"
+
+#: source/AppShell.cpp:127
+msgid "~H~elp"
+msgstr "~N~ápověda"
+
+#: source/AppShell.cpp:128
+msgid "~A~bout"
+msgstr "O ~a~plikaci"
+
+#: source/AppShell.cpp:129
+msgid "Language: ~S~ystem"
+msgstr "Jazyk: ~s~ystémový"
+
+#: source/AppShell.cpp:139
+msgid "~S~ync"
+msgstr "S~y~nchronizace"
+
+#: source/AppShell.cpp:151
+msgid "A~g~ents"
+msgstr "~A~genti"
+
+#: source/AppShell.cpp:165
 msgid "~F2~ Actions"
 msgstr "~F2~ Akce"
 
-msgid "(empty)"
-msgstr "(prázdné)"
-
-msgid "~Y~es"
-msgstr "~A~no"
-
-msgid "~N~o"
-msgstr "~N~e"
-
-msgid "~O~K"
-msgstr "~O~K"
-
-msgid "~S~ave to file"
-msgstr "~U~ložit do souboru"
-
-msgid "Save to file"
-msgstr "Uložit do souboru"
-
-msgid "File"
-msgstr "Soubor"
-
-msgid "The file exists. Its whole content will be replaced, not merged. Continue?"
-msgstr "Soubor existuje. Celý jeho obsah se nahradí, neslučuje se. Pokračovat?"
-
-msgid "Saved, readable only by you:"
-msgstr "Uloženo, číst jej můžete jen vy:"
-
-msgid "Choose an item"
-msgstr "Vyberte položku"
-
-msgid "Cancel"
-msgstr "Zrušit"
-
-msgid "~S~ave"
-msgstr "~U~ložit"
-
-msgid "~A~ll"
-msgstr "~V~še"
-
-msgid "~N~one"
-msgstr "~N~ic"
-
-msgid "Space switches the item"
-msgstr "Mezerník přepíná položku"
-
-msgid "Error"
-msgstr "Chyba"
-
-msgid "Information"
-msgstr "Informace"
-
-msgid "Confirm"
-msgstr "Potvrzení"
-
-msgid "There is nothing to choose from."
-msgstr "Není z čeho vybírat."
-
-msgid "Refresh"
-msgstr "Obnovit"
-
-msgid "Edit"
-msgstr "Upravit"
-
-msgid "Actions"
-msgstr "Akce"
-
-msgid "Filter"
-msgstr "Filtr"
-
-msgid "Apply"
-msgstr "Použít"
-
-msgid "New"
-msgstr "Nový"
-
-msgid "Delete"
-msgstr "Smazat"
-
-msgid "Prev"
-msgstr "Předch."
-
-msgid "Next"
-msgstr "Další"
-
-msgid "Loading..."
-msgstr "Načítám..."
-
-msgid "page"
-msgstr "strana"
-
-msgid "(filter: this page only)"
-msgstr "(filtr: jen tato strana)"
-
-msgid "yes"
-msgstr "ano"
-
-msgid "Subscribe / unsubscribe"
-msgstr "Odebírat / neodebírat"
-
-msgid "Configure..."
-msgstr "Konfigurovat..."
-
-msgid "Reset configuration to defaults"
-msgstr "Vrátit výchozí konfiguraci"
-
-msgid "MCP server catalog"
-msgstr "Katalog MCP serverů"
-
-msgid "Name"
-msgstr "Název"
-
-msgid "Subscr."
-msgstr "Odběr"
-
-msgid "Allowed"
-msgstr "Povolen"
-
-msgid "Enabled"
-msgstr "Zapnutý"
-
-msgid "Own cfg"
-msgstr "Vlastní"
-
-msgid "Request"
-msgstr "Žádost"
-
-msgid "Category"
-msgstr "Kategorie"
-
-msgid "Label"
-msgstr "Popisek"
-
-msgid "Request access"
-msgstr "Požádat o přístup"
-
-msgid "Create private instance..."
-msgstr "Vytvořit soukromou instanci..."
-
-msgid "My private instances"
-msgstr "Moje soukromé instance"
-
-msgid "Server"
-msgstr "Server"
-
-msgid "Delete the private instance {name} with its configuration and credentials?"
-msgstr "Smazat soukromou instanci {name} včetně konfigurace a přihlašovacích údajů?"
-
-msgid "My access requests"
-msgstr "Moje žádosti o přístup"
-
-msgid "Status"
-msgstr "Stav"
-
-msgid "Requested"
-msgstr "Požádáno"
-
-msgid "Resolved"
-msgstr "Vyřízeno"
-
-msgid "Agent Skills"
-msgstr "Dovednosti agentů"
-
-msgid "Selected"
-msgstr "Vybráno"
-
-msgid "Description"
-msgstr "Popis"
-
-msgid "Select / unselect"
-msgstr "Vybrat / zrušit výběr"
-
-msgid "My API tokens"
-msgstr "Moje API tokeny"
-
-msgid "Prefix"
-msgstr "Prefix"
-
-msgid "Revoked"
-msgstr "Zneplatněn"
-
-msgid "Expires"
-msgstr "Platí do"
-
-msgid "Last used"
-msgstr "Použit"
-
-msgid "Scopes"
-msgstr "Oprávnění"
-
-msgid "Revoke the API token {name} ({prefix})? Everything that uses it stops working. If it is the token of this application, you will be disconnected."
-msgstr "Zneplatnit API token {name} ({prefix})? Vše, co jej používá, přestane fungovat. Pokud jde o token této aplikace, budete odpojeni."
-
-msgid "Comma separated. * means an unrestricted token."
-msgstr "Oddělená čárkou. * znamená token bez omezení."
-
-msgid "Expires in days"
-msgstr "Platnost (dny)"
-
-msgid "Empty = the server's default."
-msgstr "Prázdné = výchozí hodnota serveru."
-
-msgid "New API token"
-msgstr "Nový API token"
-
-msgid "Copy the token now, it is never shown again:"
-msgstr "Token si teď zkopírujte, znovu se už nezobrazí:"
-
-msgid "LLM models"
-msgstr "LLM modely"
-
+#: source/AppShell.cpp:278
+msgid "A synchronisation is running. Wait for it or stop it."
+msgstr "Probíhá synchronizace. Počkejte na ni, nebo ji zastavte."
+
+#: source/AppShell.cpp:288
+msgid "Synchronise the client with this instance?"
+msgstr "Synchronizovat klienta s touto instancí?"
+
+#: source/AppShell.cpp:289
+msgid "The tool gets the API token of this application."
+msgstr "Nástroj dostane API token této aplikace."
+
+#: source/AppShell.cpp:292
+msgid "Its hourly timer still uses client.env and will switch the client back."
+msgstr "Jeho hodinový časovač dál používá client.env a klienta přepne zpět."
+
+#: source/AppShell.cpp:331
+msgid "Agents are still running. Stop them and quit?"
+msgstr "Agenti stále běží. Ukončit je i aplikaci?"
+
+#: source/Chat.cpp:208
+msgid "Invalid conversation name."
+msgstr "Neplatný název konverzace."
+
+#: source/ChatWindow.cpp:28
+msgid "Send"
+msgstr "Odeslat"
+
+#: source/ChatWindow.cpp:29 source/SyncWindow.cpp:23
+msgid "Stop"
+msgstr "Zastavit"
+
+#: source/ChatWindow.cpp:30 source/ChatWindow.cpp:341
+msgid "Model"
+msgstr "Model"
+
+#: source/ChatWindow.cpp:31
+msgid "Copy"
+msgstr "Kopie"
+
+#: source/ChatWindow.cpp:32
+msgid "Save"
+msgstr "Uložit"
+
+#: source/ChatWindow.cpp:110
+msgid "The model is no longer available:"
+msgstr "Model už není dostupný:"
+
+#: source/ChatWindow.cpp:116
+msgid "No model is available to you."
+msgstr "Nemáte dostupný žádný model."
+
+#: source/ChatWindow.cpp:203
+msgid "The answer was cut off."
+msgstr "Odpověď byla přerušena."
+
+#: source/ChatWindow.cpp:207
+msgid "The model reached its output limit."
+msgstr "Model dosáhl limitu délky odpovědi."
+
+#: source/ChatWindow.cpp:209
+msgid "The model sent an empty answer."
+msgstr "Model vrátil prázdnou odpověď."
+
+#: source/ChatWindow.cpp:222 source/SyncWindow.cpp:69
+msgid "Stopped."
+msgstr "Zastaveno."
+
+#: source/ChatWindow.cpp:253
+msgid "The conversation could not be saved:"
+msgstr "Konverzaci se nepodařilo uložit:"
+
+#: source/ChatWindow.cpp:259
+msgid "New chat"
+msgstr "Nový chat"
+
+#: source/ChatWindow.cpp:271 source/ChatWindow.cpp:366
+msgid "You"
+msgstr "Vy"
+
+#: source/ChatWindow.cpp:271 source/ChatWindow.cpp:366
+msgid "Assistant"
+msgstr "Asistent"
+
+#: source/ChatWindow.cpp:273
+msgid "interrupted"
+msgstr "přerušeno"
+
+#: source/ChatWindow.cpp:286
+msgid ""
+"Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer."
+msgstr ""
+"Enter odešle, Ctrl-Enter nebo Alt-Enter začne nový řádek, Esc zastaví "
+"odpověď."
+
+#: source/ChatWindow.cpp:290
+msgid "Too long for the model; oldest messages not sent:"
+msgstr "Pro model příliš dlouhé; neodeslané nejstarší zprávy:"
+
+#: source/ChatWindow.cpp:308
+msgid "default model"
+msgstr "výchozí model"
+
+#: source/ChatWindow.cpp:310
+msgid "thinking..."
+msgstr "přemýšlí..."
+
+#: source/ChatWindow.cpp:311
+msgid "answering..."
+msgstr "odpovídá..."
+
+#: source/ChatWindow.cpp:313
+msgid "failed"
+msgstr "selhalo"
+
+#: source/ChatWindow.cpp:315
+msgid "tokens"
+msgstr "tokeny"
+
+#: source/ChatWindow.cpp:337 source/EntityRegistry.cpp:164
+#: source/EntityRegistry.cpp:327 source/EntityRegistry.cpp:339
 msgid "Default"
 msgstr "Výchozí"
 
+#: source/ChatWindow.cpp:353
+msgid "The last answer was copied."
+msgstr "Poslední odpověď byla zkopírována."
+
+#: source/ChatWindow.cpp:368 source/SavedChats.cpp:75
+msgid "Conversation"
+msgstr "Konverzace"
+
+#: source/Dialogs.cpp:79 source/SavedChats.cpp:80
+msgid "(empty)"
+msgstr "(prázdné)"
+
+#: source/Dialogs.cpp:109
+msgid "~Y~es"
+msgstr "~A~no"
+
+#: source/Dialogs.cpp:110
+msgid "~N~o"
+msgstr "~N~e"
+
+#: source/Dialogs.cpp:112 source/Dialogs.cpp:180 source/FormDialog.cpp:40
+msgid "~O~K"
+msgstr "~O~K"
+
+#: source/Dialogs.cpp:132
+msgid "~S~ave to file"
+msgstr "~U~ložit do souboru"
+
+#: source/Dialogs.cpp:149
+msgid "Save to file"
+msgstr "Uložit do souboru"
+
+#: source/Dialogs.cpp:149
+msgid "File"
+msgstr "Soubor"
+
+#: source/Dialogs.cpp:156
+msgid ""
+"The file exists. Its whole content will be replaced, not merged. Continue?"
+msgstr "Soubor existuje. Celý jeho obsah se nahradí, neslučuje se. Pokračovat?"
+
+#: source/Dialogs.cpp:161
+msgid "Saved, readable only by you:"
+msgstr "Uloženo, číst jej můžete jen vy:"
+
+#: source/Dialogs.cpp:177
+msgid "Choose an item"
+msgstr "Vyberte položku"
+
+#: source/Dialogs.cpp:181 source/Dialogs.cpp:214 source/FormDialog.cpp:45
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: source/Dialogs.cpp:211 source/FormDialog.cpp:40
+msgid "~S~ave"
+msgstr "~U~ložit"
+
+#: source/Dialogs.cpp:212
+msgid "~A~ll"
+msgstr "~V~še"
+
+#: source/Dialogs.cpp:213
+msgid "~N~one"
+msgstr "~N~ic"
+
+#: source/Dialogs.cpp:245
+msgid "Space switches the item"
+msgstr "Mezerník přepíná položku"
+
+#: source/Dialogs.cpp:264
+msgid "Error"
+msgstr "Chyba"
+
+#: source/Dialogs.cpp:268
+msgid "Information"
+msgstr "Informace"
+
+#: source/Dialogs.cpp:272
+msgid "Confirm"
+msgstr "Potvrzení"
+
+#: source/Dialogs.cpp:308 source/Dialogs.cpp:317
+msgid "There is nothing to choose from."
+msgstr "Není z čeho vybírat."
+
+#: source/EntityDetailView.cpp:32 source/EntityListView.cpp:69
+#: source/StatusView.cpp:19
+msgid "Refresh"
+msgstr "Obnovit"
+
+#: source/EntityDetailView.cpp:33 source/EntityListView.cpp:71
+msgid "Edit"
+msgstr "Upravit"
+
+#: source/EntityDetailView.cpp:34 source/EntityListView.cpp:73
+msgid "Actions"
+msgstr "Akce"
+
+#: source/EntityListView.cpp:47
+msgid "Filter"
+msgstr "Filtr"
+
+#: source/EntityListView.cpp:51
+msgid "Apply"
+msgstr "Použít"
+
+#: source/EntityListView.cpp:70
+msgid "New"
+msgstr "Nový"
+
+#: source/EntityListView.cpp:72 source/EntityRegistry.cpp:507
+#: source/SavedChats.cpp:36
+msgid "Delete"
+msgstr "Smazat"
+
+#: source/EntityListView.cpp:74
+msgid "Prev"
+msgstr "Předch."
+
+#: source/EntityListView.cpp:75
+msgid "Next"
+msgstr "Další"
+
+#: source/EntityListView.cpp:86
+msgid "Loading..."
+msgstr "Načítám..."
+
+#: source/EntityListView.cpp:93
+msgid "page"
+msgstr "strana"
+
+#: source/EntityListView.cpp:95
+msgid "(filter: this page only)"
+msgstr "(filtr: jen tato strana)"
+
+#: source/EntityListView.cpp:102 source/EntityRegistry.cpp:437
+msgid "yes"
+msgstr "ano"
+
+#: source/EntityRegistry.cpp:63
+msgid "Subscribe / unsubscribe"
+msgstr "Odebírat / neodebírat"
+
+#: source/EntityRegistry.cpp:70
+msgid "Configure..."
+msgstr "Konfigurovat..."
+
+#: source/EntityRegistry.cpp:73
+msgid "Reset configuration to defaults"
+msgstr "Vrátit výchozí konfiguraci"
+
+#: source/EntityRegistry.cpp:82
+msgid "MCP server catalog"
+msgstr "Katalog MCP serverů"
+
+#: source/EntityRegistry.cpp:84 source/EntityRegistry.cpp:99
+#: source/EntityRegistry.cpp:124 source/EntityRegistry.cpp:136
+#: source/EntityRegistry.cpp:143 source/EntityRegistry.cpp:164
+#: source/EntityRegistry.cpp:177 source/EntityRegistry.cpp:198
+#: source/EntityRegistry.cpp:300 source/EntityRegistry.cpp:303
+#: source/EntityRegistry.cpp:314 source/EntityRegistry.cpp:362
+#: source/EntityRegistry.cpp:376
+msgid "Name"
+msgstr "Název"
+
+#: source/EntityRegistry.cpp:84 source/EntityRegistry.cpp:100
+#: source/EntityRegistry.cpp:315
+msgid "Subscr."
+msgstr "Odběr"
+
+#: source/EntityRegistry.cpp:84
+msgid "Allowed"
+msgstr "Povolen"
+
+#: source/EntityRegistry.cpp:85 source/EntityRegistry.cpp:177
+#: source/EntityRegistry.cpp:191 source/EntityRegistry.cpp:326
+#: source/EntityRegistry.cpp:338 source/EntityRegistry.cpp:362
+#: source/EntityRegistry.cpp:373
+msgid "Enabled"
+msgstr "Zapnutý"
+
+#: source/EntityRegistry.cpp:85
+msgid "Own cfg"
+msgstr "Vlastní"
+
+#: source/EntityRegistry.cpp:86
+msgid "Request"
+msgstr "Žádost"
+
+#: source/EntityRegistry.cpp:86 source/EntityRegistry.cpp:179
+#: source/EntityRegistry.cpp:186
+msgid "Category"
+msgstr "Kategorie"
+
+#: source/EntityRegistry.cpp:87 source/EntityRegistry.cpp:100
+#: source/EntityRegistry.cpp:104 source/EntityRegistry.cpp:179
+#: source/EntityRegistry.cpp:184 source/EntityRegistry.cpp:300
+#: source/EntityRegistry.cpp:303 source/EntityRegistry.cpp:305
+#: source/EntityRegistry.cpp:315 source/Operations.cpp:139
+msgid "Label"
+msgstr "Popisek"
+
+#: source/EntityRegistry.cpp:89
+msgid "Request access"
+msgstr "Požádat o přístup"
+
+#: source/EntityRegistry.cpp:91
+msgid "Create private instance..."
+msgstr "Vytvořit soukromou instanci..."
+
+#: source/EntityRegistry.cpp:97
+msgid "My private instances"
+msgstr "Moje soukromé instance"
+
+#: source/EntityRegistry.cpp:99 source/EntityRegistry.cpp:115
+#: source/EntityRegistry.cpp:249 source/EntityRegistry.cpp:283
+#: source/EntityRegistry.cpp:315 source/EntityRegistry.cpp:388
+#: source/StatusView.cpp:55
+msgid "Server"
+msgstr "Server"
+
+#: source/EntityRegistry.cpp:103
+msgid ""
+"Delete the private instance {name} with its configuration and credentials?"
+msgstr ""
+"Smazat soukromou instanci {name} včetně konfigurace a přihlašovacích údajů?"
+
+#: source/EntityRegistry.cpp:112
+msgid "My access requests"
+msgstr "Moje žádosti o přístup"
+
+#: source/EntityRegistry.cpp:115 source/EntityRegistry.cpp:283
+#: source/EntityRegistry.cpp:285
+msgid "Status"
+msgstr "Stav"
+
+#: source/EntityRegistry.cpp:116 source/EntityRegistry.cpp:284
+msgid "Requested"
+msgstr "Požádáno"
+
+#: source/EntityRegistry.cpp:116 source/EntityRegistry.cpp:284
+msgid "Resolved"
+msgstr "Vyřízeno"
+
+#: source/EntityRegistry.cpp:122
+msgid "Agent Skills"
+msgstr "Dovednosti agentů"
+
+#: source/EntityRegistry.cpp:124
+msgid "Selected"
+msgstr "Vybráno"
+
+#: source/EntityRegistry.cpp:125 source/EntityRegistry.cpp:185
+#: source/EntityRegistry.cpp:301 source/EntityRegistry.cpp:304
+#: source/EntityRegistry.cpp:305
+msgid "Description"
+msgstr "Popis"
+
+#: source/EntityRegistry.cpp:127
+msgid "Select / unselect"
+msgstr "Vybrat / zrušit výběr"
+
+#: source/EntityRegistry.cpp:134
+msgid "My API tokens"
+msgstr "Moje API tokeny"
+
+#: source/EntityRegistry.cpp:136
+msgid "Prefix"
+msgstr "Prefix"
+
+#: source/EntityRegistry.cpp:137
+msgid "Revoked"
+msgstr "Zneplatněn"
+
+#: source/EntityRegistry.cpp:137
+msgid "Expires"
+msgstr "Platí do"
+
+#: source/EntityRegistry.cpp:138
+msgid "Last used"
+msgstr "Použit"
+
+#: source/EntityRegistry.cpp:138 source/EntityRegistry.cpp:144
+msgid "Scopes"
+msgstr "Oprávnění"
+
+#: source/EntityRegistry.cpp:140
+msgid ""
+"Revoke the API token {name} ({prefix})? Everything that uses it stops "
+"working. If it is the token of this application, you will be disconnected."
+msgstr ""
+"Zneplatnit API token {name} ({prefix})? Vše, co jej používá, přestane "
+"fungovat. Pokud jde o token této aplikace, budete odpojeni."
+
+#: source/EntityRegistry.cpp:145
+msgid "Comma separated. * means an unrestricted token."
+msgstr "Oddělená čárkou. * znamená token bez omezení."
+
+#: source/EntityRegistry.cpp:149
+msgid "Expires in days"
+msgstr "Platnost (dny)"
+
+#: source/EntityRegistry.cpp:149
+msgid "Empty = the server's default."
+msgstr "Prázdné = výchozí hodnota serveru."
+
+#: source/EntityRegistry.cpp:153
+msgid "New API token"
+msgstr "Nový API token"
+
+#: source/EntityRegistry.cpp:154
+msgid "Copy the token now, it is never shown again:"
+msgstr "Token si teď zkopírujte, znovu se už nezobrazí:"
+
+#: source/EntityRegistry.cpp:162
+msgid "LLM models"
+msgstr "LLM modely"
+
+#: source/EntityRegistry.cpp:165 source/EntityRegistry.cpp:327
 msgid "Context"
 msgstr "Kontext"
 
+#: source/EntityRegistry.cpp:165 source/EntityRegistry.cpp:328
 msgid "In $/1M"
 msgstr "Vst. $/1M"
 
+#: source/EntityRegistry.cpp:166 source/EntityRegistry.cpp:328
 msgid "Out $/1M"
 msgstr "Výs. $/1M"
 
+#: source/EntityRegistry.cpp:166 source/EntityRegistry.cpp:343
 msgid "Vision"
 msgstr "Obraz"
 
+#: source/EntityRegistry.cpp:174
 msgid "Servers"
 msgstr "Servery"
 
+#: source/EntityRegistry.cpp:178 source/EntityRegistry.cpp:187
 msgid "Transport"
 msgstr "Transport"
 
+#: source/EntityRegistry.cpp:178
 msgid "Installed"
 msgstr "Instalace"
 
-msgid "Delete the server {name}? Its settings, credentials and all private instances of the users will be lost."
-msgstr "Smazat server {name}? Přijdete o jeho nastavení, přihlašovací údaje i všechny soukromé instance uživatelů."
+#: source/EntityRegistry.cpp:181
+msgid ""
+"Delete the server {name}? Its settings, credentials and all private "
+"instances of the users will be lost."
+msgstr ""
+"Smazat server {name}? Přijdete o jeho nastavení, přihlašovací údaje i "
+"všechny soukromé instance uživatelů."
 
+#: source/EntityRegistry.cpp:188
 msgid "Command"
 msgstr "Příkaz"
 
+#: source/EntityRegistry.cpp:188
 msgid "Program started for each user (stdio)."
 msgstr "Program spouštěný pro každého uživatele (stdio)."
 
+#: source/EntityRegistry.cpp:189
 msgid "Arguments"
 msgstr "Argumenty"
 
+#: source/EntityRegistry.cpp:189
 msgid "JSON array, e.g. [\"--port\", \"80\"]"
 msgstr "Pole JSON, např. [\"--port\", \"80\"]"
 
+#: source/EntityRegistry.cpp:190
 msgid "Network server (http, sse)."
 msgstr "Síťový server (http, sse)."
 
+#: source/EntityRegistry.cpp:192
 msgid "Users may configure"
 msgstr "Uživatel smí nastavit"
 
+#: source/EntityRegistry.cpp:193
 msgid "Auth header"
 msgstr "Hlavička přihlášení"
 
+#: source/EntityRegistry.cpp:194
 msgid "Auth key"
 msgstr "Klíč přihlášení"
 
+#: source/EntityRegistry.cpp:194
 msgid "Configuration key with the credential."
 msgstr "Konfigurační klíč s přihlašovacím údajem."
 
+#: source/EntityRegistry.cpp:195 source/EntityRegistry.cpp:370
 msgid "Timeout (s)"
 msgstr "Časový limit (s)"
 
+#: source/EntityRegistry.cpp:200
 msgid "Tool prefix"
 msgstr "Prefix nástrojů"
 
+#: source/EntityRegistry.cpp:201
 msgid "Changing it renames every tool of this server for all clients."
 msgstr "Změna přejmenuje všechny nástroje serveru u všech klientů."
 
+#: source/EntityRegistry.cpp:202
 msgid "Enable / disable"
 msgstr "Zapnout / vypnout"
 
+#: source/EntityRegistry.cpp:204
 msgid "Disable the server {name} for all users?"
 msgstr "Vypnout server {name} všem uživatelům?"
 
+#: source/EntityRegistry.cpp:216
 msgid "Users"
 msgstr "Uživatelé"
 
+#: source/EntityRegistry.cpp:220 source/EntityRegistry.cpp:231
+#: source/EntityRegistry.cpp:283
 msgid "Username"
 msgstr "Uživatel"
 
+#: source/EntityRegistry.cpp:220 source/EntityRegistry.cpp:238
 msgid "Active"
 msgstr "Aktivní"
 
+#: source/EntityRegistry.cpp:221
 msgid "Admin"
 msgstr "Správce"
 
+#: source/EntityRegistry.cpp:221
 msgid "Login"
 msgstr "Login"
 
+#: source/EntityRegistry.cpp:222
 msgid "Full name"
 msgstr "Celé jméno"
 
-msgid "Delete the user {username} with all their private instances, credentials and tokens?"
-msgstr "Smazat uživatele {username} včetně soukromých instancí, přihlašovacích údajů a tokenů?"
+#: source/EntityRegistry.cpp:224
+msgid ""
+"Delete the user {username} with all their private instances, credentials and "
+"tokens?"
+msgstr ""
+"Smazat uživatele {username} včetně soukromých instancí, přihlašovacích údajů "
+"a tokenů?"
 
+#: source/EntityRegistry.cpp:226
 msgid "Web chat allowed"
 msgstr "Povolen webový chat"
 
+#: source/EntityRegistry.cpp:227
 msgid "Chat file quota (MB)"
 msgstr "Kvóta souborů chatu (MB)"
 
+#: source/EntityRegistry.cpp:228
 msgid "Chat history (days)"
 msgstr "Historie chatu (dny)"
 
+#: source/EntityRegistry.cpp:232
 msgid "Password"
 msgstr "Heslo"
 
+#: source/EntityRegistry.cpp:234 source/EntityRegistry.cpp:239
 msgid "Administrator"
 msgstr "Správce"
 
+#: source/EntityRegistry.cpp:238
 msgid "Disabling stops the user's MCP servers."
 msgstr "Vypnutí zastaví MCP servery uživatele."
 
+#: source/EntityRegistry.cpp:240
 msgid "New password"
 msgstr "Nové heslo"
 
+#: source/EntityRegistry.cpp:240
 msgid "Local accounts only. Empty = no change."
 msgstr "Jen místní účty. Prázdné = beze změny."
 
+#: source/EntityRegistry.cpp:244
 msgid "Allowed servers..."
 msgstr "Povolené servery..."
 
+#: source/EntityRegistry.cpp:245
 msgid "Subscribed servers..."
 msgstr "Odebírané servery..."
 
+#: source/EntityRegistry.cpp:246
 msgid "Apply template..."
 msgstr "Použít šablonu..."
 
+#: source/EntityRegistry.cpp:254
 msgid "Configure a server for the user..."
 msgstr "Konfigurovat server uživateli..."
 
+#: source/EntityRegistry.cpp:255
 msgid "Reset a server's configuration..."
 msgstr "Vrátit výchozí konfiguraci serveru..."
 
+#: source/EntityRegistry.cpp:256
 msgid "Client configuration..."
 msgstr "Konfigurace klienta..."
 
+#: source/EntityRegistry.cpp:260
 msgid "Revoke all tokens"
 msgstr "Zneplatnit všechny tokeny"
 
-msgid "Revoke all proxy URLs, API and OAuth tokens of {username} and stop their MCP servers? Every client must be configured again."
-msgstr "Zneplatnit všechny proxy URL, API a OAuth tokeny uživatele {username} a zastavit jeho MCP servery? Každého klienta bude nutné znovu nastavit."
+#: source/EntityRegistry.cpp:261
+msgid ""
+"Revoke all proxy URLs, API and OAuth tokens of {username} and stop their MCP "
+"servers? Every client must be configured again."
+msgstr ""
+"Zneplatnit všechny proxy URL, API a OAuth tokeny uživatele {username} a "
+"zastavit jeho MCP servery? Každého klienta bude nutné znovu nastavit."
 
+#: source/EntityRegistry.cpp:267 source/Operations.cpp:302
+#: source/SyncWindow.cpp:71
 msgid "Done."
 msgstr "Hotovo."
 
+#: source/EntityRegistry.cpp:279
 msgid "Access requests"
 msgstr "Žádosti o přístup"
 
+#: source/EntityRegistry.cpp:286
 msgid "Approve"
 msgstr "Schválit"
 
+#: source/EntityRegistry.cpp:288
 msgid "Allow {username} to use the server {server_name}?"
 msgstr "Povolit uživateli {username} server {server_name}?"
 
+#: source/EntityRegistry.cpp:289
 msgid "Deny"
 msgstr "Zamítnout"
 
+#: source/EntityRegistry.cpp:291
 msgid "Deny {username} the server {server_name}?"
 msgstr "Zamítnout uživateli {username} server {server_name}?"
 
+#: source/EntityRegistry.cpp:297
 msgid "Configuration templates"
 msgstr "Konfigurační šablony"
 
+#: source/EntityRegistry.cpp:306
 msgid "Servers of the template..."
 msgstr "Servery šablony..."
 
+#: source/EntityRegistry.cpp:312
 msgid "Private instances of all users"
 msgstr "Soukromé instance všech uživatelů"
 
+#: source/EntityRegistry.cpp:314
 msgid "Owner"
 msgstr "Vlastník"
 
-msgid "Delete the instance {name} of the user {owner} with its configuration and credentials?"
-msgstr "Smazat instanci {name} uživatele {owner} včetně konfigurace a přihlašovacích údajů?"
+#: source/EntityRegistry.cpp:317
+msgid ""
+"Delete the instance {name} of the user {owner} with its configuration and "
+"credentials?"
+msgstr ""
+"Smazat instanci {name} uživatele {owner} včetně konfigurace a přihlašovacích "
+"údajů?"
 
+#: source/EntityRegistry.cpp:323
 msgid "LLM models (admin)"
 msgstr "LLM modely (správa)"
 
+#: source/EntityRegistry.cpp:326 source/EntityRegistry.cpp:336
 msgid "Provider"
 msgstr "Poskytovatel"
 
+#: source/EntityRegistry.cpp:329 source/EntityRegistry.cpp:335
 msgid "Upstream model"
 msgstr "Model na serveru"
 
+#: source/EntityRegistry.cpp:333
 msgid "USD per 1M tokens. A manual price switches automatic prices off."
 msgstr "USD za 1M tokenů. Ruční cena vypne automatické ceny."
 
+#: source/EntityRegistry.cpp:337
 msgid "Display name"
 msgstr "Zobrazovaný název"
 
+#: source/EntityRegistry.cpp:339
 msgid "To change it, set another model as the default."
 msgstr "Změníte jej nastavením jiného modelu jako výchozího."
 
+#: source/EntityRegistry.cpp:340
 msgid "Context window"
 msgstr "Kontextové okno"
 
+#: source/EntityRegistry.cpp:341
 msgid "Max. input tokens"
 msgstr "Max. vstupních tokenů"
 
+#: source/EntityRegistry.cpp:342
 msgid "Max. output tokens"
 msgstr "Max. výstupních tokenů"
 
+#: source/EntityRegistry.cpp:344
 msgid "Input price"
 msgstr "Cena vstupu"
 
+#: source/EntityRegistry.cpp:345
 msgid "Output price"
 msgstr "Cena výstupu"
 
+#: source/EntityRegistry.cpp:346
 msgid "Cached input price"
 msgstr "Cena vstupu z cache"
 
+#: source/EntityRegistry.cpp:347
 msgid "Automatic price"
 msgstr "Automatická cena"
 
+#: source/EntityRegistry.cpp:348
 msgid "Reasoning efforts"
 msgstr "Úrovně uvažování"
 
+#: source/EntityRegistry.cpp:349
 msgid "Thinking can be off"
 msgstr "Uvažování lze vypnout"
 
+#: source/EntityRegistry.cpp:350
 msgid "Order"
 msgstr "Pořadí"
 
+#: source/EntityRegistry.cpp:360
 msgid "LLM backends"
 msgstr "LLM backendy"
 
+#: source/EntityRegistry.cpp:363 source/EntityRegistry.cpp:372
 msgid "Priority"
 msgstr "Priorita"
 
+#: source/EntityRegistry.cpp:363
 msgid "Running"
 msgstr "Běží"
 
+#: source/EntityRegistry.cpp:364
 msgid "Limit"
 msgstr "Limit"
 
+#: source/EntityRegistry.cpp:364
 msgid "Last error"
 msgstr "Poslední chyba"
 
+#: source/EntityRegistry.cpp:369
 msgid "API key"
 msgstr "API klíč"
 
+#: source/EntityRegistry.cpp:369
 msgid "Empty = no change."
 msgstr "Prázdné = beze změny."
 
+#: source/EntityRegistry.cpp:371
 msgid "Parallel requests"
 msgstr "Souběžných požadavků"
 
+#: source/EntityRegistry.cpp:383
 msgid "Audit log"
 msgstr "Audit záznam"
 
+#: source/EntityRegistry.cpp:387
 msgid "Time"
 msgstr "Čas"
 
+#: source/EntityRegistry.cpp:387
 msgid "Action"
 msgstr "Akce"
 
+#: source/EntityRegistry.cpp:387
 msgid "Result"
 msgstr "Výsledek"
 
+#: source/EntityRegistry.cpp:388 source/StatusView.cpp:56
 msgid "User"
 msgstr "Uživatel"
 
+#: source/EntityRegistry.cpp:389
 msgid "Message"
 msgstr "Zpráva"
 
+#: source/EntityRegistry.cpp:390
 msgid "Errors only"
 msgstr "Jen chyby"
 
+#: source/EntityRegistry.cpp:462
 msgid "new"
 msgstr "nový"
 
+#: source/Fields.cpp:97
 msgid "a value is required"
 msgstr "hodnota je povinná"
 
+#: source/Fields.cpp:107
 msgid "invalid value"
 msgstr "neplatná hodnota"
 
+#: source/FormDialog.cpp:42
 msgid "~P~revious"
 msgstr "~P~ředchozí"
 
+#: source/FormDialog.cpp:43
 msgid "Ne~x~t"
 msgstr "~D~alší"
 
+#: source/FormDialog.cpp:56
 msgid "F2: choices"
 msgstr "F2: nabídka"
 
+#: source/FormDialog.cpp:59
 msgid "Too long to be edited here; it stays unchanged."
 msgstr "Pro úpravu zde je hodnota příliš dlouhá; zůstane beze změny."
 
-msgid "Configuration:"
-msgstr "Konfigurace:"
-
-msgid "Default:"
-msgstr "Výchozí:"
-
-msgid "This server declares no configuration keys."
-msgstr "Tento server neuvádí žádné konfigurační klíče."
-
-msgid "Keys marked + already have a value, which is not shown. Saving replaces the whole configuration: enter every value you want to keep."
-msgstr "Klíče označené + už hodnotu mají, ale nezobrazuje se. Uložení nahradí celou konfiguraci: zadejte všechny hodnoty, které chcete zachovat."
-
-msgid "Enter at least one value. To return to the defaults use the reset action."
-msgstr "Zadejte alespoň jednu hodnotu. K výchozímu nastavení se vrátíte akcí obnovení."
-
-msgid "These configured keys were left empty and will be REMOVED:"
-msgstr "Tyto nastavené klíče zůstaly prázdné a budou ODSTRANĚNY:"
-
-msgid "Continue?"
-msgstr "Pokračovat?"
-
-msgid "Delete the individual configuration of this server, including its credentials, and return to the defaults?"
-msgstr "Smazat individuální konfiguraci tohoto serveru včetně přihlašovacích údajů a vrátit se k výchozí?"
-
-msgid "Private instance of"
-msgstr "Soukromá instance serveru"
-
-msgid "Short name"
-msgstr "Krátký název"
-
-msgid "Letters, digits and dashes."
-msgstr "Písmena, číslice a pomlčky."
-
-msgid "Subscribe"
-msgstr "Odebírat"
-
-msgid "Client application"
-msgstr "Klientská aplikace"
-
-msgid "One aggregate URL for all servers"
-msgstr "Jedna společná URL pro všechny servery"
-
-msgid "One URL per server"
-msgstr "Samostatná URL pro každý server"
-
-msgid "Mode"
-msgstr "Režim"
-
-msgid "Access tokens are hidden here (***); the saved file contains them."
-msgstr "Přístupové tokeny jsou zde skryté (***); uložený soubor je obsahuje."
-
-msgid "LLM usage of all users"
-msgstr "Spotřeba LLM všech uživatelů"
-
-msgid "My LLM usage"
-msgstr "Moje spotřeba LLM"
-
-msgid "Month"
-msgstr "Měsíc"
-
-msgid "Group by"
-msgstr "Seskupit podle"
-
-msgid "Calls"
-msgstr "Volání"
-
-msgid "Input tok."
-msgstr "Vstup tok."
-
-msgid "Output tok."
-msgstr "Výstup tok."
-
-msgid "Total"
-msgstr "Celkem"
-
-msgid "This user has no explicit permissions yet; the server's default applies. Saving creates a rule for every server."
-msgstr "Uživatel zatím nemá výslovná oprávnění, platí výchozí nastavení serveru. Uložením vznikne pravidlo pro každý server."
-
-msgid "Allowed servers:"
-msgstr "Povolené servery:"
-
-msgid "Subscribed servers:"
-msgstr "Odebírané servery:"
-
-msgid "Some servers were not subscribed because the user is not allowed to use them."
-msgstr "Některé servery se nepřidaly, protože je uživatel nesmí používat."
-
-msgid "Template"
-msgstr "Šablona"
-
-msgid "Replace the user's permissions and subscriptions with this template? Individual credentials are kept."
-msgstr "Nahradit oprávnění a odběry uživatele touto šablonou? Individuální přihlašovací údaje zůstanou."
-
-msgid "allowed servers"
-msgstr "povolené servery"
-
-msgid "subscribed servers"
-msgstr "odebírané servery"
-
-msgid "Connection to mcprack"
-msgstr "Připojení k mcprack"
-
-msgid "mcprack URL"
-msgstr "URL mcpracku"
-
-msgid "API token"
-msgstr "API token"
-
-msgid "Create it in the web UI: user menu, API tokens. Empty keeps the current token for the same URL."
-msgstr "Vytvoříte jej ve webu: uživatelské menu, API tokeny. Prázdné ponechá token pro stejnou URL."
-
-msgid "Allow plain http"
-msgstr "Povolit nešifrované http"
-
-msgid "Only on a trusted private network: the token travels unencrypted."
-msgstr "Jen v důvěryhodné privátní síti: token putuje nešifrovaně."
-
-msgid "Save the connection anyway?"
-msgstr "Přesto připojení uložit?"
-
-msgid "The mcprack URL and an API token are required."
-msgstr "Je třeba zadat URL mcpracku a API token."
-
-msgid "The API token contains invalid characters."
-msgstr "API token obsahuje neplatné znaky."
-
-msgid "The mcprack URL must look like https://mcprack.example.com"
-msgstr "URL mcpracku má mít tvar https://mcprack.example.com"
-
-msgid "Refusing to send the API token over plain http. Use https, or allow insecure http (MCPRACK_ALLOW_INSECURE=1) on a trusted private network."
-msgstr "API token se neodešle přes nešifrované http. Použijte https, nebo v důvěryhodné privátní síti http povolte (MCPRACK_ALLOW_INSECURE=1)."
-
-msgid "mcprack status"
-msgstr "Stav mcprack"
-
-msgid "Connection..."
-msgstr "Připojení..."
-
-msgid "Role"
-msgstr "Role"
-
-msgid "Two-factor login"
-msgstr "Dvoufázové přihlášení"
-
-msgid "MCP servers"
-msgstr "MCP servery"
-
-msgid "Recommended client"
-msgstr "Doporučený klient"
-
-msgid "Recommended LLM"
-msgstr "Doporučené LLM"
-
-msgid "administrator"
-msgstr "správce"
-
-msgid "user"
-msgstr "uživatel"
-
-msgid "on"
-msgstr "zapnuto"
-
-msgid "off"
-msgstr "vypnuto"
-
-msgid "Pending requests"
-msgstr "Čekající žádosti"
-
-msgid "subscribed"
-msgstr "odebíráno"
-
-msgid "allowed"
-msgstr "povoleno"
-
-msgid "in the catalog"
-msgstr "v katalogu"
-
+#: source/main.cpp:18
 msgid ""
-"Settings are read from MCPRACK_URL and MCPRACK_TOKEN, ~/.config/mcprack/client.env and\n"
+"Settings are read from MCPRACK_URL and MCPRACK_TOKEN, ~/.config/mcprack/"
+"client.env and\n"
 "/etc/mcprack/client.env. With --envfile only that file is used."
 msgstr ""
-"Nastavení se čte z MCPRACK_URL a MCPRACK_TOKEN, ~/.config/mcprack/client.env a\n"
+"Nastavení se čte z MCPRACK_URL a MCPRACK_TOKEN, ~/.config/mcprack/client.env "
+"a\n"
 "/etc/mcprack/client.env. S volbou --envfile se použije jen daný soubor."
 
+#: source/main.cpp:30
 msgid "unknown option:"
 msgstr "neznámá volba:"
 
+#: source/main.cpp:35
 msgid "a terminal is required"
 msgstr "je potřeba terminál"
+
+#: source/Operations.cpp:65
+msgid "Configuration:"
+msgstr "Konfigurace:"
+
+#: source/Operations.cpp:76
+msgid "Default:"
+msgstr "Výchozí:"
+
+#: source/Operations.cpp:96
+msgid "This server declares no configuration keys."
+msgstr "Tento server neuvádí žádné konfigurační klíče."
+
+#: source/Operations.cpp:100
+msgid ""
+"Keys marked + already have a value, which is not shown. Saving replaces the "
+"whole configuration: enter every value you want to keep."
+msgstr ""
+"Klíče označené + už hodnotu mají, ale nezobrazuje se. Uložení nahradí celou "
+"konfiguraci: zadejte všechny hodnoty, které chcete zachovat."
+
+#: source/Operations.cpp:116
+msgid ""
+"Enter at least one value. To return to the defaults use the reset action."
+msgstr ""
+"Zadejte alespoň jednu hodnotu. K výchozímu nastavení se vrátíte akcí "
+"obnovení."
+
+#: source/Operations.cpp:119
+msgid "These configured keys were left empty and will be REMOVED:"
+msgstr "Tyto nastavené klíče zůstaly prázdné a budou ODSTRANĚNY:"
+
+#: source/Operations.cpp:120
+msgid "Continue?"
+msgstr "Pokračovat?"
+
+#: source/Operations.cpp:129
+msgid ""
+"Delete the individual configuration of this server, including its "
+"credentials, and return to the defaults?"
+msgstr ""
+"Smazat individuální konfiguraci tohoto serveru včetně přihlašovacích údajů a "
+"vrátit se k výchozí?"
+
+#: source/Operations.cpp:136
+msgid "Private instance of"
+msgstr "Soukromá instance serveru"
+
+#: source/Operations.cpp:138
+msgid "Short name"
+msgstr "Krátký název"
+
+#: source/Operations.cpp:138
+msgid "Letters, digits and dashes."
+msgstr "Písmena, číslice a pomlčky."
+
+#: source/Operations.cpp:140
+msgid "Subscribe"
+msgstr "Odebírat"
+
+#: source/Operations.cpp:150
+msgid "Client application"
+msgstr "Klientská aplikace"
+
+#: source/Operations.cpp:154
+msgid "One aggregate URL for all servers"
+msgstr "Jedna společná URL pro všechny servery"
+
+#: source/Operations.cpp:154
+msgid "One URL per server"
+msgstr "Samostatná URL pro každý server"
+
+#: source/Operations.cpp:154
+msgid "Mode"
+msgstr "Režim"
+
+#: source/Operations.cpp:168
+msgid "Access tokens are hidden here (***); the saved file contains them."
+msgstr "Přístupové tokeny jsou zde skryté (***); uložený soubor je obsahuje."
+
+#: source/Operations.cpp:185
+msgid "LLM usage of all users"
+msgstr "Spotřeba LLM všech uživatelů"
+
+#: source/Operations.cpp:185
+msgid "My LLM usage"
+msgstr "Moje spotřeba LLM"
+
+#: source/Operations.cpp:187
+msgid "Month"
+msgstr "Měsíc"
+
+#: source/Operations.cpp:188
+msgid "Group by"
+msgstr "Seskupit podle"
+
+#: source/Operations.cpp:207
+msgid "Calls"
+msgstr "Volání"
+
+#: source/Operations.cpp:207
+msgid "Input tok."
+msgstr "Vstup tok."
+
+#: source/Operations.cpp:208
+msgid "Output tok."
+msgstr "Výstup tok."
+
+#: source/Operations.cpp:213
+msgid "Total"
+msgstr "Celkem"
+
+#: source/Operations.cpp:234
+msgid ""
+"This user has no explicit permissions yet; the server's default applies. "
+"Saving creates a rule for every server."
+msgstr ""
+"Uživatel zatím nemá výslovná oprávnění, platí výchozí nastavení serveru. "
+"Uložením vznikne pravidlo pro každý server."
+
+#: source/Operations.cpp:237
+msgid "Allowed servers:"
+msgstr "Povolené servery:"
+
+#: source/Operations.cpp:273
+msgid "Subscribed servers:"
+msgstr "Odebírané servery:"
+
+#: source/Operations.cpp:287
+msgid ""
+"Some servers were not subscribed because the user is not allowed to use them."
+msgstr "Některé servery se nepřidaly, protože je uživatel nesmí používat."
+
+#: source/Operations.cpp:293
+msgid "Template"
+msgstr "Šablona"
+
+#: source/Operations.cpp:296
+msgid ""
+"Replace the user's permissions and subscriptions with this template? "
+"Individual credentials are kept."
+msgstr ""
+"Nahradit oprávnění a odběry uživatele touto šablonou? Individuální "
+"přihlašovací údaje zůstanou."
+
+#: source/Operations.cpp:322
+msgid "allowed servers"
+msgstr "povolené servery"
+
+#: source/Operations.cpp:333
+msgid "subscribed servers"
+msgstr "odebírané servery"
+
+#: source/Operations.cpp:354
+msgid "Connection to mcprack"
+msgstr "Připojení k mcprack"
+
+#: source/Operations.cpp:358
+msgid "mcprack URL"
+msgstr "URL mcpracku"
+
+#: source/Operations.cpp:359
+msgid "API token"
+msgstr "API token"
+
+#: source/Operations.cpp:360
+msgid ""
+"Create it in the web UI: user menu, API tokens. Empty keeps the current "
+"token for the same URL."
+msgstr ""
+"Vytvoříte jej ve webu: uživatelské menu, API tokeny. Prázdné ponechá token "
+"pro stejnou URL."
+
+#: source/Operations.cpp:361
+msgid "Allow plain http"
+msgstr "Povolit nešifrované http"
+
+#: source/Operations.cpp:362
+msgid "Only on a trusted private network: the token travels unencrypted."
+msgstr "Jen v důvěryhodné privátní síti: token putuje nešifrovaně."
+
+#: source/Operations.cpp:383
+msgid "Save the connection anyway?"
+msgstr "Přesto připojení uložit?"
+
+#: source/SavedChats.cpp:29
+msgid "Saved chats"
+msgstr "Uložené chaty"
+
+#: source/SavedChats.cpp:35
+msgid "Open"
+msgstr "Otevřít"
+
+#: source/SavedChats.cpp:75
+msgid "Changed"
+msgstr "Změněno"
+
+#: source/SavedChats.cpp:88
+msgid "Delete the conversation?"
+msgstr "Smazat konverzaci?"
+
+#: source/Settings.cpp:131
+msgid "The mcprack URL and an API token are required."
+msgstr "Je třeba zadat URL mcpracku a API token."
+
+#: source/Settings.cpp:134
+msgid "The API token contains invalid characters."
+msgstr "API token obsahuje neplatné znaky."
+
+#: source/Settings.cpp:140
+msgid "The mcprack URL must look like https://mcprack.example.com"
+msgstr "URL mcpracku má mít tvar https://mcprack.example.com"
+
+#: source/Settings.cpp:143
+msgid ""
+"Refusing to send the API token over plain http. Use https, or allow insecure "
+"http (MCPRACK_ALLOW_INSECURE=1) on a trusted private network."
+msgstr ""
+"API token se neodešle přes nešifrované http. Použijte https, nebo v "
+"důvěryhodné privátní síti http povolte (MCPRACK_ALLOW_INSECURE=1)."
+
+#: source/StatusView.cpp:15
+msgid "mcprack status"
+msgstr "Stav mcprack"
+
+#: source/StatusView.cpp:20
+msgid "Connection..."
+msgstr "Připojení..."
+
+#: source/StatusView.cpp:57
+msgid "Role"
+msgstr "Role"
+
+#: source/StatusView.cpp:58
+msgid "Two-factor login"
+msgstr "Dvoufázové přihlášení"
+
+#: source/StatusView.cpp:59
+msgid "MCP servers"
+msgstr "MCP servery"
+
+#: source/StatusView.cpp:60
+msgid "Recommended client"
+msgstr "Doporučený klient"
+
+#: source/StatusView.cpp:61
+msgid "Recommended LLM"
+msgstr "Doporučené LLM"
+
+#: source/StatusView.cpp:80
+msgid "administrator"
+msgstr "správce"
+
+#: source/StatusView.cpp:80
+msgid "user"
+msgstr "uživatel"
+
+#: source/StatusView.cpp:81
+msgid "on"
+msgstr "zapnuto"
+
+#: source/StatusView.cpp:81
+msgid "off"
+msgstr "vypnuto"
+
+#: source/StatusView.cpp:83
+msgid "Pending requests"
+msgstr "Čekající žádosti"
+
+#: source/StatusView.cpp:100
+msgid "subscribed"
+msgstr "odebíráno"
+
+#: source/StatusView.cpp:100
+msgid "allowed"
+msgstr "povoleno"
+
+#: source/StatusView.cpp:101
+msgid "in the catalog"
+msgstr "v katalogu"
+
+#: source/SyncWindow.cpp:15
+msgid "Sync"
+msgstr "Synchronizace"
+
+#: source/SyncWindow.cpp:40
+msgid "(the beginning was left out)"
+msgstr "(začátek byl vynechán)"
+
+#: source/SyncWindow.cpp:40
+msgid "Output:"
+msgstr "Výstup:"
+
+#: source/SyncWindow.cpp:67
+msgid "Stopping..."
+msgstr "Zastavuji..."
+
+#: source/SyncWindow.cpp:67
+msgid "Running..."
+msgstr "Probíhá..."
+
+#: source/SyncWindow.cpp:73
+msgid "Failed: the tool is missing settings (exit code 2)."
+msgstr "Selhalo: nástroji chybí nastavení (návratový kód 2)."
+
+#: source/SyncWindow.cpp:75
+msgid "Refused: the server's answer is unsafe (exit code 3)."
+msgstr "Odmítnuto: odpověď serveru není bezpečná (návratový kód 3)."
+
+#: source/SyncWindow.cpp:77
+msgid "Failed, exit code:"
+msgstr "Selhalo, návratový kód:"

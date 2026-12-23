@@ -11,6 +11,7 @@ struct Settings {
     std::string token;
     bool allowInsecure = false;
     std::string file; // where save() writes
+    bool explicitFile = false; // --envfile was given
 
     bool complete() const { return !url.empty() && !token.empty(); }
 };

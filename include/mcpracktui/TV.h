@@ -33,6 +33,10 @@
 #define Uses_TCommandSet
 #define Uses_TText
 #define Uses_TScreen
+#define Uses_TClipboard
+#define Uses_TEditor
+#define Uses_TMemo
+#define Uses_TScroller
 
 #include <tvision/tv.h>
 #include <tvision/util.h>

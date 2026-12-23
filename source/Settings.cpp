@@ -102,6 +102,7 @@ Settings loadSettings(const std::string &envFile) {
     Settings s;
     if (!envFile.empty()) {
         s.file = expandHome(envFile);
+        s.explicitFile = true;
         readEnvFile(s.file, values);
     } else {
         s.file = userConfigPath();

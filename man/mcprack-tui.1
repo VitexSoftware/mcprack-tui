@@ -1,4 +1,4 @@
-.TH MCPRACK-TUI 1 "2026-12-22" "mcprack-tui 0.1.0" "User Commands"
+.TH MCPRACK-TUI 1 "2026-12-23" "mcprack-tui 0.2.0" "User Commands"
 .SH NAME
 mcprack-tui \- terminal user interface for mcprack
 .SH SYNOPSIS
@@ -14,7 +14,28 @@ is always shown in the status line.
 .PP
 The token needs the scopes of what you want to do;
 .B profile:read
-is necessary to recognise an administrator.
+is necessary to recognise an administrator, chat needs
+.BR llm:access .
+.PP
+.B LLM \(-> New chat
+opens a chat window; several may be open at once.
+.B Saved chats
+reopens or deletes them. The
+.B Sync
+menu runs the
+.BR mcprack\-sync\- *
+tools found in
+.B PATH
+with the address and token of this application; some of them store the token in
+the configuration of the client.
+.PP
+Installed coding agents (Cline, Hermes, Claude Code, omp) are offered in the
+.B Agents
+menu and run in terminal windows without
+.BR MCPRACK_TOKEN .
+In such a window
+.B Alt\-End
+sends every key to the agent, and pressed again gives them back.
 .SH OPTIONS
 .TP
 .BI \-\-envfile= PATH
@@ -51,6 +72,14 @@ Actions. In a form F2 offers the possible values.
 .TP
 .BR F10 ", " F6 ", " F5 ", " Alt-F3 ", " Alt-X
 Menu, next window, zoom, close window, exit.
+.PP
+In a chat window:
+.B Enter
+sends,
+.BR Ctrl-Enter " or " Alt-Enter
+starts a new line,
+.B Esc
+stops the answer.
 .SH ENVIRONMENT
 .TP
 .B MCPRACK_URL
@@ -69,5 +98,8 @@ Settings of the user, written with mode 0600.
 .TP
 .I /etc/mcprack/client.env
 Settings of the computer.
+.TP
+.I ~/.local/share/mcprack-tui/chats/
+Saved conversations, separately for each instance.
 .SH SEE ALSO
 .BR mcprack (1)

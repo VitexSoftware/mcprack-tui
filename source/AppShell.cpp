@@ -1,15 +1,20 @@
 #include "mcpracktui/AppShell.h"
 #include "mcpracktui/AboutView.h"
+#include "mcpracktui/AgentWindow.h"
+#include "mcpracktui/ChatWindow.h"
 #include "mcpracktui/Commands.h"
 #include "mcpracktui/Dialogs.h"
 #include "mcpracktui/EntityListView.h"
 #include "mcpracktui/EntityRegistry.h"
 #include "mcpracktui/Operations.h"
+#include "mcpracktui/SavedChats.h"
 #include "mcpracktui/StatusView.h"
+#include "mcpracktui/SyncWindow.h"
 #include "mcpracktui/Util.h"
 #include "mcpracktui/i18n.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace mcpracktui {
 
@@ -37,19 +42,50 @@ constexpr EntityCommand kEntityCommands[] = {
     {cmAdminAudit, "admin-audit"},
 };
 
+// Looked up once; the menu bar is built again after a change of language.
+const std::vector<SyncTool> &syncTools() {
+    static const std::vector<SyncTool> tools = [] {
+        const char *path = std::getenv("PATH");
+        auto found = findSyncTools(path != nullptr ? path : "");
+        found.resize(std::min<std::size_t>(found.size(), cmSyncLast - cmSyncFirst + 1));
+        return found;
+    }();
+    return tools;
+}
+
+const std::vector<Agent> &agents() {
+    static const std::vector<Agent> found = [] {
+        const char *path = std::getenv("PATH");
+        return findAgents(path != nullptr ? path : "");
+    }();
+    return found;
+}
+
 } // namespace
 
 McprackApp::McprackApp(const Settings &settings)
     : TProgInit(&McprackApp::initStatusLine, &McprackApp::initMenuBar, &McprackApp::initDeskTop) {
     statusLine_ = static_cast<AppStatusLine *>(statusLine);
     client_.configure(settings);
+    envFile_ = settings.explicitFile;
     client_.setRequestObserver([this](const std::string &request) {
         lastRequest_ = request;
         updateStatusLine();
         TScreen::flushScreen(); // visible during a blocking request too
     });
     registerEntities();
+    disableTerminalCommands();
     updateStatusLine();
+}
+
+McprackApp::~McprackApp() {
+    // While the members are alive: chats keep their partial answers and a
+    // running synchronisation is stopped.
+    for (TWindow *w : windows()) {
+        if (dynamic_cast<Pumped *>(w) != nullptr) {
+            destroy(w);
+        }
+    }
 }
 
 TMenuBar *McprackApp::initMenuBar(TRect r) {
@@ -66,6 +102,8 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                         *new TMenuItem(_("~C~lient configuration..."), cmOpenClientConfig, kbNoKey) +
                         *new TMenuItem(_("API ~t~okens"), cmOpenTokens, kbNoKey);
     TSubMenu &llm = *new TSubMenu(_("~L~LM"), kbNoKey) +
+                    *new TMenuItem(_("~N~ew chat"), cmNewChat, kbNoKey) +
+                    *new TMenuItem(_("Saved c~h~ats..."), cmSavedChats, kbNoKey) + newLine() +
                     *new TMenuItem(_("~M~odels"), cmOpenLlmModels, kbNoKey) +
                     *new TMenuItem(_("My ~u~sage..."), cmOpenLlmUsage, kbNoKey);
     TSubMenu &admin = *new TSubMenu(_("~A~dministration"), kbNoKey) +
@@ -91,16 +129,43 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                      *new TMenuItem(_("Language: ~S~ystem"), cmLangSystem, kbNoKey) +
                      *new TMenuItem("~E~nglish", cmLangEnglish, kbNoKey) +
                      *new TMenuItem("~Č~eština", cmLangCzech, kbNoKey);
-    return new TMenuBar(r, app + catalog + llm + admin + window + help);
+    TSubMenu &bar = app + catalog + llm;
+    if (!syncTools().empty()) {
+        std::vector<std::string> labels;
+        for (const auto &tool : syncTools()) {
+            labels.push_back(tool.label);
+        }
+        labels = withHotKeys(labels);
+        TSubMenu &sync = *new TSubMenu(_("~S~ync"), kbNoKey);
+        for (std::size_t i = 0; i < labels.size(); ++i) {
+            sync + *new TMenuItem(labels[i], static_cast<ushort>(cmSyncFirst + i), kbNoKey);
+        }
+        bar + sync;
+    }
+    if (!agents().empty()) {
+        std::vector<std::string> labels;
+        for (const auto &agent : agents()) {
+            labels.push_back(agent.label);
+        }
+        labels = withHotKeys(labels);
+        TSubMenu &menu = *new TSubMenu(_("A~g~ents"), kbNoKey);
+        for (std::size_t i = 0; i < labels.size(); ++i) {
+            menu + *new TMenuItem(labels[i], static_cast<ushort>(cmAgentFirst + i), kbNoKey);
+        }
+        bar + menu;
+    }
+    bar + admin + window + help;
+    return new TMenuBar(r, app);
 }
 
 TStatusLine *McprackApp::initStatusLine(TRect r) {
     r.a.y = r.b.y - 1;
-    return new AppStatusLine(r, *new TStatusDef(0, 0xFFFF) + *new TStatusItem(_("~Alt-X~ Exit"), kbAltX, cmQuit) +
-                                    *new TStatusItem(_("~F10~ Menu"), kbF10, cmMenu) +
-                                    *new TStatusItem(_("~F2~ Actions"), kbNoKey, cmEntityActionsMenu) +
-                                    *new TStatusItem(nullptr, kbAltF3, cmClose) +
-                                    *new TStatusItem(nullptr, kbF5, cmZoom) + *new TStatusItem(nullptr, kbF6, cmNext));
+    TStatusDef &general = *new TStatusDef(0, 0xFFFF) + *new TStatusItem(_("~Alt-X~ Exit"), kbAltX, cmQuit) +
+                          *new TStatusItem(_("~F10~ Menu"), kbF10, cmMenu) +
+                          *new TStatusItem(_("~F2~ Actions"), kbNoKey, cmEntityActionsMenu) +
+                          *new TStatusItem(nullptr, kbAltF3, cmClose) + *new TStatusItem(nullptr, kbF5, cmZoom) +
+                          *new TStatusItem(nullptr, kbF6, cmNext);
+    return new AppStatusLine(r, terminalStatusDefs(general));
 }
 
 void McprackApp::updateStatusLine() {
@@ -140,7 +205,7 @@ void McprackApp::openConnection() {
         return;
     }
     if (client_.settings().url != url) {
-        closeWindows(); // they show rows of the other instance
+        closeWindows(false); // they show rows of the other instance
     }
     admin_ = false;
     updateStatusLine();
@@ -152,11 +217,122 @@ void McprackApp::openEntity(const std::string &id) {
     if (def == nullptr) {
         return;
     }
+    deskTop->insert(new EntityListView(nextWindowBounds(), client_, queue_, *def));
+}
+
+TRect McprackApp::nextWindowBounds() {
     TRect r = deskTop->getExtent();
     const int shift = windows().empty() ? (opened_ = 0) : ++opened_ % 5;
     r.a.x += shift;
     r.a.y += shift;
-    deskTop->insert(new EntityListView(r, client_, queue_, *def));
+    return r;
+}
+
+void McprackApp::openChat(Conversation conversation) {
+    if (!conversation.id.empty()) {
+        // Two windows of one conversation would overwrite each other's file.
+        for (TWindow *w : windows()) {
+            auto *chat = dynamic_cast<ChatWindow *>(w);
+            if (chat != nullptr && chat->conversationId() == conversation.id) {
+                chat->select();
+                return;
+            }
+        }
+    }
+    deskTop->insert(new ChatWindow(nextWindowBounds(), client_, std::move(conversation)));
+}
+
+void McprackApp::openSavedChats() {
+    const ChatStore store(client_.settings().url);
+    const auto closeChat = [this](const std::string &id) {
+        for (TWindow *w : windows()) {
+            auto *chat = dynamic_cast<ChatWindow *>(w);
+            if (chat != nullptr && chat->conversationId() == id) {
+                chat->discard();
+            }
+        }
+    };
+    Conversation chosen;
+    const bool picked = pickSavedChat(store, closeChat, chosen);
+    // Only now: the dialog gives the focus back to the window that had it.
+    for (TWindow *w : windows()) {
+        auto *chat = dynamic_cast<ChatWindow *>(w);
+        if (chat != nullptr && chat->discarded()) {
+            TObject::destroy(chat);
+        }
+    }
+    if (picked) {
+        openChat(std::move(chosen));
+    }
+}
+
+void McprackApp::runSync(std::size_t index) {
+    if (index >= syncTools().size()) {
+        return;
+    }
+    const SyncTool &tool = syncTools()[index];
+    for (TWindow *w : windows()) {
+        auto *sync = dynamic_cast<SyncWindow *>(w);
+        if (sync != nullptr && sync->running()) {
+            sync->select();
+            showInfo(_("A synchronisation is running. Wait for it or stop it."));
+            return;
+        }
+    }
+    const Settings &settings = client_.settings();
+    const std::string invalid = validateSettings(settings);
+    if (!invalid.empty()) {
+        showError(invalid);
+        return;
+    }
+    std::string question = std::string(_("Synchronise the client with this instance?")) + "\n" + tool.label +
+                           " <- " + settings.url + "\n" + _("The tool gets the API token of this application.");
+    if (envFile_) {
+        question += std::string("\n") +
+                    _("Its hourly timer still uses client.env and will switch the client back.");
+    }
+    if (!confirm(question)) {
+        return;
+    }
+    for (TWindow *w : windows()) {
+        if (dynamic_cast<SyncWindow *>(w) != nullptr) {
+            w->close(); // the finished one
+        }
+    }
+    auto *window = new SyncWindow(nextWindowBounds(), tool);
+    deskTop->insert(window);
+    const std::string error = window->start(tool, {settings.url, settings.token, settings.allowInsecure});
+    if (!error.empty()) {
+        window->close();
+        showError(error);
+    }
+}
+
+void McprackApp::openAgent(std::size_t index) {
+    if (index >= agents().size()) {
+        return;
+    }
+    std::string error;
+    AgentWindow *window = AgentWindow::open(nextWindowBounds(), agents()[index], error);
+    if (window == nullptr) {
+        showError(error);
+        return;
+    }
+    deskTop->insert(window);
+}
+
+Boolean McprackApp::valid(ushort command) {
+    if (command == cmQuit) {
+        const auto open = windows();
+        const bool running = std::any_of(open.begin(), open.end(), [](TWindow *w) {
+            auto *agent = dynamic_cast<AgentWindow *>(w);
+            return agent != nullptr && agent->running();
+        });
+        if (running && !confirm(_("Agents are still running. Stop them and quit?"))) {
+            return False;
+        }
+    }
+    return TApplication::valid(command);
 }
 
 void McprackApp::setLanguageAndReload(const std::string &language) {
@@ -207,10 +383,12 @@ void McprackApp::restoreWindows() {
     minimized_.clear();
 }
 
-void McprackApp::closeWindows() {
+void McprackApp::closeWindows(bool agentsToo) {
     minimized_.clear();
     for (TWindow *w : windows()) {
-        w->close();
+        if (agentsToo || dynamic_cast<AgentWindow *>(w) == nullptr) {
+            w->close();
+        }
     }
 }
 
@@ -220,6 +398,16 @@ void McprackApp::handleEvent(TEvent &event) {
         return;
     }
     const ushort command = event.message.command;
+    if (command >= cmSyncFirst && command <= cmSyncLast) {
+        clearEvent(event);
+        runSync(command - cmSyncFirst);
+        return;
+    }
+    if (command >= cmAgentFirst && command <= cmAgentLast) {
+        clearEvent(event);
+        openAgent(command - cmAgentFirst);
+        return;
+    }
     for (const auto &e : kEntityCommands) {
         if (e.command == command) {
             clearEvent(event);
@@ -228,6 +416,12 @@ void McprackApp::handleEvent(TEvent &event) {
         }
     }
     switch (command) {
+    case cmNewChat:
+        openChat({});
+        break;
+    case cmSavedChats:
+        openSavedChats();
+        break;
     case cmShowStatus:
         openStatus();
         break;
@@ -253,7 +447,7 @@ void McprackApp::handleEvent(TEvent &event) {
         restoreWindows();
         break;
     case cmCloseWindows:
-        closeWindows();
+        closeWindows(true);
         break;
     case cmLangSystem:
         setLanguageAndReload("");
@@ -274,6 +468,12 @@ void McprackApp::idle() {
     applyAdmin();
     TApplication::idle();
     queue_.pump();
+    refreshTerminals(this);
+    for (TWindow *w : windows()) {
+        if (auto *pumped = dynamic_cast<Pumped *>(w)) {
+            pumped->pump();
+        }
+    }
     if (!queue_.busy() && !lastRequest_.empty()) {
         lastRequest_.clear();
         updateStatusLine();
