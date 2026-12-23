@@ -25,6 +25,8 @@ std::string expandPath(const std::string &pathTemplate, const nlohmann::json &ro
 // URLs and literal header values are replaced with "***".
 nlohmann::json maskSecrets(const nlohmann::json &config);
 
+// The running binary; empty when the system does not tell.
+std::string executablePath();
 std::string expandHome(const std::string &path);
 std::string defaultExportPath(const std::string &filename);
 // Atomic write with mode 0600; a symlink stays a symlink. Empty = success.

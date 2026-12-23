@@ -115,6 +115,27 @@ ctest --test-dir build --output-on-failure
 `dpkg-buildpackage -us -uc -b` makes the Debian package. The design is described
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## FreeBSD
+
+A package for FreeBSD 15 on amd64 is attached to the
+[releases](https://github.com/VitexSoftware/mcprack-tui/releases). It is not
+signed; compare it with the published SHA-256 before installing:
+
+    sha256 -c "$(awk '{print $NF}' mcprack-tui-*.pkg.sha256)" mcprack-tui-*.pkg
+    pkg install ./mcprack-tui-*.pkg
+
+Dependencies come from the official FreeBSD repository. The package is built on
+FreeBSD 15.2.
+
+To build it, on FreeBSD:
+
+    pkg install curl gettext-runtime libvterm tvision \
+        cmake-core gettext-tools nlohmann-json pkgconf python3
+    sh freebsd/build-pkg.sh
+
+The result is in `dist/`. FreeBSD has no `tvterm` package, so the script
+downloads it and links it in statically.
+
 ## License
 
 MIT

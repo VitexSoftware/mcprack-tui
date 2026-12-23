@@ -37,6 +37,100 @@ std::string properName(const std::string &name) {
     return it != known.end() ? it->second : name;
 }
 
+// Runs `path` in a session of its own, so that it has no terminal to prompt on
+// and can be stopped as one group: stdin /dev/null, stdout and stderr `output`.
+// Returns 0 or an errno value.
+#ifdef POSIX_SPAWN_SETSID
+int spawnSession(pid_t &pid, const char *path, char *const argv[], char *const envp[], int output) {
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_adddup2(&actions, output, 1);
+    posix_spawn_file_actions_adddup2(&actions, output, 2);
+#if defined(__GLIBC__)
+#if __GLIBC_PREREQ(2, 34)
+    posix_spawn_file_actions_addclosefrom_np(&actions, 3);
+#endif
+#endif
+    posix_spawnattr_t attributes;
+    posix_spawnattr_init(&attributes);
+    sigset_t none, defaults;
+    sigemptyset(&none);
+    sigemptyset(&defaults);
+    for (const int s : {SIGINT, SIGQUIT, SIGPIPE, SIGTERM, SIGTSTP, SIGCHLD}) {
+        sigaddset(&defaults, s);
+    }
+    posix_spawnattr_setsigmask(&attributes, &none);
+    posix_spawnattr_setsigdefault(&attributes, &defaults);
+    posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSID | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
+
+    const int error = ::posix_spawn(&pid, path, &actions, &attributes, argv, envp);
+    posix_spawn_file_actions_destroy(&actions);
+    posix_spawnattr_destroy(&attributes);
+    return error;
+}
+#else
+// posix_spawn() cannot start a session here. Only async-signal-safe calls are
+// made between fork() and execve().
+int spawnSession(pid_t &pid, const char *path, char *const argv[], char *const envp[], int output) {
+    int report[2]; // the errno of a failed child; closed by a successful exec
+    if (::pipe2(report, O_CLOEXEC) != 0) {
+        return errno;
+    }
+    sigset_t all, previous;
+    sigfillset(&all);
+    ::pthread_sigmask(SIG_SETMASK, &all, &previous); // no handler of ours in the child
+    pid = ::fork();
+    if (pid == 0) {
+        struct sigaction action {};
+        action.sa_handler = SIG_DFL;
+        for (int s = 1; s < NSIG; ++s) {
+            struct sigaction current {};
+            const bool handled = ::sigaction(s, nullptr, &current) == 0 && current.sa_handler != SIG_DFL &&
+                                 current.sa_handler != SIG_IGN;
+            if (handled || s == SIGINT || s == SIGQUIT || s == SIGPIPE || s == SIGTERM || s == SIGTSTP ||
+                s == SIGCHLD) {
+                ::sigaction(s, &action, nullptr);
+            }
+        }
+        sigset_t none;
+        sigemptyset(&none);
+        ::sigprocmask(SIG_SETMASK, &none, nullptr);
+        ::setsid();
+        int failed = report[1];
+        const int null = ::open("/dev/null", O_RDONLY);
+        if (null >= 0 && ::dup2(null, 0) == 0 && ::dup2(output, 1) == 1 && ::dup2(output, 2) == 2 &&
+            ::dup2(report[1], 3) == 3 && ::fcntl(3, F_SETFD, FD_CLOEXEC) == 0) {
+            failed = 3;
+            ::closefrom(4);
+            ::execve(path, argv, envp);
+        }
+        const int error = errno;
+        // The parent sees a short read only if this fails too.
+        static_cast<void>(!::write(failed, &error, sizeof(error)));
+        ::_exit(127);
+    }
+    int error = pid < 0 ? errno : 0;
+    ::pthread_sigmask(SIG_SETMASK, &previous, nullptr);
+    ::close(report[1]);
+    if (pid > 0) {
+        int failure = 0;
+        ssize_t n;
+        do {
+            n = ::read(report[0], &failure, sizeof(failure));
+        } while (n < 0 && errno == EINTR);
+        if (n == static_cast<ssize_t>(sizeof(failure))) {
+            while (::waitpid(pid, nullptr, 0) < 0 && errno == EINTR) {
+            }
+            pid = -1;
+            error = failure;
+        }
+    }
+    ::close(report[0]);
+    return error;
+}
+#endif
+
 } // namespace
 
 std::vector<SyncTool> findSyncTools(const std::string &pathVariable) {
@@ -139,32 +233,9 @@ std::string SyncProcess::start(const SyncTool &tool, const Environment &environm
         return out;
     };
 
-    posix_spawn_file_actions_t actions;
-    posix_spawn_file_actions_init(&actions);
-    posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
-    posix_spawn_file_actions_adddup2(&actions, fds[1], 1);
-    posix_spawn_file_actions_adddup2(&actions, fds[1], 2);
-#if __GLIBC_PREREQ(2, 34)
-    posix_spawn_file_actions_addclosefrom_np(&actions, 3);
-#endif
-    posix_spawnattr_t attributes;
-    posix_spawnattr_init(&attributes);
-    sigset_t none, defaults;
-    sigemptyset(&none);
-    sigemptyset(&defaults);
-    for (const int s : {SIGINT, SIGQUIT, SIGPIPE, SIGTERM, SIGTSTP, SIGCHLD}) {
-        sigaddset(&defaults, s);
-    }
-    posix_spawnattr_setsigmask(&attributes, &none);
-    posix_spawnattr_setsigdefault(&attributes, &defaults);
-    // A session of its own: no terminal to prompt on, and one group to stop.
-    posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSID | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
-
     pid_t pid = -1;
-    const int error = ::posix_spawn(&pid, tool.path.c_str(), &actions, &attributes, pointers(arguments).data(),
-                                    pointers(variables).data());
-    posix_spawn_file_actions_destroy(&actions);
-    posix_spawnattr_destroy(&attributes);
+    const int error = spawnSession(pid, tool.path.c_str(), pointers(arguments).data(), pointers(variables).data(),
+                                   fds[1]);
     ::close(fds[1]);
     if (error != 0) {
         ::close(fds[0]);

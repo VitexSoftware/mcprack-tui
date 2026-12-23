@@ -11,12 +11,33 @@ endif()
 
 include(GNUInstallDirs)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(TVISION REQUIRED IMPORTED_TARGET tvision)
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl>=7.66)
-pkg_check_modules(TVTERM REQUIRED IMPORTED_TARGET tvterm-core)
 find_package(nlohmann_json REQUIRED)
 find_package(Intl REQUIRED)
 find_program(MSGFMT_EXECUTABLE msgfmt REQUIRED)
+
+# FreeBSD's tvision has a CMake config only.
+pkg_check_modules(TVISION IMPORTED_TARGET tvision)
+if(TVISION_FOUND)
+    set(TVISION_TARGET PkgConfig::TVISION)
+else()
+    find_package(tvision CONFIG REQUIRED)
+    set(TVISION_TARGET tvision::tvision)
+endif()
+
+# Where there is no tvterm package, tvterm-core can be built in from its source.
+set(MCPRACK_TUI_TVTERM_SOURCE "" CACHE PATH "tvterm source tree to build and link statically")
+if(MCPRACK_TUI_TVTERM_SOURCE)
+    set(TVTERM_BUILD_APP OFF CACHE BOOL "" FORCE)
+    set(TVTERM_USE_SYSTEM_TVISION ON CACHE BOOL "" FORCE)
+    set(TVTERM_USE_SYSTEM_LIBVTERM ON CACHE BOOL "" FORCE)
+    set(TVTERM_OPTIMIZE_BUILD OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${MCPRACK_TUI_TVTERM_SOURCE}" "${CMAKE_BINARY_DIR}/tvterm" EXCLUDE_FROM_ALL)
+    set(TVTERM_TARGET tvterm-core)
+else()
+    pkg_check_modules(TVTERM REQUIRED IMPORTED_TARGET tvterm-core)
+    set(TVTERM_TARGET PkgConfig::TVTERM)
+endif()
 
 set(MCPRACK_TUI_LOCALEDIR "${CMAKE_INSTALL_FULL_LOCALEDIR}" CACHE PATH
     "Directory the .mo catalogs are loaded from at runtime")
@@ -77,7 +98,7 @@ add_executable(mcprack-tui
     source/TranscriptView.cpp
     source/WindowColors.cpp
 )
-target_link_libraries(mcprack-tui PRIVATE core PkgConfig::TVTERM PkgConfig::TVISION)
+target_link_libraries(mcprack-tui PRIVATE core ${TVTERM_TARGET} ${TVISION_TARGET})
 add_dependencies(mcprack-tui translations)
 install(TARGETS mcprack-tui RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 

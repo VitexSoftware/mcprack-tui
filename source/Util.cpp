@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -12,6 +13,9 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#if defined(__FreeBSD__)
+#include <sys/sysctl.h>
+#endif
 
 namespace mcpracktui {
 
@@ -169,6 +173,24 @@ nlohmann::json maskNode(const nlohmann::json &node, bool secretValues) {
 
 nlohmann::json maskSecrets(const nlohmann::json &config) {
     return maskNode(config, false);
+}
+
+std::string executablePath() {
+    char buf[PATH_MAX];
+#if defined(__FreeBSD__)
+    const int mib[] = {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+    std::size_t size = sizeof(buf);
+    if (::sysctl(mib, 4, buf, &size, nullptr, 0) != 0 || size == 0) {
+        return {};
+    }
+    return buf;
+#else
+    const ssize_t len = ::readlink("/proc/self/exe", buf, sizeof(buf));
+    if (len <= 0 || static_cast<std::size_t>(len) == sizeof(buf)) {
+        return {};
+    }
+    return std::string(buf, static_cast<std::size_t>(len));
+#endif
 }
 
 std::string expandHome(const std::string &path) {

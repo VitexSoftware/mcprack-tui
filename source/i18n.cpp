@@ -1,14 +1,14 @@
 #include "mcpracktui/i18n.h"
+#include "mcpracktui/Util.h"
 
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
 
-#include <climits>
 #include <sys/stat.h>
-#include <unistd.h>
 
-#if defined(__GLIBC__)
+// Counts catalog changes in GNU gettext, also the FreeBSD port of it.
+#if defined(__GLIBC__) || defined(__FreeBSD__)
 extern "C" int _nl_msg_cat_cntr;
 #endif
 
@@ -22,13 +22,7 @@ bool isDirectory(const std::string &path) {
 }
 
 std::string executableDir() {
-    char buf[PATH_MAX];
-    const ssize_t len = ::readlink("/proc/self/exe", buf, sizeof(buf) - 1);
-    if (len <= 0) {
-        return {};
-    }
-    buf[len] = '\0';
-    const std::string exe(buf);
+    const std::string exe = executablePath();
     const std::size_t slash = exe.find_last_of('/');
     return slash == std::string::npos ? std::string() : exe.substr(0, slash);
 }
@@ -93,7 +87,7 @@ void setLanguage(const std::string &lang) {
             trySetLocale({"en_US.UTF-8", "en_US.utf8", "en_GB.UTF-8", "en_GB.utf8"});
         }
     }
-#if defined(__GLIBC__)
+#if defined(__GLIBC__) || defined(__FreeBSD__)
     ++_nl_msg_cat_cntr;
 #endif
 }

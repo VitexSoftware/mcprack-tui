@@ -4,6 +4,7 @@
 #include "mcpracktui/AgentWindow.h"
 #include "mcpracktui/Commands.h"
 #include "mcpracktui/Dialogs.h"
+#include "mcpracktui/Util.h"
 #include "mcpracktui/i18n.h"
 
 #include <tvterm/consts.h>
@@ -39,7 +40,12 @@ public:
             environment_.push_back({kAgentShellVariable, shell_.c_str()});
         }
         environment_.push_back({kAgentVariable, agent_.c_str()});
-        environment_.push_back({"SHELL", "/proc/self/exe"});
+#if defined(__linux__)
+        self_ = "/proc/self/exe"; // still valid after an upgrade
+#else
+        self_ = executablePath();
+#endif
+        environment_.push_back({"SHELL", self_.c_str()});
     }
 
     tvterm::TerminalEmulator &create(TPoint size, tvterm::Writer &writer) noexcept override {
@@ -54,6 +60,7 @@ private:
     tvterm::VTermEmulatorFactory vterm_;
     std::string agent_;
     std::string shell_;
+    std::string self_;
     std::vector<tvterm::EnvironmentVar> environment_;
 };
 

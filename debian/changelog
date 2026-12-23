@@ -4,6 +4,7 @@ mcprack-tui (0.2.0) unstable; urgency=medium
   * Sync menu running the installed mcprack-sync-* tools.
   * Agents menu running Cline, Hermes, Claude Code, Codex and omp in terminal
     windows.
+  * Build and run on FreeBSD 15; freebsd/build-pkg.sh makes a package.
 
  -- Vitex Software <info@vitexsoftware.cz>  Wed, 23 Dec 2026 02:00:00 +0100
 

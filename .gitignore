@@ -19,3 +19,5 @@ debian/mcprack-tui/
 bin/
 
 .vscode/
+*.pkg
+/dist/

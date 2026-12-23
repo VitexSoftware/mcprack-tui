@@ -1,0 +1,24 @@
+name: mcprack-tui
+version: "@VERSION@"
+origin: misc/mcprack-tui
+comment: "Terminal user interface for the mcprack MCP server catalog"
+desc: <<EOD
+mcprack-tui is a keyboard driven Turbo Vision application which controls a
+local or remote mcprack instance through its REST API. It covers:
+  * the server catalog, subscriptions, access requests and own configuration
+  * private instances, Agent Skills, API tokens and client configuration
+  * LLM models and usage, chat in several windows with local history
+  * running the installed mcprack-sync-* tools
+  * Cline, Hermes, Claude Code, Codex and omp in terminal windows
+  * administration of servers, users, permissions, templates, LLM backends
+    and the audit log, for administrators
+EOD
+maintainer: "info@vitexsoftware.cz"
+www: "https://github.com/VitexSoftware/mcprack-tui"
+prefix: /usr/local
+categories: [misc]
+licenselogic: single
+licenses: [MIT]
+deps: {
+@DEPS@
+}
