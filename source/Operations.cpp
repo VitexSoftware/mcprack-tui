@@ -145,7 +145,7 @@ bool createInstance(ApiClient &client, const json &server) {
 }
 
 void showClientConfig(ApiClient &client, const std::string &configPath) {
-    const std::vector<std::string> clients = {"cline",  "claude-code", "claude",   "cursor", "vscode",
+    const std::vector<std::string> clients = {"cline",  "claude-code", "claude",   "codex",  "cursor", "vscode",
                                               "copilot", "vibe",       "opencode", "hermes", "omp"};
     const int i = pickIndex(clients, _("Client application"));
     if (i < 0) {
@@ -164,10 +164,14 @@ void showClientConfig(ApiClient &client, const std::string &configPath) {
     }
     const json config = jsonAt(r.data, "config");
     const std::string filename = text(r.data, "filename");
+    // Clients whose file is not JSON (Codex: TOML) get the ready-made text as
+    // well; it carries no tokens, only the name of an environment variable.
+    const std::string content = text(r.data, "text");
     showSavable(clients[static_cast<std::size_t>(i)] + ": " + filename,
-                std::string(_("Access tokens are hidden here (***); the saved file contains them.")) + "\n\n" +
-                    maskSecrets(config).dump(2),
-                config.dump(2) + "\n", filename);
+                content.empty() ? std::string(_("Access tokens are hidden here (***); the saved file contains them.")) +
+                                      "\n\n" + maskSecrets(config).dump(2)
+                                : content,
+                content.empty() ? config.dump(2) + "\n" : content, filename);
 }
 
 void showLlmUsage(ApiClient &client, bool admin) {

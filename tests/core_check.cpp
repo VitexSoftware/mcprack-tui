@@ -460,6 +460,11 @@ void checkSync(const std::filesystem::path &dir) {
         CHECK(tools[2].path == (one / "mcprack-sync-cline").string());
         CHECK(tools[3].label == "newthing");
     }
+    const fs::path three = dir / "three";
+    fs::create_directories(three);
+    script(three / "mcprack-sync-codex", "exit 0");
+    const auto codex = findSyncTools(three.string());
+    CHECK(codex.size() == 1 && codex[0].label == "Codex" && codex[0].args == std::vector<std::string>{"sync"});
     const fs::path cwd = fs::current_path();
     fs::current_path(dir);
     CHECK(findSyncTools("one:two").empty()); // never from a relative entry
@@ -537,6 +542,10 @@ void checkAgents(const std::filesystem::path &dir) {
     CHECK(findAgents("agents").empty()); // never from a relative entry
     const auto agents = findAgents("/nonexistent:" + bin.string());
     CHECK(agents.size() == 1 && agents[0].name == "hermes" && agents[0].label == "Hermes");
+    std::ofstream(bin / "codex") << "#!/bin/sh\n";
+    std::filesystem::permissions(bin / "codex", std::filesystem::perms::owner_all);
+    const auto both = findAgents(bin.string());
+    CHECK(both.size() == 2 && both[1].name == "codex" && both[1].label == "Codex");
 
     const pid_t child = ::fork();
     CHECK(child >= 0);

@@ -29,6 +29,7 @@ constexpr std::size_t kMaxPerPoll = 64 * 1024;
 
 std::string properName(const std::string &name) {
     static const std::map<std::string, std::string> known = {{"claude", "Claude"}, {"cline", "Cline"},
+                                                             {"codex", "Codex"},
                                                              {"cursor", "Cursor"}, {"hermes", "Hermes"},
                                                              {"omp", "oh-my-pi"},  {"vibe", "Vibe"},
                                                              {"vscode", "VS Code"}};
