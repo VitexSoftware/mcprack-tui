@@ -7,6 +7,8 @@ Keyboard driven terminal application for controlling an
 API `/api/v1`, so the instance may be remote and needs no change. English and
 Czech.
 
+![Screenshot of mcprack-tui 0.2.0 with agent terminals, a chat window and the model picker](mcprack-tui-0.2.0.png)
+
 ## What it does
 
 - **Everyone:** overview, MCP server catalog and subscriptions, access requests,
