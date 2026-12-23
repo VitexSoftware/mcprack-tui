@@ -19,7 +19,7 @@
        y2="14.158"
        gradientUnits="userSpaceOnUse"
        x2="24.841999"
-       gradientTransform="matrix(0.95741,0,0,0.95233,1.0228,0.13331)"
+       gradientTransform="matrix(0.48670857,0,0,0.48412611,0.31901499,0.37493904)"
        y1="32.285999"
        x1="29.870001"
        inkscape:collect="always">
@@ -37,7 +37,7 @@
        y2="32.498001"
        gradientUnits="userSpaceOnUse"
        x2="21.305"
-       gradientTransform="matrix(0.95741,0,0,0.95233,1.0228,0.13331)"
+       gradientTransform="matrix(0.48670857,0,0,0.48412611,0.31901499,0.37493904)"
        y1="9.5865002"
        x1="8.6528997"
        inkscape:collect="always">
@@ -55,7 +55,7 @@
        y2="49.730999"
        gradientUnits="userSpaceOnUse"
        x2="48.845001"
-       gradientTransform="matrix(0.95351,0,0,0.94787,1.1415,1.2056)"
+       gradientTransform="matrix(0.48472597,0,0,0.48185882,0.37935727,0.92004797)"
        y1="19.636999"
        x1="20.339001"
        inkscape:collect="always">
@@ -68,6 +68,12 @@
          style="stop-color:#ffffff;stop-opacity:0"
          offset="1" />
     </linearGradient>
+    <rect
+       x="-40.154339"
+       y="553.06921"
+       width="514.43011"
+       height="378.81451"
+       id="rect3-3" />
   </defs>
   <sodipodi:namedview
      id="namedview39"
@@ -78,9 +84,9 @@
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="12.801579"
-     inkscape:cx="11.873535"
-     inkscape:cy="17.771245"
+     inkscape:zoom="18.104167"
+     inkscape:cx="8.6996548"
+     inkscape:cy="3.2313004"
      inkscape:window-width="1920"
      inkscape:window-height="1120"
      inkscape:window-x="0"
@@ -89,47 +95,35 @@
      inkscape:current-layer="svg39" />
   <title
      id="title1">mcprack</title>
+  <rect
+     id="rect1316"
+     style="display:inline;fill:url(#linearGradient2212);fill-rule:evenodd;stroke:url(#linearGradient2220);stroke-width:0.50836;stroke-linecap:round;stroke-linejoin:round"
+     rx="2.4664083"
+     ry="2.4664083"
+     height="19.825518"
+     width="22.874147"
+     y="2.0872416"
+     x="0.56292593" />
+  <rect
+     id="rect1314"
+     style="display:inline;fill:#020201;fill-opacity:1;fill-rule:evenodd;stroke:#616161;stroke-width:0.505798;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+     rx="0.83635324"
+     ry="0.83635324"
+     height="14.753613"
+     width="18.854042"
+     y="4.1110721"
+     x="2.5931618" />
+  <rect
+     id="rect2232"
+     style="display:inline;opacity:0.76374;fill:none;stroke:url(#linearGradient2244);stroke-width:0.50836;stroke-linecap:round;stroke-linejoin:round"
+     rx="1.9271913"
+     ry="1.9271913"
+     height="18.809814"
+     width="21.831503"
+     y="2.5951438"
+     x="1.0975678" />
   <g
-     id="g9460"
-     transform="matrix(0.50835961,0,0,0.50835961,-0.20093522,0.30716962)"
-     inkscape:export-filename="F:\command_line.png"
-     inkscape:export-xdpi="48"
-     inkscape:export-ydpi="48">
-    <rect
-       id="rect1316"
-       style="display:inline;fill:url(#linearGradient2212);fill-rule:evenodd;stroke:url(#linearGradient2220);stroke-linecap:round;stroke-linejoin:round"
-       rx="4.8516998"
-       ry="4.8516998"
-       height="38.999001"
-       width="44.995998"
-       y="3.5016"
-       x="1.5026" />
-    <rect
-       id="rect1314"
-       style="display:inline;fill:#020201;fill-opacity:1;fill-rule:evenodd;stroke:#616161;stroke-width:0.99496;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
-       rx="1.6452"
-       ry="1.6452"
-       height="29.021999"
-       width="37.088001"
-       y="7.4826999"
-       x="5.4963002" />
-    <rect
-       id="rect2232"
-       style="display:inline;opacity:0.76374;fill:none;stroke:url(#linearGradient2244);stroke-linecap:round;stroke-linejoin:round"
-       rx="3.7909999"
-       ry="3.7909999"
-       height="37.000999"
-       width="42.945"
-       y="4.5007"
-       x="2.5543001" />
-    <path
-       id="text1340"
-       sodipodi:nodetypes="ccccccccccccc"
-       style="fill:#ffffff;stroke:#6ed66e;stroke-width:1pt;stroke-opacity:0.27869"
-       d="m 11.625,20.679 v -3.054 l 8.985,4.061 v 1.856 l -8.985,4.087 V 24.584 L 18.589,22.73 Z M 30.518,30.706 V 32.68 H 19.614 v -1.974 h 10.904" />
-  </g>
-  <g
-     transform="matrix(0.63546164,0,0,0.63546164,8.696459,3.3570134)"
+     transform="matrix(0.63546164,0,0,0.63546164,6.4551767,0.11166144)"
      id="g39">
     <g
        fill="#244b35"
@@ -375,4 +369,22 @@
        fill="#1f1a26"
        id="rect39" />
   </g>
+  <text
+     xml:space="preserve"
+     transform="matrix(0.05125354,0,0,0.05125354,6.6304174,-14.689519)"
+     id="text3"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:82.1267px;font-family:'Latin Modern Mono Prop Light';-inkscape-font-specification:'Latin Modern Mono Prop Light, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:start;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect3-3);display:inline;fill:#f9f9f9;fill-opacity:0.79717;stroke:#ffffff;stroke-width:0;stroke-linejoin:round;stroke-dasharray:none"><tspan
+       x="-40.154297"
+       y="629.03556"
+       id="tspan6"><tspan
+         style="font-family:'CMU Bright';-inkscape-font-specification:'CMU Bright, Normal'"
+         id="tspan1">╔═</tspan><tspan
+         style="font-family:'CMU Bright';-inkscape-font-specification:'CMU Bright, Normal'"
+         id="tspan2">[</tspan><tspan
+         style="font-family:'CMU Bright';-inkscape-font-specification:'CMU Bright, Normal'"
+         id="tspan3">■</tspan><tspan
+         style="font-family:'CMU Bright';-inkscape-font-specification:'CMU Bright, Normal'"
+         id="tspan4">]</tspan><tspan
+         style="font-family:'CMU Bright';-inkscape-font-specification:'CMU Bright, Normal'"
+         id="tspan5">══</tspan></tspan></text>
 </svg>
