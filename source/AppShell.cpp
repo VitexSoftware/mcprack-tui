@@ -1,6 +1,7 @@
 #include "mcpracktui/Benchmark.h"
 #include "mcpracktui/AppShell.h"
 #include "mcpracktui/AboutView.h"
+#include "mcpracktui/AppDeskTop.h"
 #include "mcpracktui/AgentWindow.h"
 #include "mcpracktui/BroadcastWindow.h"
 #include "mcpracktui/ChatWindow.h"
@@ -179,6 +180,12 @@ TStatusLine *McprackApp::initStatusLine(TRect r) {
                           *new TStatusItem(nullptr, kbAltF3, cmClose) + *new TStatusItem(nullptr, kbF5, cmZoom) +
                           *new TStatusItem(nullptr, kbF6, cmNext);
     return new AppStatusLine(r, terminalStatusDefs(general));
+}
+
+TDeskTop *McprackApp::initDeskTop(TRect r) {
+    ++r.a.y; // the menu bar
+    --r.b.y; // the status line
+    return new AppDeskTop(r);
 }
 
 void McprackApp::updateStatusLine() {

@@ -25,6 +25,7 @@ public:
 
     static TMenuBar *initMenuBar(TRect r);
     static TStatusLine *initStatusLine(TRect r);
+    static TDeskTop *initDeskTop(TRect r);
 
     void handleEvent(TEvent &event) override;
     void idle() override;

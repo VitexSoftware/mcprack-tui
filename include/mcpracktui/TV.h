@@ -8,6 +8,7 @@
 #define Uses_TPoint
 #define Uses_TApplication
 #define Uses_TDeskTop
+#define Uses_TBackground
 #define Uses_TWindow
 #define Uses_TDialog
 #define Uses_TFrame

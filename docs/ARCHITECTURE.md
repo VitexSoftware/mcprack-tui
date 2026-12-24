@@ -17,6 +17,8 @@ main ── AppShell (menu, windows, idle)
 
 - **`core` library** (`ApiClient`, `Caterpillar`, `Chat`, `Comparison`, `Fields`, `Paste`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
   use Turbo Vision and is what the tests cover.
+- **`AppDeskTop`** draws the looper of the mcprack logo on the background, from
+  the pixels of `pida.svg` copied into the source.
 - **`ApiClient`** makes one blocking request; used for changes, so that the
   result is known before the dialog closes. **`AsyncApiQueue`** loads data
   without blocking and is pumped from `idle()`. A view gives its callbacks a

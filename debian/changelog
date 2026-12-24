@@ -1,5 +1,6 @@
 mcprack-tui (0.3.0) unstable; urgency=medium
 
+  * Draw the looper of the mcprack logo in the middle of the desktop.
   * Configure an agent with its mcprack-sync tool before its window opens, and
     say when the API token may not use the MCP servers.
   * Window menu: send one prompt to the checked chat and agent windows, and
