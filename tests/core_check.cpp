@@ -762,6 +762,8 @@ static void checkColumns() {
     CHECK((fitColumns({5, 5}, {50, 50}, 21) == std::vector<int>{11, 10}));
     // Too narrow: preferred widths stay, the list scrolls.
     CHECK((fitColumns({10, 10}, {20, 20}, 8) == std::vector<int>{10, 10}));
+    // The skills list in a wide window: the name in full, the description gets the rest.
+    CHECK((fitColumns({9, 24, 60}, {8, 33, 400}, 230) == std::vector<int>{8, 33, 189}));
 }
 
 int main(int argc, char **argv) {

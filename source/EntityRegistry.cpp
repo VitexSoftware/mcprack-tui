@@ -121,8 +121,8 @@ void addUserEntities() {
         e.id = "skills";
         e.name = _("Agent Skills");
         e.listPath = "/me/skill-selections";
-        e.columns = {{"id", "ID", 24}, {"selected", _("Selected"), 9}, {"name", _("Name"), 24},
-                     {"description", _("Description"), 60}};
+        // The ID is the skill's directory name, in practice the same as its name.
+        e.columns = {{"selected", _("Selected"), 9}, {"name", _("Name"), 24}, {"description", _("Description"), 60}};
         auto toggle = toggleSelection("/me/skill-selections/{id}");
         toggle.label = _("Select / unselect");
         e.actions.push_back(std::move(toggle));
