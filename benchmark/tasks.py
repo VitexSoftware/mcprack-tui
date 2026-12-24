@@ -1,5 +1,5 @@
 """Six harder tasks with automatic checks. Each check returns (verdict, note)."""
-import gettext, itertools, json, os, random, re, shutil, subprocess, tempfile
+import gettext, itertools, json, os, random, re, resource, shutil, subprocess, tempfile
 
 _ = gettext.translation("mcprack-tui", os.environ.get("MCPRACK_BENCH_LOCALEDIR") or None, fallback=True).gettext
 
@@ -53,35 +53,76 @@ Pravidla:
 - musí fungovat přesně i pro částky kolem 10**18.
 Vrať jeden blok kódu v Pythonu, bez příkladů použití."""
 
-TESTS = '''
-assert rozdel(100,[1,1,1])==[34,33,33]
-assert rozdel(-100,[1,1,1])==[-34,-33,-33]
-assert rozdel(5,[3,7])==[2,3]
-assert rozdel(10,[0,1,0])==[0,10,0]
-assert rozdel(0,[2,3])==[0,0]
-assert rozdel(10**18+1,[1,1])==[5*10**17+1,5*10**17]
-assert rozdel(10**18+7,[1,2,4])==[142857142857142858,285714285714285716,571428571428571433]
-for v in ([],[0,0],[1,-1,3]):
+# (total, weights, expected result). The expected values stay in this process:
+# the sandbox gets only the inputs and returns what the model's function said.
+CASES = [
+    (100, [1, 1, 1], [34, 33, 33]),
+    (-100, [1, 1, 1], [-34, -33, -33]),
+    (5, [3, 7], [2, 3]),
+    (10, [0, 1, 0], [0, 10, 0]),
+    (0, [2, 3], [0, 0]),
+    (10**18 + 1, [1, 1], [5 * 10**17 + 1, 5 * 10**17]),
+    (10**18 + 7, [1, 2, 4], [142857142857142858, 285714285714285716, 571428571428571433]),
+    (10, [], "ValueError"),
+    (10, [0, 0], "ValueError"),
+    (10, [1, -1, 3], "ValueError"),
+]
+
+DRIVER = '''
+import json, sys
+scope = {"__name__": "answer"}
+exec(compile(open("/work/answer.py").read(), "answer.py", "exec"), scope)
+results = []
+for total, weights in json.load(sys.stdin):
     try:
-        rozdel(10,v); raise SystemExit("chybi ValueError "+str(v))
-    except ValueError: pass
-print("OK")
+        r = scope["rozdel"](total, weights)
+        results.append(r if isinstance(r, list) else repr(r))
+    except ValueError:
+        results.append("ValueError")
+print()
+print(json.dumps(results))
 '''
+
+OUTPUT_LIMIT = 64 * 1024
+
+def limit_child():
+    resource.setrlimit(resource.RLIMIT_FSIZE, (OUTPUT_LIMIT, OUTPUT_LIMIT))
+    resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 def run_sandboxed(code):
     with tempfile.TemporaryDirectory() as d:
-        open(d + "/s.py", "w").write(code + "\n" + TESTS)
+        work = d + "/work"
+        os.mkdir(work)
+        for name, text in (("answer.py", code), ("driver.py", DRIVER)):
+            with open(work + "/" + name, "w", encoding="utf-8", errors="replace") as f:
+                f.write(text)
+        with open(d + "/in", "w") as f:
+            json.dump([case[:2] for case in CASES], f)
+        # nothing is writable inside: a tmpfs would let the code fill the memory
         cmd = ["bwrap", "--unshare-all", "--new-session", "--die-with-parent", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
                "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin", "--proc", "/proc", "--dev", "/dev",
-               "--tmpfs", "/tmp", "--ro-bind", d, "/work", "--clearenv", "/usr/bin/python3", "-I", "/work/s.py"]
-        try:
-            r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
-        except subprocess.TimeoutExpired:
-            return False, _("time limit reached")
-        if r.returncode == 0 and r.stdout.strip().endswith("OK"): return True, ""
-        err = (r.stderr.strip().splitlines() or ["?"])
-        line = next((l.strip() for l in reversed(err) if l.strip().startswith("assert")), err[-1])
-        return False, line[:120]
+               "--ro-bind", work, "/work", "--remount-ro", "/dev", "--remount-ro", "/", "--clearenv",
+               "/usr/bin/python3", "-I", "-B", "/work/driver.py"]
+        # output goes to files, whose size the kernel limits, never to our memory
+        with open(d + "/in") as stdin, open(d + "/out", "w+b") as out, open(d + "/err", "w+b") as err:
+            try:
+                r = subprocess.run(cmd, stdin=stdin, stdout=out, stderr=err, preexec_fn=limit_child, timeout=10)
+            except subprocess.TimeoutExpired:
+                return False, _("time limit reached")
+            out.seek(0); err.seek(0)
+            stdout = out.read().decode(errors="replace").strip().splitlines()
+            stderr = err.read().decode(errors="replace").strip().splitlines()
+    try:
+        results = json.loads(stdout[-1]) if r.returncode == 0 else None
+    except (IndexError, ValueError, RecursionError):
+        results = None
+    if not isinstance(results, list) or len(results) != len(CASES):
+        return False, (stderr or ["?"])[-1].strip()[:120]
+    for (total, weights, expected), got in zip(CASES, results):
+        if got != expected:
+            return False, f"rozdel({total}, {weights}) -> {got}"[:120]
+    return True, ""
 
 def c2(a):
     if not shutil.which("bwrap"):  # never run a model's code unconfined
