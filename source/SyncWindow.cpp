@@ -65,6 +65,13 @@ void SyncWindow::pump() {
     if (process_.poll()) {
         showOutput();
     }
+    if (done_ && !process_.running()) {
+        const auto done = std::move(done_);
+        done_ = nullptr;
+        if (!stopped_) {
+            done(process_.exitCode());
+        }
+    }
 }
 
 void SyncWindow::draw() {

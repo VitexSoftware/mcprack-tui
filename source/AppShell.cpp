@@ -279,19 +279,45 @@ void McprackApp::openSavedChats() {
     }
 }
 
-void McprackApp::runSync(std::size_t index) {
-    if (index >= syncTools().size()) {
-        return;
-    }
-    const SyncTool &tool = syncTools()[index];
+bool McprackApp::syncIdle() {
     for (TWindow *w : windows()) {
         auto *sync = dynamic_cast<SyncWindow *>(w);
         if (sync != nullptr && sync->running()) {
             sync->select();
             showInfo(_("A synchronisation is running. Wait for it or stop it."));
-            return;
+            return false;
         }
     }
+    return true;
+}
+
+void McprackApp::closeFinishedSyncs() {
+    for (TWindow *w : windows()) {
+        auto *sync = dynamic_cast<SyncWindow *>(w);
+        if (sync != nullptr && !sync->running()) {
+            w->close();
+        }
+    }
+}
+
+SyncWindow *McprackApp::startSync(const SyncTool &tool, std::string &error) {
+    closeFinishedSyncs();
+    const Settings &settings = client_.settings();
+    auto *window = new SyncWindow(nextWindowBounds(), tool);
+    deskTop->insert(window);
+    error = window->start(tool, {settings.url, settings.token, settings.allowInsecure});
+    if (!error.empty()) {
+        window->close();
+        return nullptr;
+    }
+    return window;
+}
+
+void McprackApp::runSync(std::size_t index) {
+    if (index >= syncTools().size() || !syncIdle()) {
+        return;
+    }
+    const SyncTool &tool = syncTools()[index];
     const Settings &settings = client_.settings();
     const std::string invalid = validateSettings(settings);
     if (!invalid.empty()) {
@@ -307,16 +333,8 @@ void McprackApp::runSync(std::size_t index) {
     if (!confirm(question)) {
         return;
     }
-    for (TWindow *w : windows()) {
-        if (dynamic_cast<SyncWindow *>(w) != nullptr) {
-            w->close(); // the finished one
-        }
-    }
-    auto *window = new SyncWindow(nextWindowBounds(), tool);
-    deskTop->insert(window);
-    const std::string error = window->start(tool, {settings.url, settings.token, settings.allowInsecure});
-    if (!error.empty()) {
-        window->close();
+    std::string error;
+    if (startSync(tool, error) == nullptr) {
         showError(error);
     }
 }
@@ -325,6 +343,74 @@ void McprackApp::openAgent(std::size_t index) {
     if (index >= agents().size()) {
         return;
     }
+    const Agent &agent = agents()[index];
+    const SyncTool *tool = syncToolFor(agent, syncTools());
+    if (tool == nullptr) {
+        offerUnprepared(index, std::string(_("The tool which configures the agent is not installed:")) +
+                                   " mcprack-sync-" + agent.name);
+        return;
+    }
+    if (!syncIdle()) {
+        return;
+    }
+    const Settings &settings = client_.settings();
+    const std::string invalid = validateSettings(settings);
+    if (!invalid.empty()) {
+        offerUnprepared(index, invalid);
+        return;
+    }
+    const ApiResponse me = client_.request({"GET", "/me/agent", nullptr, false});
+    // An older mcprack has no such address; the tool may still work with it.
+    if (!me.ok && me.status != 404) {
+        offerUnprepared(index, me.error);
+        return;
+    }
+    if (me.ok && relayRefuses(agent, me.data)) {
+        offerUnprepared(index, std::string(_("The API token has no scope proxy:access, so the agent could not use "
+                                             "the MCP servers. Create a token with the preset \"Terminal "
+                                             "application\" and save it under Connection.")) +
+                                   "\n" + settings.url + "/account/tokens");
+        return;
+    }
+    if (envFile_ &&
+        !confirm(std::string(_("Synchronise the client with this instance?")) + "\n" + tool->label + " <- " +
+                 settings.url + "\n" + _("Its hourly timer still uses client.env and will switch the client back."))) {
+        offerUnprepared(index, _("The agent was not synchronised."));
+        return;
+    }
+    const auto relay = me.data.is_object() ? me.data.find("relay") : me.data.end();
+    claudeSignIn_ = relay != me.data.end() && relay->is_object() && relay->value("auth", nlohmann::json()) == "bearer";
+    std::string error;
+    SyncWindow *window = startSync(*tool, error);
+    if (window == nullptr) {
+        offerUnprepared(index, error);
+        return;
+    }
+    window->onDone([this, index](int exitCode) {
+        deferred_ = [this, index, exitCode] { agentSynchronised(index, exitCode); };
+    });
+}
+
+void McprackApp::agentSynchronised(std::size_t index, int exitCode) {
+    if (exitCode != 0) {
+        offerUnprepared(index, _("The synchronisation failed; see its window."));
+        return;
+    }
+    closeFinishedSyncs();
+    openAgentWindow(index);
+    if (agents()[index].name == "claude" && claudeSignIn_ && !claudeSignInShown_) {
+        claudeSignInShown_ = true;
+        showInfo(_("This instance uses OAuth. In Claude Code, type /mcp to sign in to the MCP servers."));
+    }
+}
+
+void McprackApp::offerUnprepared(std::size_t index, const std::string &reason) {
+    if (confirm(reason + "\n" + _("Start the agent without preparation?"))) {
+        openAgentWindow(index);
+    }
+}
+
+void McprackApp::openAgentWindow(std::size_t index) {
     const Agent &agent = agents()[index];
     // The lowest number no open window of this agent has.
     std::set<int> used;
@@ -754,6 +840,12 @@ void McprackApp::idle() {
         }
     }
     broadcaster_.pump();
+    // A dialog or an open menu runs its own loop, which also comes here.
+    if (deferred_ && TopView() == this) {
+        const auto action = std::move(deferred_);
+        deferred_ = nullptr;
+        action();
+    }
     if (BroadcastWindow *broadcast = broadcastWindow()) {
         broadcast->setTargets(targets());
     }

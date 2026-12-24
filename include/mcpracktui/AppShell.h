@@ -6,7 +6,9 @@
 #include "mcpracktui/AppStatusLine.h"
 #include "mcpracktui/Chat.h"
 #include "mcpracktui/Comparison.h"
+#include "mcpracktui/SyncTools.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -14,6 +16,7 @@ namespace mcpracktui {
 
 class AgentWindow;
 class BroadcastWindow;
+class SyncWindow;
 
 class McprackApp : public TApplication {
 public:
@@ -35,7 +38,17 @@ private:
     void openChat(Conversation conversation);
     void openSavedChats();
     void runSync(std::size_t index);
+    // Synchronises the agent's configuration, then opens its window.
     void openAgent(std::size_t index);
+    void openAgentWindow(std::size_t index);
+    // Asks whether to start the agent although `reason` kept it from being prepared.
+    void offerUnprepared(std::size_t index, const std::string &reason);
+    void agentSynchronised(std::size_t index, int exitCode);
+    // False, with a message, while a synchronisation is running.
+    bool syncIdle();
+    // Replaces the finished synchronisation window; null when the tool did not start.
+    SyncWindow *startSync(const SyncTool &tool, std::string &error);
+    void closeFinishedSyncs();
     AgentWindow *newAgent(const TRect &bounds, const Agent &agent, int number);
     void openBroadcast();
     BroadcastWindow *broadcastWindow() const;
@@ -63,6 +76,10 @@ private:
     bool admin_ = false; // as /me said
     bool envFile_ = false; // the settings came from --envfile
     int opened_ = 0;
+    // Run by idle() once no dialog or menu is open.
+    std::function<void()> deferred_;
+    bool claudeSignInShown_ = false;
+    bool claudeSignIn_ = false; // the instance uses OAuth
     std::vector<std::pair<TWindow *, TRect>> minimized_;
     Broadcaster broadcaster_{[this](int id) { return findTarget(id); }};
 };

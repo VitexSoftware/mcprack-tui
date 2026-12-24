@@ -1,5 +1,7 @@
 mcprack-tui (0.3.0) unstable; urgency=medium
 
+  * Configure an agent with its mcprack-sync tool before its window opens, and
+    say when the API token may not use the MCP servers.
   * Window menu: send one prompt to the checked chat and agent windows, and
     reset them.
   * Record every attempt, rate it, summarise by model or agent and export to

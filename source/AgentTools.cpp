@@ -51,6 +51,28 @@ std::vector<Agent> findAgents(const std::string &pathVariable) {
     return found;
 }
 
+const SyncTool *syncToolFor(const Agent &agent, const std::vector<SyncTool> &tools) {
+    for (const SyncTool &tool : tools) {
+        // mcprack-sync-claude also configures Claude Desktop, which is not this agent.
+        if (tool.name == agent.name && (agent.name != "claude" || tool.args.front() == "--claude-code")) {
+            return &tool;
+        }
+    }
+    return nullptr;
+}
+
+bool relayRefuses(const Agent &agent, const nlohmann::json &me) {
+    const auto relay = me.is_object() ? me.find("relay") : me.end();
+    if (relay == me.end() || !relay->is_object() || relay->value("token_ok", nlohmann::json()) != false) {
+        return false;
+    }
+    if (agent.name == "claude") {
+        return false; // it signs in to an OAuth instance itself
+    }
+    // The tools of Hermes and Codex always ask for a configuration with the token.
+    return relay->value("auth", nlohmann::json()) == "bearer" || agent.name == "hermes" || agent.name == "codex";
+}
+
 void runAgentLauncher() {
     const char *value = std::getenv(kAgentVariable);
     if (value == nullptr) {

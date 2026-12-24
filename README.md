@@ -156,7 +156,8 @@ with the URL and token of this application and its output is shown in a window.
 
 - Some tools (Hermes, omp, in some cases Cline and Vibe) store the given token
   in the configuration of the client, for its MCP servers. On an OAuth instance
-  that token needs `proxy:access`, which *Terminal application* tokens lack.
+  that token needs `proxy:access`. Newer *Terminal application* presets include
+  it; tokens created before keep their scopes, so create a new one.
 - With `--envfile`, the hourly timer of a tool still uses `client.env` and
   switches the client back.
 
@@ -166,6 +167,19 @@ Cline, Hermes, Claude Code, Codex and omp found in `PATH` are offered in the *Ag
 menu; without any there is no menu. Each runs in its own terminal window, started
 in the directory mcprack-tui was started from, with your environment except
 `MCPRACK_TOKEN`.
+
+Before the window opens, the agent is prepared: the application asks mcprack
+whether the token may use the MCP servers and runs the agent's `mcprack-sync-*`
+tool (for Claude Code `mcprack-sync-claude --claude-code`) without asking.
+The synchronisation window closes when it succeeds. When the tool is missing,
+the token lacks `proxy:access` or the synchronisation fails, you are told why
+and may start the agent as it is. *Stop* in the synchronisation window cancels
+the start. With `--envfile` you are asked before the configuration is written.
+
+The configuration written this way holds the token of this application (except
+where the agent signs in by OAuth), so **the agent can use every right of that
+token**. Do not run agents with an administrator's token. On an OAuth instance
+Claude Code signs in by itself: type `/mcp` in it.
 
 While a terminal window is focused, the application keeps its own shortcuts
 (Alt-X, F10, F5, F6, Alt-F3). *Alt-End* sends every key to the agent and gives

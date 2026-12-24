@@ -33,6 +33,11 @@ Installed coding agents (Cline, Hermes, Claude Code, Codex, omp) are offered in 
 .B Agents
 menu and run in terminal windows without
 .BR MCPRACK_TOKEN .
+Before the window opens, the matching
+.B mcprack\-sync
+tool configures the agent; this gives it the token of this application, unless it
+signs in by OAuth. When that is not possible, the reason is shown and the agent
+may be started as it is.
 In such a window
 .B Alt\-End
 sends every key to the agent, and pressed again gives them back.

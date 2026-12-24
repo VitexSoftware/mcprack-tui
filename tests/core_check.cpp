@@ -569,6 +569,32 @@ void checkAgents(const std::filesystem::path &dir) {
     CHECK(env.find("MCPRACK_TUI_") == std::string::npos);
 }
 
+void checkAgentPreparation() {
+    const std::vector<SyncTool> tools = {{"claude", "/c", "Claude Desktop", {"sync"}},
+                                         {"claude", "/c", "Claude Code", {"--claude-code", "sync"}},
+                                         {"cline", "/l", "Cline", {"sync"}}};
+    const Agent cline{"cline", "/bin/cline", "Cline"};
+    const Agent claude{"claude", "/bin/claude", "Claude Code"};
+    const Agent hermes{"hermes", "/bin/hermes", "Hermes"};
+    CHECK(syncToolFor(cline, tools) == &tools[2]);
+    CHECK(syncToolFor(claude, tools) == &tools[1]);
+    CHECK(syncToolFor(claude, {tools[0]}) == nullptr);
+    CHECK(syncToolFor(hermes, tools) == nullptr);
+
+    const auto me = [](const char *auth, nlohmann::json ok) {
+        return nlohmann::json{{"relay", {{"auth", auth}, {"token_ok", std::move(ok)}}}};
+    };
+    CHECK(relayRefuses(cline, me("bearer", false)));
+    CHECK(!relayRefuses(cline, me("bearer", true)));
+    CHECK(!relayRefuses(cline, me("bearer", nullptr)));
+    CHECK(!relayRefuses(cline, me("url", false)));
+    CHECK(relayRefuses(hermes, me("url", false)));
+    CHECK(!relayRefuses(claude, me("bearer", false)));
+    CHECK(!relayRefuses(cline, {{"relay", nullptr}}));
+    CHECK(!relayRefuses(cline, nlohmann::json::object()));
+    CHECK(!relayRefuses(cline, nullptr));
+}
+
 void checkPaste() {
     PasteMode mode;
     CHECK(!mode.enabled());
@@ -786,6 +812,7 @@ int main(int argc, char **argv) {
             checkComparison(tmp);
             checkSync(tmp);
             checkAgents(tmp);
+            checkAgentPreparation();
             std::filesystem::remove_all(tmp);
         }
     }

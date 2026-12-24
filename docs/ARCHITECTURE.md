@@ -39,6 +39,10 @@ main ── AppShell (menu, windows, idle)
   destroying it.
 - Sync tools are spawned without a shell; URL and token go through the
   environment, never as arguments.
+- `openAgent()` synchronises first (`syncToolFor()`, `relayRefuses()`) and the
+  window opens from `SyncWindow::onDone`. That is called inside `pump()`, so
+  the action waits in `deferred_` until `idle()` runs outside any dialog or menu.
+  Reset and the benchmark call `newAgent()` and do not synchronise again.
 
 ## Agents
 

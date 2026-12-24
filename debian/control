@@ -11,6 +11,7 @@ Package: mcprack-tui
 Architecture: any
 Depends: ${misc:Depends}, ${shlibs:Depends}, ca-certificates, python3
 Recommends: bubblewrap
+Suggests: mcprack-sync-claude, mcprack-sync-cline, mcprack-sync-codex, mcprack-sync-hermes, mcprack-sync-omp
 Description: terminal user interface for the mcprack MCP server catalog
  mcprack-tui is a keyboard driven Turbo Vision application which controls a
  local or remote mcprack instance through its REST API. It covers:
