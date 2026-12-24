@@ -2,7 +2,10 @@
 //        core-check BASE_URL   checks against tests/run_api_check.py
 #include "mcpracktui/ApiClient.h"
 #include "mcpracktui/Chat.h"
+#include "mcpracktui/Comparison.h"
 #include "mcpracktui/Fields.h"
+#include "mcpracktui/Paste.h"
+#include "mcpracktui/Results.h"
 #include "mcpracktui/AgentTools.h"
 #include "mcpracktui/SyncTools.h"
 #include "mcpracktui/Util.h"
@@ -566,9 +569,204 @@ void checkAgents(const std::filesystem::path &dir) {
     CHECK(env.find("MCPRACK_TUI_") == std::string::npos);
 }
 
+void checkPaste() {
+    PasteMode mode;
+    CHECK(!mode.enabled());
+    // The sequence arrives in pieces.
+    mode.feed("abc\x1b[?20", 8);
+    mode.feed("04h", 3);
+    CHECK(mode.enabled());
+    mode.feed("\x1b[?2004l", 8);
+    CHECK(!mode.enabled());
+    mode.feed("\x1b[?2004h", 8);
+    mode.feed("\x1b" "c", 2); // terminal reset
+    CHECK(!mode.enabled());
+
+    CHECK(pasteBytes("a\nř\tb", true) == "\x1b[200~a\rř\tb\x1b[201~");
+    CHECK(pasteBytes("a\r\nb", true) == "\x1b[200~a\rb\x1b[201~");
+    CHECK(pasteBytes("a\nb\tc", false) == "a b c");
+    // The text cannot end the paste or send control keys.
+    CHECK(pasteBytes("x\x1b[201~y\x03\x7f\xc2\x9b", true) == "\x1b[200~x[201~y\x1b[201~");
+}
+
+// A window that keeps what it was sent and answers when told to.
+struct FakeTarget : PromptTarget {
+    std::string agent;
+    std::string busy;
+    std::vector<std::string> received;
+    Done done;
+
+    std::string targetLabel() const override { return agent.empty() ? "Chat" : agent; }
+    std::string agentName() const override { return agent; }
+    std::string modelName() const override { return agent.empty() ? "m1" : ""; }
+    std::string unready() const override { return busy; }
+    bool sendPrompt(const std::string &text, Done d) override {
+        received.push_back(text);
+        done = std::move(d);
+        return true;
+    }
+    void answer(long ms) {
+        RunOutcome o;
+        o.model = "m1";
+        o.answer = "=1+1";
+        o.totalMs = ms;
+        done(o);
+    }
+};
+
+void checkComparison(const std::string &tmp) {
+    const ComparisonStore store("http://one", tmp + "/comparisons");
+    FakeTarget first;
+    FakeTarget second;
+    FakeTarget agent;
+    FakeTarget finished;
+    agent.agent = "Claude Code";
+    finished.agent = "omp";
+    finished.busy = "finished";
+    Broadcaster broadcaster([&](int id) -> PromptTarget * {
+        for (FakeTarget *t : {&first, &second, &agent, &finished}) {
+            if (t->targetId() == id) {
+                return t;
+            }
+        }
+        return nullptr;
+    });
+    const std::vector<int> ids{first.targetId(), second.targetId(), agent.targetId(), finished.targetId()};
+
+    BroadcastReport report = broadcaster.send(store, "say \"hi\"\n```", ids, true);
+    CHECK(report.error.empty());
+    CHECK(report.sent == 2);
+    CHECK(report.queued == 1);
+    CHECK(report.skipped.size() == 1);
+    CHECK(first.received.size() == 1);
+    CHECK(agent.received.size() == 1);
+    CHECK(second.received.empty());
+    CHECK(finished.received.empty());
+    CHECK(broadcaster.waiting(second.targetId()));
+    CHECK(broadcaster.pump() == 0); // the first chat still answers
+    first.answer(1000);
+    CHECK(broadcaster.pump() == 1);
+    CHECK(second.received.size() == 1);
+    second.answer(3000);
+
+    std::vector<Comparison> found = store.list();
+    CHECK(found.size() == 1);
+    if (found.size() != 1) {
+        return;
+    }
+    const Comparison &c = found.front();
+    CHECK(c.instance == "http://one");
+    CHECK(c.runs.size() == 4);
+    CHECK(c.runs[0].status == "done");
+    CHECK(c.runs[1].label == "Chat (2)");
+    CHECK(c.runs[1].totalMs == 3000);
+    CHECK(c.runs[2].status == "sent");
+    CHECK(c.runs[3].status == "skipped");
+    CHECK(c.runs[3].skipReason == "finished");
+
+    CHECK(store.update(c.id, 0, [](ComparisonRun &r) { r.verdict = kVerdictPass; }).empty());
+    Comparison loaded;
+    CHECK(store.load(c.id, loaded));
+    CHECK(loaded.runs[0].verdict == kVerdictPass);
+    CHECK(loaded.prompt == c.prompt);
+    struct stat info {};
+    const std::string file = tmp + "/comparisons/http%3A%2F%2Fone/" + c.id + ".json";
+    CHECK(::stat(file.c_str(), &info) == 0 && (info.st_mode & 0777) == 0600);
+    CHECK(!store.load("../" + c.id, loaded));
+    CHECK(ComparisonStore("http://two", tmp + "/comparisons").list().empty());
+
+    const std::vector<SummaryRow> rows = summarize(store.list());
+    CHECK(rows.size() == 2); // the skipped window is not an attempt
+    for (const auto &row : rows) {
+        if (row.chat) {
+            CHECK(row.subject == "m1" && row.attempts == 2 && row.pass == 1 && row.unrated == 1);
+            CHECK(row.medianMs == 2000);
+        } else {
+            CHECK(row.subject == "Claude Code" && row.attempts == 1 && row.medianMs == -1);
+        }
+    }
+    const std::string csv = exportCsv(store.list());
+    CHECK(csv.find("\"'=1+1\"") != std::string::npos);
+    CHECK(csv.find("\"say \"\"hi\"\"\n```\"") != std::string::npos);
+    const std::string markdown = exportMarkdown(store.list());
+    CHECK(markdown.find("````\nsay \"hi\"\n```\n````") != std::string::npos);
+
+    // What still waits is recorded as cancelled.
+    broadcaster.send(store, "again", {first.targetId(), second.targetId()}, true);
+    broadcaster.cancel(second.targetId());
+    first.answer(1);
+    CHECK(broadcaster.pump() == 0);
+    CHECK(second.received.size() == 1);
+
+    CHECK(store.remove(c.id).empty());
+    CHECK(!store.load(c.id, loaded));
+}
+
 } // namespace
 
+static void checkResults() {
+    CHECK(artifactName("../../.ssh/authorized_keys", "txt") == "authorized_keys.txt");
+    CHECK(artifactName("-rf.svg", "svg") == "rf.svg");
+    CHECK(artifactName("...", "csv") == "file.csv");
+    const auto files = extractArtifacts("Tady je graf `graf.svg`:\n```svg\n<svg/>\n```\n"
+                                        "```csv /etc/data.csv\na,b\n```\nProse\n```\n<svg></svg>\n```\n"
+                                        "```\njust a note\n```\n```json\n{\"cut\":");
+    CHECK(files.size() == 3);
+    if (files.size() == 3) {
+        CHECK(files[0].name == "graf.svg" && files[0].content == "<svg/>\n");
+        CHECK(files[1].name == "data.csv");
+        CHECK(files[2].name == "file-3.svg");
+    }
+
+    char pattern[] = "/tmp/mcprack-tui-results-XXXXXX";
+    CHECK(::mkdtemp(pattern) != nullptr);
+    const char *old = std::getenv("XDG_DATA_HOME");
+    const std::string kept = old != nullptr ? old : "";
+    ::setenv("XDG_DATA_HOME", pattern, 1);
+    std::vector<std::string> paths;
+    CHECK(saveArtifacts("http://x", "one", {{"a.csv", "1"}, {"a.csv", "2"}}, paths).empty());
+    CHECK(paths.size() == 2 && paths[0] != paths[1]);
+    struct stat st {};
+    CHECK(!paths.empty() && ::stat(paths[0].c_str(), &st) == 0 && (st.st_mode & 0777) == 0600);
+    CHECK(!saveArtifacts("http://x", "..", {}, paths).empty());
+
+    const std::string run = std::string(pattern) + "/run";
+    CHECK(writePrivateFile(run + "/results.jsonl",
+                           "{\"model\":\"m\",\"task\":\"json\",\"rep\":1,\"verdict\":\"fail\","
+                           "\"note\":\"=1+1\",\"total_ms\":2000,\"error\":\"\"}\n{\"mod")
+              .empty());
+    BenchRun before;
+    CHECK(loadRun(run, before) && before.rows.size() == 1);
+    CHECK(runCsv(before).find("\"'=1+1\"") != std::string::npos);
+    BenchRun after = before;
+    after.rows[0].verdict = "pass";
+    before.tasks = {{"json", "a"}};
+    after.tasks = {{"json", "b"}};
+    const std::string compared = compareRuns(before, after);
+    CHECK(compared.find("0/1 -> 1/1") != std::string::npos);
+    CHECK(compared.find("changed") != std::string::npos);
+    std::filesystem::remove_all(pattern);
+    if (old != nullptr) {
+        ::setenv("XDG_DATA_HOME", kept.c_str(), 1);
+    } else {
+        ::unsetenv("XDG_DATA_HOME");
+    }
+}
+
+static void checkColumns() {
+    // Room for everything: every column shows its whole content.
+    CHECK((fitColumns({10, 5}, {40, 3}, 100) == std::vector<int>{40, 3}));
+    // Narrow: short columns give up what they do not use.
+    CHECK((fitColumns({10, 8}, {40, 3}, 20) == std::vector<int>{17, 3}));
+    // Cut columns share the space evenly.
+    CHECK((fitColumns({5, 5}, {50, 50}, 21) == std::vector<int>{11, 10}));
+    // Too narrow: preferred widths stay, the list scrolls.
+    CHECK((fitColumns({10, 10}, {20, 20}, 8) == std::vector<int>{10, 10}));
+}
+
 int main(int argc, char **argv) {
+    checkColumns();
+    checkResults();
     if (argc > 1) {
         checkApi(argv[1]);
         checkStreaming(argv[1]);
@@ -577,11 +775,13 @@ int main(int argc, char **argv) {
         checkUtil();
         checkFields();
         checkChatStream();
+        checkPaste();
         char templ[] = "/tmp/mcprack-tui-check-XXXXXX";
         const char *tmp = ::mkdtemp(templ);
         CHECK(tmp != nullptr);
         if (tmp != nullptr) {
             checkChatStore(tmp);
+            checkComparison(tmp);
             checkSync(tmp);
             checkAgents(tmp);
             std::filesystem::remove_all(tmp);

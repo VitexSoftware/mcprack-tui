@@ -17,6 +17,22 @@ ushort runDialog(TDialog *dialog) {
     return TProgram::application->executeDialog(dialog);
 }
 
+int dialogWidth(int minimum, int wanted) {
+    return std::max(minimum, std::min<int>(wanted, TProgram::deskTop->size.x));
+}
+
+int dialogHeight(int minimum, int wanted) {
+    return std::max(minimum, std::min<int>(wanted, TProgram::deskTop->size.y));
+}
+
+int widestLine(const std::vector<std::string> &lines) {
+    int widest = 0;
+    for (const auto &line : lines) {
+        widest = std::max(widest, static_cast<int>(strwidth(line)));
+    }
+    return widest;
+}
+
 std::string fit(const std::string &text, int width) {
     std::string out;
     int used = 0;
@@ -93,23 +109,26 @@ TView *addButton(TGroup &group, const TRect &r, const char *title, ushort comman
 }
 
 ushort message(const std::string &title, const std::string &text, bool question) {
-    auto lines = wrap(text, 60);
+    // Long lines, such as paths, get up to 96 cells before they are broken.
+    const int longest = widestLine(splitLines(text));
+    const int width = dialogWidth(66, std::min(longest, 96) + 6);
+    auto lines = wrap(text, width - 6);
     const int room = std::max(1, TProgram::deskTop->size.y - 6);
     if (static_cast<int>(lines.size()) > room) {
         lines.resize(static_cast<std::size_t>(room));
         lines.back() = "...";
     }
     const int h = static_cast<int>(lines.size());
-    auto *d = new AppDialog(TRect(0, 0, 66, h + 6), title);
+    auto *d = new AppDialog(TRect(0, 0, width, h + 6), title);
     for (int i = 0; i < h; ++i) {
         // A leading \003 would centre the line; sanitize() removed those.
-        d->insert(new TStaticText(TRect(3, 2 + i, 63, 3 + i), lines[static_cast<std::size_t>(i)]));
+        d->insert(new TStaticText(TRect(3, 2 + i, width - 3, 3 + i), lines[static_cast<std::size_t>(i)]));
     }
     if (question) {
-        addButton(*d, TRect(18, h + 3, 32, h + 5), _("~Y~es"), cmYes, bfNormal);
-        addButton(*d, TRect(34, h + 3, 48, h + 5), _("~N~o"), cmNo, bfDefault)->select();
+        addButton(*d, TRect(width / 2 - 15, h + 3, width / 2 - 1, h + 5), _("~Y~es"), cmYes, bfNormal);
+        addButton(*d, TRect(width / 2 + 1, h + 3, width / 2 + 15, h + 5), _("~N~o"), cmNo, bfDefault)->select();
     } else {
-        addButton(*d, TRect(26, h + 3, 40, h + 5), _("~O~K"), cmOK, bfDefault);
+        addButton(*d, TRect(width / 2 - 7, h + 3, width / 2 + 7, h + 5), _("~O~K"), cmOK, bfDefault);
     }
     return runDialog(d);
 }
@@ -117,12 +136,12 @@ ushort message(const std::string &title, const std::string &text, bool question)
 class TextDialog : public AppDialog {
 public:
     TextDialog(const std::string &title, const std::string &body, std::string content, std::string filename)
-        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, 78, TProgram::deskTop->size.y), title),
+        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, dialogWidth(78, widestLine(splitLines(body)) + 4), TProgram::deskTop->size.y), title),
           content_(std::move(content)),
           filename_(std::move(filename)) {
         makeMaximizable(*this);
         const int h = size.y;
-        auto *viewer = new SimpleListViewer(TRect(1, 1, 77, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard),
+        auto *viewer = new SimpleListViewer(TRect(1, 1, size.x - 1, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard),
                                             standardScrollBar(sbHorizontal | sbHandleKeyboard));
         growFill(viewer);
         insert(viewer);
@@ -131,7 +150,7 @@ public:
         if (!content_.empty()) {
             addButton(*this, TRect(2, h - 3, 22, h - 1), _("~S~ave to file"), cmSaveToFile, bfNormal);
         }
-        addButton(*this, TRect(62, h - 3, 76, h - 1), _("Close"), cmCancel, bfDefault, true);
+        addButton(*this, TRect(size.x - 16, h - 3, size.x - 2, h - 1), _("Close"), cmCancel, bfDefault, true);
         viewer->select();
     }
 
@@ -170,15 +189,24 @@ private:
 
 class PickDialog : public AppDialog {
 public:
-    PickDialog(const std::vector<std::string> &labels, const std::string &title, int &result)
-        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, 64, 20), title), result_(result) {
-        list_ = new SimpleListViewer(TRect(2, 2, 61, 16), standardScrollBar(sbVertical | sbHandleKeyboard));
+    PickDialog(const std::vector<std::string> &labels, const std::string &title, int current, int &result)
+        : TWindowInit(&TDialog::initFrame),
+          AppDialog(TRect(0, 0, dialogWidth(64, widestLine(labels) + 6),
+                          dialogHeight(20, static_cast<int>(labels.size()) + 7)),
+                    title),
+          result_(result) {
+        const int w = size.x;
+        const int h = size.y;
+        list_ = new SimpleListViewer(TRect(2, 2, w - 3, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard));
         insert(list_);
         std::vector<std::string> rows{_("Choose an item")};
         rows.insert(rows.end(), labels.begin(), labels.end());
         list_->setRows(std::move(rows));
-        addButton(*this, TRect(2, 17, 16, 19), _("~O~K"), cmOK, bfDefault);
-        addButton(*this, TRect(47, 17, 61, 19), _("Cancel"), cmCancel, bfNormal);
+        if (current >= 0 && current < static_cast<int>(labels.size())) {
+            list_->focusItem(static_cast<short>(current + 1));
+        }
+        addButton(*this, TRect(2, h - 3, 16, h - 1), _("~O~K"), cmOK, bfDefault);
+        addButton(*this, TRect(w - 17, h - 3, w - 3, h - 1), _("Cancel"), cmCancel, bfNormal);
         list_->select();
     }
 
@@ -201,17 +229,26 @@ private:
     int &result_;
 };
 
+int widestLabel(const std::vector<CheckItem> &items) {
+    int widest = 0;
+    for (const auto &item : items) {
+        widest = std::max(widest, static_cast<int>(strwidth(sanitize(item.label))));
+    }
+    return widest;
+}
+
 class ChecklistDialog : public AppDialog {
 public:
     ChecklistDialog(const std::string &title, std::vector<CheckItem> &items)
-        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, 72, TProgram::deskTop->size.y), title), items_(items) {
+        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, dialogWidth(72, widestLabel(items) + 10), TProgram::deskTop->size.y), title),
+          items_(items) {
         const int h = size.y;
-        list_ = new SimpleListViewer(TRect(2, 2, 69, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard));
+        list_ = new SimpleListViewer(TRect(2, 2, size.x - 3, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard));
         insert(list_);
         addButton(*this, TRect(2, h - 3, 16, h - 1), _("~S~ave"), cmOK, bfDefault);
         addButton(*this, TRect(18, h - 3, 32, h - 1), _("~A~ll"), cmCheckAll, bfNormal);
         addButton(*this, TRect(34, h - 3, 48, h - 1), _("~N~one"), cmCheckNone, bfNormal);
-        addButton(*this, TRect(55, h - 3, 69, h - 1), _("Cancel"), cmCancel, bfNormal);
+        addButton(*this, TRect(size.x - 17, h - 3, size.x - 3, h - 1), _("Cancel"), cmCancel, bfNormal);
         list_->select();
         show();
     }
@@ -281,9 +318,9 @@ void showSavable(const std::string &title, const std::string &body, const std::s
     runDialog(new TextDialog(title, body, content, filename));
 }
 
-int pickIndex(const std::vector<std::string> &labels, const std::string &title) {
+int pickIndex(const std::vector<std::string> &labels, const std::string &title, int current) {
     int result = -1;
-    return runDialog(new PickDialog(labels, title, result)) == cmOK ? result : -1;
+    return runDialog(new PickDialog(labels, title, current, result)) == cmOK ? result : -1;
 }
 
 nlohmann::json pickRow(const ApiClient &client, const std::string &path, const std::string &title) {

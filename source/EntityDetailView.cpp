@@ -1,6 +1,7 @@
 #include "mcpracktui/EntityDetailView.h"
 #include "mcpracktui/AppButton.h"
 #include "mcpracktui/Commands.h"
+#include "mcpracktui/Dialogs.h"
 #include "mcpracktui/Util.h"
 #include "mcpracktui/WindowLayout.h"
 #include "mcpracktui/i18n.h"
@@ -10,13 +11,13 @@
 namespace mcpracktui {
 
 EntityDetailView::EntityDetailView(ApiClient &client, const EntityDef &def, nlohmann::json row)
-    : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, 76, TProgram::deskTop->size.y - 1), def.name + ": " + describeRow(def.rowName, row)),
+    : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, dialogWidth(76, TProgram::deskTop->size.x - 4), TProgram::deskTop->size.y - 1), def.name + ": " + describeRow(def.rowName, row)),
       client_(client),
       def_(def),
       row_(std::move(row)) {
     makeMaximizable(*this);
     const int h = size.y;
-    fields_ = new SimpleListViewer(TRect(1, 1, 75, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard),
+    fields_ = new SimpleListViewer(TRect(1, 1, size.x - 1, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard),
                                    standardScrollBar(sbHorizontal | sbHandleKeyboard));
     growFill(fields_);
     insert(fields_);
@@ -32,7 +33,7 @@ EntityDetailView::EntityDetailView(ApiClient &client, const EntityDef &def, nloh
     add(_("Refresh"), cmEntityRefresh, !def_.getPath.empty());
     add(_("Edit"), cmEntityEdit, !def_.updatePath.empty() && !def_.getPath.empty());
     add(_("Actions"), cmEntityActionsMenu, !def_.actions.empty());
-    TView *close = new AppButton(TRect(60, h - 3, 74, h - 1), _("Close"), cmCancel, bfDefault);
+    TView *close = new AppButton(TRect(size.x - 16, h - 3, size.x - 2, h - 1), _("Close"), cmCancel, bfDefault);
     stickCorner(close);
     insert(close);
     fields_->select();
@@ -57,8 +58,12 @@ bool EntityDetailView::reload() {
 
 void EntityDetailView::show() {
     std::vector<std::string> lines;
+    int keys = 0;
     for (auto it = row_.begin(); it != row_.end(); ++it) {
-        const std::string label = fit(sanitize(it.key()), 28) + " ";
+        keys = std::max(keys, static_cast<int>(strwidth(sanitize(it.key()))));
+    }
+    for (auto it = row_.begin(); it != row_.end(); ++it) {
+        const std::string label = fit(sanitize(it.key()), std::min(keys, 40)) + " ";
         if (it.value().is_structured() && !it.value().empty()) {
             lines.push_back(label);
             std::istringstream in(it.value().dump(2, ' ', false, nlohmann::json::error_handler_t::replace));

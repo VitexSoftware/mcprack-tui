@@ -14,6 +14,10 @@
 
 namespace mcpracktui {
 
+// Where the program is, and where its message catalogs are loaded from.
+std::string executableDir();
+std::string localeDir();
+
 void initI18n();
 void setLanguage(const std::string &lang);
 

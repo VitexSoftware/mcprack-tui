@@ -21,6 +21,17 @@ bool isDirectory(const std::string &path) {
     return ::stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
 }
 
+bool trySetLocale(std::initializer_list<const char *> candidates) {
+    for (const char *candidate : candidates) {
+        if (setlocale(LC_ALL, candidate) != nullptr) {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
 std::string executableDir() {
     const std::string exe = executablePath();
     const std::size_t slash = exe.find_last_of('/');
@@ -40,17 +51,6 @@ std::string localeDir() {
 #endif
     return MCPRACK_TUI_LOCALEDIR;
 }
-
-bool trySetLocale(std::initializer_list<const char *> candidates) {
-    for (const char *candidate : candidates) {
-        if (setlocale(LC_ALL, candidate) != nullptr) {
-            return true;
-        }
-    }
-    return false;
-}
-
-} // namespace
 
 // LANGUAGE as the user started us, for the "system" choice.
 static bool hadLanguage = false;

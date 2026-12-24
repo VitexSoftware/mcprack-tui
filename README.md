@@ -14,7 +14,8 @@ Czech.
 - **Everyone:** overview, MCP server catalog and subscriptions, access requests,
   own server configuration, private instances, Agent Skills, API tokens, client
   configuration (preview and save), LLM models and usage, chat with a model,
-  running the installed `mcprack-sync-*` tools.
+  running the installed `mcprack-sync-*` tools, sending one prompt to several
+  chats and agents and rating the results.
 - **Administrators:** servers, users with permissions and subscriptions, access
   requests, templates, private instances of all users, LLM models, backends and
   usage, audit log.
@@ -58,6 +59,94 @@ with the model: no MCP tools, skills or attachments.
 computer in `~/.local/share/mcprack-tui/chats/`, separately for each instance,
 in files only you can read. They are not the history of the web chat.
 
+## Shared prompt and results
+
+*Window → Shared prompt* sends the same text to every checked chat and agent
+window. *All windows* checks or unchecks them all; a new window is checked.
+Finished agents and chats which are still answering are skipped. With *Chats one
+after another* (on by default) a chat gets the prompt when the previous one has
+answered, so that models on the same hardware do not slow each other down.
+
+*Reset* returns the checked windows to the initial state, after a confirmation:
+an agent is stopped and started again in the same window, a chat starts a new
+conversation (the old one stays saved).
+
+Every sending is recorded with the exact prompt and one row for each window.
+For a chat the model, the answer, the times and the tokens are filled in. For an
+agent only its name and the time of sending are known: enter its model and
+settings yourself. *Results* rates each attempt (solved, partly, failed) with a
+note, summarises them by model or agent and settings, and exports Markdown or
+CSV. The records are in `~/.local/share/mcprack-tui/comparisons/`, separately for
+each instance, in files only you can read.
+
+What the results do and do not show:
+
+- A chat has no MCP tools or skills: it shows what the model alone can do, an
+  agent what the whole setup can do. The summary keeps them apart.
+- One attempt proves nothing, answers differ. Look at the number of attempts.
+- Times depend on other load on the model server, and on its hardware. They do
+  not carry over to another installation.
+- The application cannot tell that an agent waits for a confirmation (permission,
+  trusting a folder). The prompt with its Enter could **confirm the preselected
+  choice**, so uncheck such a window first.
+- Text already typed into an agent is sent together with the shared prompt.
+
+## Model benchmark
+
+*Window → Model benchmark* sends the same set of tasks to the chosen models of
+the LLM gateway, each task once, three or five times. The run has its own
+terminal window, one request at a time; closing the window stops it. The tasks
+are: order data from an e-mail as JSON, a Python function with hidden tests, a
+contract with amendments, a question the text does not answer, a scheduling
+puzzle and a reply to a customer. Their texts are in Czech.
+
+Most answers are checked automatically. *Window → Benchmark results* shows for
+each model and task how many attempts passed, the median time and what failed.
+Each run is kept in `~/.local/share/mcprack-tui/benchmarks/` and also appears in
+the results of the shared prompt, where a verdict and a note can be changed by
+hand.
+
+- The check of the reply to a customer looks only at its form (length, required
+  data). Read the answers before judging the language.
+- The test of the Python function runs the code written by the model. It runs
+  only inside `bwrap`, without network and with read-only access to the system
+  directories; without bubblewrap it is not rated.
+- The benchmark needs `python3`. The token is passed in the environment of the
+  runner, never as an argument.
+
+The command line variant of a report: `bench.py --report DIRECTORY` rates a
+recorded run again, for example after a check was improved.
+
+## Keeping and comparing runs
+
+Each benchmark run keeps `results.jsonl`, `report.md` and `run.json` (date,
+models, wording of the tasks, and your note about hardware and settings, asked
+before the run). *Window → Compare runs* puts two runs side by side and says
+where a model got better or worse; it warns when the wording of a task changed
+or was not stored.
+
+## Passing results to a model, and files from models
+
+*Window → Hand results to a window* takes a benchmark run or the results of the
+shared prompt and gives them to an open chat or agent with your task, for
+example "make an SVG chart and a CSV table".
+
+- An **agent** gets the paths of `report.md` and `results.csv` and a directory
+  to save into. That directory is outside its working directory, so the agent
+  may ask for permission.
+- A **chat** has no file tools. It gets the results in the message and is asked
+  for fenced code blocks, which are saved as files when the answer ends. The
+  files of any other answer are saved with *LLM → Save files from the answer*.
+  An existing file is never overwritten.
+
+*Window → Saved files* lists them, newest first. They are in
+`~/.local/share/mcprack-tui/artifacts/`, separately for each instance.
+
+The results quote answers of the tested models, and a model may have written
+instructions into them. The prompt tells the receiver to treat them as data,
+which is no guarantee: watch what an agent does with them. Look at a saved file
+before you open it in another program.
+
 ## Sync menu
 
 At startup the application looks for `mcprack-sync-*` tools in `PATH` and offers
@@ -90,7 +179,8 @@ an agent ends, its output stays until you press a key.
   configuration of a server replaces it whole: enter all values to keep. Keys
   which already have a value are marked `+`, and removing one is confirmed.
 - A new API token is shown once. Exported files have mode 0600.
-- Saved chats are not encrypted.
+- Saved chats and recorded results are not encrypted. An export contains the
+  prompts and answers.
 
 ## Keys
 
@@ -102,6 +192,7 @@ an agent ends, its output stays until you press a key.
 | i or F2 | actions; possible values in a form |
 | F10, F6, F5, Alt-F3, Alt-X | menu, next window, zoom, close, exit |
 | in a chat: Enter, Ctrl-Enter or Alt-Enter, Esc | send, new line, stop the answer |
+| in the shared prompt: Enter, Ctrl-Enter or Alt-Enter | send, new line |
 
 ## Build
 

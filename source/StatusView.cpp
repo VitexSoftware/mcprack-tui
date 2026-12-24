@@ -1,6 +1,7 @@
 #include "mcpracktui/StatusView.h"
 #include "mcpracktui/AppButton.h"
 #include "mcpracktui/Commands.h"
+#include "mcpracktui/Dialogs.h"
 #include "mcpracktui/Util.h"
 #include "mcpracktui/WindowLayout.h"
 #include "mcpracktui/i18n.h"
@@ -12,13 +13,13 @@ enum Line : std::size_t { kUrl, kHealth, kUser, kRole, kMfa, kServers, kClient, 
 } // namespace
 
 StatusView::StatusView(ApiClient &client, AsyncApiQueue &queue, std::function<void(const ApiResponse &)> onUser)
-    : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, 70, 17), _("mcprack status")), client_(client), queue_(queue), onUser_(std::move(onUser)) {
-    list_ = new SimpleListViewer(TRect(2, 2, 67, 13), standardScrollBar(sbVertical | sbHandleKeyboard),
+    : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, dialogWidth(70, std::min(110, TProgram::deskTop->size.x - 4)), 17), _("mcprack status")), client_(client), queue_(queue), onUser_(std::move(onUser)) {
+    list_ = new SimpleListViewer(TRect(2, 2, size.x - 3, 13), standardScrollBar(sbVertical | sbHandleKeyboard),
                                  standardScrollBar(sbHorizontal | sbHandleKeyboard));
     insert(list_);
     insert(new AppButton(TRect(2, 14, 16, 16), _("Refresh"), cmEntityRefresh, bfNormal));
     insert(new AppButton(TRect(18, 14, 34, 16), _("Connection..."), cmConnection, bfNormal));
-    insert(new AppButton(TRect(53, 14, 67, 16), _("Close"), cmCancel, bfDefault));
+    insert(new AppButton(TRect(size.x - 17, 14, size.x - 3, 16), _("Close"), cmCancel, bfDefault));
     list_->select();
     reload();
 }

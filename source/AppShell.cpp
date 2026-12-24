@@ -1,8 +1,12 @@
+#include "mcpracktui/Benchmark.h"
 #include "mcpracktui/AppShell.h"
 #include "mcpracktui/AboutView.h"
 #include "mcpracktui/AgentWindow.h"
+#include "mcpracktui/BroadcastWindow.h"
 #include "mcpracktui/ChatWindow.h"
 #include "mcpracktui/Commands.h"
+#include "mcpracktui/Handover.h"
+#include "mcpracktui/ComparisonsWindow.h"
 #include "mcpracktui/Dialogs.h"
 #include "mcpracktui/EntityListView.h"
 #include "mcpracktui/EntityRegistry.h"
@@ -15,6 +19,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <set>
 
 namespace mcpracktui {
 
@@ -81,6 +86,7 @@ McprackApp::McprackApp(const Settings &settings)
 McprackApp::~McprackApp() {
     // While the members are alive: chats keep their partial answers and a
     // running synchronisation is stopped.
+    broadcaster_.cancelAll();
     for (TWindow *w : windows()) {
         if (dynamic_cast<Pumped *>(w) != nullptr) {
             destroy(w);
@@ -103,7 +109,8 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                         *new TMenuItem(_("API ~t~okens"), cmOpenTokens, kbNoKey);
     TSubMenu &llm = *new TSubMenu(_("~L~LM"), kbNoKey) +
                     *new TMenuItem(_("~N~ew chat"), cmNewChat, kbNoKey) +
-                    *new TMenuItem(_("Saved c~h~ats..."), cmSavedChats, kbNoKey) + newLine() +
+                    *new TMenuItem(_("Saved c~h~ats..."), cmSavedChats, kbNoKey) +
+                    *new TMenuItem(_("Save ~f~iles from the answer"), cmChatArtifacts, kbNoKey) + newLine() +
                     *new TMenuItem(_("~M~odels"), cmOpenLlmModels, kbNoKey) +
                     *new TMenuItem(_("My ~u~sage..."), cmOpenLlmUsage, kbNoKey);
     TSubMenu &admin = *new TSubMenu(_("~A~dministration"), kbNoKey) +
@@ -120,6 +127,12 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                        *new TMenuItem(_("C~a~scade"), cmCascade, kbNoKey) +
                        *new TMenuItem(_("~M~inimize all"), cmMinimizeAll, kbNoKey) +
                        *new TMenuItem(_("~R~estore"), cmRestoreWindows, kbNoKey) + newLine() +
+                       *new TMenuItem(_("Shared ~p~rompt..."), cmBroadcast, kbNoKey) +
+                       *new TMenuItem(_("Model ~b~enchmark..."), cmBenchmark, kbNoKey) +
+                       *new TMenuItem(_("Benchmark res~u~lts..."), cmBenchmarkResults, kbNoKey) +
+                       *new TMenuItem(_("Compare run~s~..."), cmCompareRuns, kbNoKey) +
+                       *new TMenuItem(_("~H~and results to a window..."), cmHandover, kbNoKey) +
+                       *new TMenuItem(_("Saved ~f~iles..."), cmSavedFiles, kbNoKey) + newLine() +
                        *new TMenuItem(_("~N~ext"), cmNext, kbF6, hcNoContext, "F6") +
                        *new TMenuItem(_("~Z~oom"), cmZoom, kbF5, hcNoContext, "F5") +
                        *new TMenuItem(_("~C~lose"), cmClose, kbAltF3, hcNoContext, "Alt-F3") +
@@ -312,13 +325,243 @@ void McprackApp::openAgent(std::size_t index) {
     if (index >= agents().size()) {
         return;
     }
+    const Agent &agent = agents()[index];
+    // The lowest number no open window of this agent has.
+    std::set<int> used;
+    for (TWindow *w : windows()) {
+        auto *other = dynamic_cast<AgentWindow *>(w);
+        if (other != nullptr && other->agent().path == agent.path) {
+            used.insert(other->number());
+        }
+    }
+    int number = 1;
+    while (used.count(number) != 0) {
+        ++number;
+    }
+    AgentWindow *window = newAgent(nextWindowBounds(), agent, number);
+    if (window != nullptr) {
+        deskTop->insert(window);
+    }
+}
+
+AgentWindow *McprackApp::newAgent(const TRect &bounds, const Agent &agent, int number) {
     std::string error;
-    AgentWindow *window = AgentWindow::open(nextWindowBounds(), agents()[index], error);
+    AgentWindow *window = AgentWindow::open(bounds, agent, number, error);
     if (window == nullptr) {
         showError(error);
+    }
+    return window;
+}
+
+BroadcastWindow *McprackApp::broadcastWindow() const {
+    for (TWindow *w : windows()) {
+        if (auto *found = dynamic_cast<BroadcastWindow *>(w)) {
+            return found;
+        }
+    }
+    return nullptr;
+}
+
+PromptTarget *McprackApp::findTarget(int id) const {
+    for (TWindow *w : windows()) {
+        auto *target = dynamic_cast<PromptTarget *>(w);
+        if (target != nullptr && target->targetId() == id) {
+            return target;
+        }
+    }
+    return nullptr;
+}
+
+// In the order the windows were opened; z-order changes with the focus.
+std::vector<std::pair<int, std::string>> McprackApp::targets() const {
+    std::vector<std::pair<int, std::string>> found;
+    for (TWindow *w : windows()) {
+        auto *agent = dynamic_cast<AgentWindow *>(w);
+        if (agent != nullptr && !agent->agent().prompted) {
+            continue; // a tool, not something to talk to
+        }
+        if (auto *target = dynamic_cast<PromptTarget *>(w)) {
+            found.emplace_back(target->targetId(), target->targetLabel());
+        }
+    }
+    std::sort(found.begin(), found.end());
+    std::vector<std::string *> labels;
+    for (auto &target : found) {
+        labels.push_back(&target.second);
+    }
+    numberDuplicates(labels);
+    return found;
+}
+
+void McprackApp::openBroadcast() {
+    BroadcastWindow *window = broadcastWindow();
+    if (window == nullptr) {
+        TRect r = deskTop->getExtent();
+        r.a.x = std::max(r.a.x, r.b.x - std::max(60, (r.b.x - r.a.x) * 2 / 5));
+        window = new BroadcastWindow(r);
+        window->setTargets(targets());
+        deskTop->insert(window);
+    }
+    // Minimized with the others: it has no room to type in.
+    const auto saved = std::find_if(minimized_.begin(), minimized_.end(),
+                                    [window](const std::pair<TWindow *, TRect> &m) { return m.first == window; });
+    if (saved != minimized_.end()) {
+        TRect r = saved->second;
+        window->locate(r);
+        minimized_.erase(saved);
+    }
+    window->select();
+    window->focusPrompt();
+}
+
+void McprackApp::sendBroadcast() {
+    BroadcastWindow *window = broadcastWindow();
+    if (window == nullptr) {
         return;
     }
-    deskTop->insert(window);
+    window->setTargets(targets());
+    const std::string prompt = window->prompt();
+    const std::vector<int> ids = window->checkedIds();
+    if (ids.empty()) {
+        window->setStatus(_("Nothing is checked."));
+        return;
+    }
+    if (prompt.empty()) {
+        window->setStatus(_("Write the prompt first."));
+        return;
+    }
+    const BroadcastReport report =
+        broadcaster_.send(ComparisonStore(client_.settings().url), prompt, ids, window->sequential());
+    std::string status = std::string(_("sent")) + ": " + std::to_string(report.sent);
+    if (report.queued > 0) {
+        status += std::string(", ") + _("waiting") + ": " + std::to_string(report.queued);
+    }
+    if (!report.skipped.empty()) {
+        status += std::string(", ") + _("skipped") + ": " + std::to_string(report.skipped.size()) + " (" +
+                  report.skipped.front() + (report.skipped.size() > 1 ? ", ..." : "") + ")";
+    }
+    window->setStatus(status);
+    if (report.sent + report.queued > 0) {
+        window->clearPrompt();
+    }
+    if (!report.error.empty()) {
+        showError(std::string(_("The result record could not be saved:")) + " " + report.error);
+    }
+}
+
+void McprackApp::handOver() {
+    Handover handover;
+    if (!prepareHandover(client_, targets(), handover)) {
+        return;
+    }
+    PromptTarget *target = findTarget(handover.target);
+    if (target == nullptr) {
+        showError(_("The window has been closed."));
+        return;
+    }
+    const std::string why = target->unready();
+    bool sent = false;
+    if (why.empty()) {
+        if (dynamic_cast<ChatWindow *>(target) != nullptr) {
+            const int id = handover.target;
+            const std::string folder = handover.folder;
+            sent = target->sendPrompt(chatPrompt(handover), [this, id, folder](const RunOutcome &outcome) {
+                auto *chat = dynamic_cast<ChatWindow *>(findTarget(id));
+                if (chat != nullptr && outcome.error.empty()) {
+                    chat->saveAnswerFiles(folder);
+                }
+            });
+        } else {
+            sent = target->sendPrompt(agentPrompt(handover), [](const RunOutcome &) {});
+        }
+    }
+    if (!sent) {
+        showError(std::string(_("The window cannot take a prompt now:")) + " " +
+                  (why.empty() ? std::string(_("unknown reason")) : why) + "\n" + handover.directory);
+        return;
+    }
+    if (auto *window = dynamic_cast<TWindow *>(target)) {
+        window->select();
+    }
+}
+
+void McprackApp::openResults() {
+    showComparisons(ComparisonStore(client_.settings().url), [this](const std::string &serial) {
+        for (TWindow *w : windows()) {
+            auto *target = dynamic_cast<PromptTarget *>(w);
+            if (target != nullptr && target->targetSerial() == serial) {
+                return target->screenText();
+            }
+        }
+        return std::string();
+    });
+}
+
+// Restarts the checked agents and starts new conversations in checked chats.
+void McprackApp::resetTargets() {
+    BroadcastWindow *broadcast = broadcastWindow();
+    if (broadcast == nullptr) {
+        return;
+    }
+    broadcast->setTargets(targets());
+    const std::vector<int> ids = broadcast->checkedIds();
+    if (ids.empty()) {
+        broadcast->setStatus(_("Nothing is checked."));
+        return;
+    }
+    std::string question = _("Restart these agents and start new chats?");
+    std::size_t listed = 0;
+    for (int id : ids) {
+        const PromptTarget *target = findTarget(id);
+        if (target != nullptr && listed < 6) {
+            question += "\n" + fit(sanitize(target->targetLabel()), 40);
+            ++listed;
+        }
+    }
+    if (ids.size() > listed) {
+        question += "\n+ " + std::to_string(ids.size() - listed);
+    }
+    if (!confirm(question)) {
+        return;
+    }
+    int done = 0;
+    for (int id : ids) {
+        broadcaster_.cancel(id);
+        PromptTarget *target = findTarget(id);
+        if (auto *chat = dynamic_cast<ChatWindow *>(target)) {
+            chat->reset();
+            ++done;
+            continue;
+        }
+        auto *old = dynamic_cast<AgentWindow *>(target);
+        if (old == nullptr) {
+            continue;
+        }
+        // A minimized terminal has no room: start it in its full size.
+        const TRect shown = old->getBounds();
+        auto saved = std::find_if(minimized_.begin(), minimized_.end(),
+                                  [old](const std::pair<TWindow *, TRect> &m) { return m.first == old; });
+        const bool minimized = saved != minimized_.end() && shown.b.y - shown.a.y <= 2;
+        // The new process first: when it cannot start, the old one stays.
+        AgentWindow *fresh = newAgent(minimized ? saved->second : shown, old->agent(), old->number());
+        if (fresh == nullptr) {
+            continue;
+        }
+        fresh->setTargetId(id);
+        deskTop->insertBefore(fresh, old);
+        if (minimized) {
+            TRect r = shown;
+            fresh->locate(r);
+        }
+        if (saved != minimized_.end()) {
+            saved->first = fresh;
+        }
+        destroy(old);
+        ++done;
+    }
+    broadcast->select();
+    broadcast->focusPrompt();
+    broadcast->setStatus(std::string(_("reset")) + ": " + std::to_string(done));
 }
 
 Boolean McprackApp::valid(ushort command) {
@@ -386,7 +629,9 @@ void McprackApp::restoreWindows() {
 void McprackApp::closeWindows(bool agentsToo) {
     minimized_.clear();
     for (TWindow *w : windows()) {
-        if (agentsToo || dynamic_cast<AgentWindow *>(w) == nullptr) {
+        // The shared prompt is tied to no instance.
+        if (agentsToo ||
+            (dynamic_cast<AgentWindow *>(w) == nullptr && dynamic_cast<BroadcastWindow *>(w) == nullptr)) {
             w->close();
         }
     }
@@ -416,6 +661,40 @@ void McprackApp::handleEvent(TEvent &event) {
         }
     }
     switch (command) {
+    case cmBroadcast:
+        openBroadcast();
+        break;
+    case cmBroadcastSend:
+        sendBroadcast();
+        break;
+    case cmBroadcastReset:
+        resetTargets();
+        break;
+    case cmBroadcastResults:
+        openResults();
+        break;
+    case cmBenchmark: {
+        Agent job;
+        if (prepareBenchmark(client_, job)) {
+            AgentWindow *window = newAgent(deskTop->getExtent(), job, 1);
+            if (window != nullptr) {
+                deskTop->insert(window);
+            }
+        }
+        break;
+    }
+    case cmBenchmarkResults:
+        showBenchmarkResults(client_);
+        break;
+    case cmCompareRuns:
+        showBenchmarkComparison(client_);
+        break;
+    case cmHandover:
+        handOver();
+        break;
+    case cmSavedFiles:
+        showSavedFiles(client_);
+        break;
     case cmNewChat:
         openChat({});
         break;
@@ -473,6 +752,10 @@ void McprackApp::idle() {
         if (auto *pumped = dynamic_cast<Pumped *>(w)) {
             pumped->pump();
         }
+    }
+    broadcaster_.pump();
+    if (BroadcastWindow *broadcast = broadcastWindow()) {
+        broadcast->setTargets(targets());
     }
     if (!queue_.busy() && !lastRequest_.empty()) {
         lastRequest_.clear();

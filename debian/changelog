@@ -1,3 +1,17 @@
+mcprack-tui (0.3.0) unstable; urgency=medium
+
+  * Window menu: send one prompt to the checked chat and agent windows, and
+    reset them.
+  * Record every attempt, rate it, summarise by model or agent and export to
+    Markdown or CSV.
+  * The model picker of a chat starts at the model in use.
+  * Window menu: run a benchmark of the models and show its results.
+  * Compare two benchmark runs, hand results to a chat or an agent, and save
+    files from the answers of a chat.
+  * Windows and dialogs use the width of the terminal.
+
+ -- Vitex Software <info@vitexsoftware.cz>  Thu, 24 Dec 2026 02:00:00 +0100
+
 mcprack-tui (0.2.0) unstable; urgency=medium
 
   * Chat with the LLM gateway in several windows, with locally saved history.

@@ -422,20 +422,41 @@ const EntityDef *findEntity(const std::string &id) {
     return nullptr;
 }
 
-std::string formatHeader(const EntityDef &def) {
-    std::string out;
+namespace {
+
+std::string cellText(const json &row, const ColumnDef &column) {
+    const auto value = jsonAt(row, column.key);
+    return sanitize(value.is_boolean() ? (value.get<bool>() ? _("yes") : "-") : jsonToString(value));
+}
+
+} // namespace
+
+std::vector<int> columnWidths(const EntityDef &def, const std::vector<json> &rows, int width) {
+    std::vector<int> preferred;
+    std::vector<int> needed;
     for (const auto &c : def.columns) {
-        out += fit(c.title, c.width) + " ";
+        int need = strwidth(c.title);
+        for (const auto &row : rows) {
+            need = std::max(need, static_cast<int>(strwidth(cellText(row, c))));
+        }
+        preferred.push_back(c.width);
+        needed.push_back(need);
+    }
+    return fitColumns(preferred, needed, width - static_cast<int>(def.columns.size()));
+}
+
+std::string formatHeader(const EntityDef &def, const std::vector<int> &widths) {
+    std::string out;
+    for (std::size_t i = 0; i < def.columns.size(); ++i) {
+        out += fit(def.columns[i].title, widths[i]) + " ";
     }
     return out;
 }
 
-std::string formatRow(const EntityDef &def, const json &row) {
+std::string formatRow(const EntityDef &def, const json &row, const std::vector<int> &widths) {
     std::string out;
-    for (const auto &c : def.columns) {
-        const auto value = jsonAt(row, c.key);
-        const std::string text = value.is_boolean() ? (value.get<bool>() ? _("yes") : "-") : jsonToString(value);
-        out += fit(sanitize(text), c.width) + " ";
+    for (std::size_t i = 0; i < def.columns.size(); ++i) {
+        out += fit(cellText(row, def.columns[i]), widths[i]) + " ";
     }
     return out;
 }

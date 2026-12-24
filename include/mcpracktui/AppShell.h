@@ -1,14 +1,19 @@
 #pragma once
 
 #include "mcpracktui/TV.h"
+#include "mcpracktui/AgentTools.h"
 #include "mcpracktui/ApiClient.h"
 #include "mcpracktui/AppStatusLine.h"
 #include "mcpracktui/Chat.h"
+#include "mcpracktui/Comparison.h"
 
 #include <string>
 #include <vector>
 
 namespace mcpracktui {
+
+class AgentWindow;
+class BroadcastWindow;
 
 class McprackApp : public TApplication {
 public:
@@ -31,6 +36,17 @@ private:
     void openSavedChats();
     void runSync(std::size_t index);
     void openAgent(std::size_t index);
+    AgentWindow *newAgent(const TRect &bounds, const Agent &agent, int number);
+    void openBroadcast();
+    BroadcastWindow *broadcastWindow() const;
+    void sendBroadcast();
+    void resetTargets();
+    void openResults();
+    // Sends saved results to one window to work on them.
+    void handOver();
+    // Null when no window has the id.
+    PromptTarget *findTarget(int id) const;
+    std::vector<std::pair<int, std::string>> targets() const;
     void applyAdmin();
     void setLanguageAndReload(const std::string &language);
     void updateStatusLine();
@@ -48,6 +64,7 @@ private:
     bool envFile_ = false; // the settings came from --envfile
     int opened_ = 0;
     std::vector<std::pair<TWindow *, TRect>> minimized_;
+    Broadcaster broadcaster_{[this](int id) { return findTarget(id); }};
 };
 
 } // namespace mcpracktui

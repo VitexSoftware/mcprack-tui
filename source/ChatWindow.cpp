@@ -2,6 +2,7 @@
 #include "mcpracktui/AppButton.h"
 #include "mcpracktui/Commands.h"
 #include "mcpracktui/Dialogs.h"
+#include "mcpracktui/Results.h"
 #include "mcpracktui/Util.h"
 #include "mcpracktui/WindowColors.h"
 #include "mcpracktui/i18n.h"
@@ -123,19 +124,86 @@ void ChatWindow::send() {
         return;
     }
     const std::string text = trim(input_->text());
+    const auto &messages = conversation_.messages;
+    // Enter on an empty line asks an unanswered question again.
+    if (text.empty() && (messages.empty() || messages.back().role != "user")) {
+        return;
+    }
+    if (!text.empty()) {
+        input_->clear();
+    }
+    submit(text);
+}
+
+std::string ChatWindow::targetLabel() const {
+    std::string label = std::string("Chat: ") +
+                        (conversation_.title.empty() ? std::string(_("New chat")) : sanitize(conversation_.title));
+    if (!conversation_.model.empty()) {
+        label = "Chat [" + sanitize(conversation_.model) + "]" + label.substr(4);
+    }
+    return label;
+}
+
+std::string ChatWindow::unready() const {
+    if (discarded_) {
+        return _("deleted");
+    }
+    return stream_ ? _("answering") : "";
+}
+
+bool ChatWindow::sendPrompt(const std::string &text, Done done) {
+    if (!unready().empty() || text.empty()) {
+        return false;
+    }
+    done_ = std::move(done);
+    outcome_ = {};
+    outcome_.model = conversation_.model;
+    sentAt_ = std::chrono::steady_clock::now();
+    submit(text);
+    return true;
+}
+
+void ChatWindow::reset() {
+    stop();
+    Conversation fresh;
+    fresh.model = conversation_.model;
+    conversation_ = std::move(fresh);
+    input_->clear();
+    error_.clear();
+    note_.clear();
+    omitted_ = 0;
+    promptTokens_ = completionTokens_ = -1;
+    updateTitle();
+    update();
+}
+
+void ChatWindow::report(const std::string &error) {
+    if (!done_) {
+        return;
+    }
+    outcome_.error = error;
+    outcome_.totalMs = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                             std::chrono::steady_clock::now() - sentAt_)
+                                             .count());
+    if (stream_) {
+        outcome_.answer = stream_->content();
+        outcome_.finishReason = stream_->finishReason();
+        outcome_.promptTokens = stream_->promptTokens();
+        outcome_.completionTokens = stream_->completionTokens();
+    }
+    const Done done = std::move(done_);
+    done_ = nullptr;
+    done(outcome_);
+}
+
+void ChatWindow::submit(const std::string &text) {
     auto &messages = conversation_.messages;
-    if (text.empty()) {
-        // Enter on an empty line asks an unanswered question again.
-        if (messages.empty() || messages.back().role != "user") {
-            return;
-        }
-    } else {
+    if (!text.empty()) {
         if (conversation_.title.empty()) {
             conversation_.title = chatTitle(text);
             updateTitle();
         }
         messages.push_back({"user", text, false});
-        input_->clear();
     }
     error_.clear();
     note_.clear();
@@ -172,6 +240,11 @@ void ChatWindow::pump() {
         return;
     }
     queue_.pump(false); // several windows must not add up their waits
+    if (stream_ && done_ && outcome_.firstTextMs < 0 && !stream_->content().empty()) {
+        outcome_.firstTextMs = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                                     std::chrono::steady_clock::now() - sentAt_)
+                                                     .count());
+    }
     if (stream_ && (stream_->content().size() != shownBytes_ || stream_->reasoning() != shownReasoning_)) {
         shownBytes_ = stream_->content().size();
         shownReasoning_ = stream_->reasoning();
@@ -180,7 +253,8 @@ void ChatWindow::pump() {
 }
 
 // Moves what has arrived into the conversation.
-void ChatWindow::keepAnswer(bool interrupted) {
+void ChatWindow::keepAnswer(bool interrupted, const std::string &error) {
+    report(error);
     if (!stream_->content().empty()) {
         conversation_.messages.push_back({"assistant", stream_->content(), interrupted});
     }
@@ -209,7 +283,10 @@ void ChatWindow::finish(const ApiResponse &response) {
             note_ = _("The model sent an empty answer.");
         }
     }
-    keepAnswer(interrupted);
+    if (note_.empty() && error_.empty() && !extractArtifacts(stream_->content()).empty()) {
+        note_ = _("The answer contains files: LLM, Save files from the answer.");
+    }
+    keepAnswer(interrupted, error_);
     update();
 }
 
@@ -218,7 +295,7 @@ void ChatWindow::stop() {
         return;
     }
     queue_.cancel();
-    keepAnswer(true);
+    keepAnswer(true, _("Stopped."));
     note_ = _("Stopped.");
     if (models_.empty()) {
         loadModels(); // it was still waiting in the cancelled queue
@@ -229,7 +306,7 @@ void ChatWindow::stop() {
 void ChatWindow::shutDown() {
     queue_.cancel();
     if (stream_) {
-        keepAnswer(true);
+        keepAnswer(true, _("window closed"));
     }
     transcript_ = nullptr;
     scrollBar_ = nullptr;
@@ -241,6 +318,7 @@ void ChatWindow::shutDown() {
 void ChatWindow::discard() {
     discarded_ = true;
     queue_.cancel();
+    report(_("conversation deleted"));
     stream_.reset(); // stays visible: hidden, it would keep the focus when destroyed
 }
 
@@ -328,7 +406,11 @@ void ChatWindow::pickModel() {
         return;
     }
     std::vector<std::string> labels;
+    int current = -1;
     for (const auto &m : models_) {
+        if (m.id == conversation_.model) {
+            current = static_cast<int>(labels.size());
+        }
         std::string label = m.id;
         if (!m.name.empty() && m.name != m.id) {
             label += " - " + m.name;
@@ -338,7 +420,7 @@ void ChatWindow::pickModel() {
         }
         labels.push_back(sanitize(label));
     }
-    const int at = pickIndex(labels, _("Model"));
+    const int at = pickIndex(labels, _("Model"), current);
     if (at >= 0) {
         conversation_.model = models_[static_cast<std::size_t>(at)].id;
         note_.clear();
@@ -355,6 +437,33 @@ void ChatWindow::copyAnswer() {
             return;
         }
     }
+}
+
+void ChatWindow::saveAnswerFiles(const std::string &folder) {
+    for (auto it = conversation_.messages.rbegin(); it != conversation_.messages.rend(); ++it) {
+        if (it->role != "assistant") {
+            continue;
+        }
+        const std::vector<Artifact> files = extractArtifacts(it->content);
+        if (files.empty()) {
+            break;
+        }
+        std::vector<std::string> paths;
+        const std::string error = saveArtifacts(client_.settings().url,
+                                                folder.empty() ? "chat-" + conversation_.id : folder, files, paths);
+        if (!error.empty()) {
+            note_ = std::string(_("Could not save the files:")) + " " + sanitize(error);
+        } else {
+            note_ = _("Saved:");
+            for (const auto &path : paths) {
+                note_ += "\n" + path;
+            }
+        }
+        update();
+        return;
+    }
+    note_ = _("The last answer contains no file.");
+    update();
 }
 
 void ChatWindow::exportChat() {
@@ -403,6 +512,9 @@ void ChatWindow::handleEvent(TEvent &event) {
         break;
     case cmChatSave:
         exportChat();
+        break;
+    case cmChatArtifacts:
+        saveAnswerFiles();
         break;
     default:
         return;

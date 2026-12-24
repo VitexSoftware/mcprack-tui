@@ -78,6 +78,13 @@ EntityListView::EntityListView(const TRect &bounds, ApiClient &client, AsyncApiQ
     refresh();
 }
 
+void EntityListView::changeBounds(const TRect &bounds) {
+    TWindow::changeBounds(bounds);
+    if (!rows_.empty()) {
+        showRows(); // the columns follow the width
+    }
+}
+
 void EntityListView::draw() {
     TWindow::draw();
     std::string text;
@@ -161,12 +168,14 @@ void EntityListView::applyResponse(const ApiResponse &response) {
 void EntityListView::showRows() {
     const short at = list_->focused;
     const std::string needle = lower(filter_);
-    std::vector<std::string> lines{formatHeader(def_)};
+    // The list draws from its second cell.
+    const std::vector<int> widths = columnWidths(def_, rows_, list_->size.x - 1);
+    std::vector<std::string> lines{formatHeader(def_, widths)};
     visible_.clear();
     for (std::size_t i = 0; i < rows_.size(); ++i) {
-        const std::string line = formatRow(def_, rows_[i]);
+        const std::string line = formatRow(def_, rows_[i], widths);
         // Search whole values, not only what fits into the columns.
-        std::string hay = line;
+        std::string hay;
         for (const auto &c : def_.columns) {
             hay += "\n" + jsonToString(jsonAt(rows_[i], c.key));
         }

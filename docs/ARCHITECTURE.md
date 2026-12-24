@@ -10,10 +10,12 @@ main ── AppShell (menu, windows, idle)
           │    └─ Chat         stream parser, saved conversations
           ├─ SyncWindow ─ SyncTools   runs mcprack-sync-*
           ├─ AgentWindow ─ AgentTools terminals running coding agents (tvterm)
+          ├─ BroadcastWindow (CheckList), ComparisonsWindow
+          │    └─ Comparison   records, summary, export, sending queue
           └─ ApiClient / AsyncApiQueue ── libcurl ── mcprack /api/v1
 ```
 
-- **`core` library** (`ApiClient`, `Chat`, `Fields`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
+- **`core` library** (`ApiClient`, `Chat`, `Comparison`, `Fields`, `Paste`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
   use Turbo Vision and is what the tests cover.
 - **`ApiClient`** makes one blocking request; used for changes, so that the
   result is known before the dialog closes. **`AsyncApiQueue`** loads data
@@ -47,6 +49,40 @@ main ── AppShell (menu, windows, idle)
   the agent.
 - `idle()` broadcasts `cmTerminalCheck`, on which terminals redraw.
 - Agent windows belong to no instance, so changing the connection keeps them.
+
+## Shared prompt
+
+- `AgentWindow` and `ChatWindow` implement `PromptTarget`. `Broadcaster` (in
+  `core`, tested with fake targets) records the attempt, sends, and holds back
+  chats until the previous one has answered. Targets are looked up by id each
+  time, so a window closed meanwhile is just not found. `idle()` pumps it.
+- tvterm has no call for pasting text. `AgentWindow` wraps the terminal
+  emulator it is given: the wrapper watches for bracketed paste
+  (`ESC[?2004h/l`), and writes queued text when an empty key event wakes it.
+  The queue is shared between threads.
+- Control characters are removed from the text, so that it cannot end the paste.
+  Enter follows about 300 ms later: many agents take an Enter arriving with the
+  paste as part of the text.
+- Reset opens the new agent window with the id, place and number of the old one
+  before destroying the old one; if the agent cannot be started, the old window
+  stays.
+
+## Model benchmark
+
+- The tasks, their checks and the runner are Python (`benchmark/`), so that a
+  task can be added without rebuilding the application. `tasks.list` holds the
+  names and titles for the dialogs.
+- `Benchmark.cpp` only asks for models, tasks and repetitions. The run is an
+  `AgentWindow` executing `bench.py`, with the job (URL, token, choice) in its
+  environment. Such a window is not a target of the shared prompt.
+- A run writes `results.jsonl` and `report.md`, and one comparison record per
+  task in the store of `ComparisonStore`.
+- `Results.cpp` (in `core`) loads and compares saved runs and turns fenced code
+  blocks of an answer into files. File names from a model are reduced to a plain
+  name, and nothing is overwritten. `Handover.cpp` writes the results for a chat
+  or an agent and builds the prompt.
+- Model-written code is run only in `bwrap`, with `--new-session` and no stdin,
+  so that it cannot type into the terminal.
 
 ## Rules of the API worth remembering
 

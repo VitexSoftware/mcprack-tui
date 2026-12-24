@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace mcpracktui {
@@ -10,6 +11,9 @@ struct Agent {
     std::string name; // the program
     std::string path;
     std::string label;
+    // Added to the program's environment.
+    std::vector<std::pair<std::string, std::string>> environment = {};
+    bool prompted = true; // takes the shared prompt
 };
 
 // The known agents found in the absolute directories of PATH.

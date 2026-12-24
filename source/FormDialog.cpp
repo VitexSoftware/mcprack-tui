@@ -33,7 +33,7 @@ public:
 class FormDialog : public AppDialog {
 public:
     FormDialog(const FormSpec &spec, const FormSubmit &submit)
-        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, 76, height(spec)), spec.title), spec_(spec), submit_(submit) {
+        : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, dialogWidth(76, std::min(120, TProgram::deskTop->size.x - 4)), height(spec)), spec.title), spec_(spec), submit_(submit) {
         before_ = initialValues(spec_.fields, spec_.create, spec_.row);
         values_ = before_;
         const int h = size.y;
@@ -42,7 +42,7 @@ public:
             insert(new AppButton(TRect(18, h - 3, 32, h - 1), _("~P~revious"), cmFormPrevPage, bfNormal));
             insert(new AppButton(TRect(34, h - 3, 48, h - 1), _("Ne~x~t"), cmFormNextPage, bfNormal));
         }
-        insert(new AppButton(TRect(60, h - 3, 74, h - 1), _("Cancel"), cmCancel, bfNormal));
+        insert(new AppButton(TRect(size.x - 16, h - 3, size.x - 2, h - 1), _("Cancel"), cmCancel, bfNormal));
         showPage(0);
     }
 
@@ -61,11 +61,11 @@ public:
         }
         TDrawBuffer b;
         const TColorAttr color(TColor(TColorRGB(0x8FA0B8)), TColor(TColorRGB(kWindowBg)));
-        const std::vector<std::string> lines = wrap(sanitize(text), 72);
+        const std::vector<std::string> lines = wrap(sanitize(text), size.x - 4);
         for (int i = 0; i < 2; ++i) {
             const std::string line = static_cast<std::size_t>(i) < lines.size() ? lines[i] : std::string();
-            b.moveStr(0, fit(line, 72), color);
-            writeLine(2, static_cast<short>(size.y - 5 + i), 72, 1, b);
+            b.moveStr(0, fit(line, size.x - 4), color);
+            writeLine(2, static_cast<short>(size.y - 5 + i), static_cast<short>(size.x - 4), 1, b);
         }
     }
 
@@ -159,7 +159,7 @@ private:
                 ushort mark = values_[f.key] == "true" ? 1 : 0;
                 input->setData(&mark);
             } else {
-                const TRect r(x, y, 74, y + 1);
+                const TRect r(x, y, size.x - 2, y + 1);
                 auto *line = f.secret ? new PasswordInputLine(r, static_cast<int>(kMaxFieldLength) + 1)
                                       : new TInputLine(r, static_cast<int>(kMaxFieldLength) + 1);
                 const std::string text = values_[f.key].substr(0, kMaxFieldLength);

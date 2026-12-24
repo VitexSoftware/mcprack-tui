@@ -41,7 +41,7 @@ void showSavable(const std::string &title, const std::string &body, const std::s
                  const std::string &filename);
 
 // Index into `labels`, or -1 when cancelled.
-int pickIndex(const std::vector<std::string> &labels, const std::string &title);
+int pickIndex(const std::vector<std::string> &labels, const std::string &title, int current = -1);
 // Loads every row of `path`; null when cancelled.
 nlohmann::json pickRow(const ApiClient &client, const std::string &path, const std::string &title);
 
@@ -50,6 +50,13 @@ struct CheckItem {
     bool checked = false;
 };
 bool runChecklist(const std::string &title, std::vector<CheckItem> &items);
+
+// Dialog size: `wanted` cells, at most the desktop, never less than the size
+// the dialog was laid out for.
+int dialogWidth(int minimum, int wanted);
+int dialogHeight(int minimum, int wanted);
+// Cells of the widest line.
+int widestLine(const std::vector<std::string> &lines);
 
 // Text cut or padded to exactly `width` terminal cells.
 std::string fit(const std::string &text, int width);

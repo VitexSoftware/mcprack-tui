@@ -1,5 +1,6 @@
 #include "mcpracktui/Util.h"
 
+#include <random>
 #include <algorithm>
 #include <cerrno>
 #include <climits>
@@ -84,6 +85,26 @@ std::string trim(const std::string &text) {
     const char *ws = " \t\r\n";
     const auto b = text.find_first_not_of(ws);
     return b == std::string::npos ? std::string() : text.substr(b, text.find_last_not_of(ws) - b + 1);
+}
+
+std::vector<int> fitColumns(const std::vector<int> &preferred, const std::vector<int> &needed, int available) {
+    std::vector<int> widths(preferred.size());
+    for (std::size_t i = 0; i < preferred.size(); ++i) {
+        widths[i] = std::min(preferred[i], needed[i]);
+        available -= widths[i];
+    }
+    // One cell at a time, so several cut columns grow evenly.
+    for (bool grown = true; grown && available > 0;) {
+        grown = false;
+        for (std::size_t i = 0; i < widths.size() && available > 0; ++i) {
+            if (widths[i] < needed[i]) {
+                ++widths[i];
+                --available;
+                grown = true;
+            }
+        }
+    }
+    return widths;
 }
 
 std::string urlEncode(const std::string &text) {
@@ -264,6 +285,32 @@ std::string writePrivateFile(const std::string &path, const std::string &content
         return std::strerror(error);
     }
     return {};
+}
+
+std::string makePrivateDirectories(const std::string &base, const std::string &directory) {
+    std::error_code ec;
+    const std::filesystem::path parent = std::filesystem::path(base).parent_path();
+    std::filesystem::create_directories(parent.parent_path(), ec);
+    // mcprack-tui, the kind and the instance are ours and private.
+    for (const std::string &dir : {parent.string(), base, directory}) {
+        if (::mkdir(dir.c_str(), 0700) != 0 && errno != EEXIST) {
+            return std::strerror(errno);
+        }
+        if (::chmod(dir.c_str(), 0700) != 0) {
+            return std::strerror(errno);
+        }
+    }
+    return {};
+}
+
+std::string newFileId(std::int64_t time) {
+    std::random_device random;
+    static const char *hex = "0123456789abcdef";
+    std::string id = std::to_string(time) + "-";
+    for (int i = 0; i < 8; ++i) {
+        id += hex[random() % 16];
+    }
+    return id;
 }
 
 } // namespace mcpracktui

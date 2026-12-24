@@ -3,15 +3,10 @@
 #include "mcpracktui/i18n.h"
 
 #include <algorithm>
-#include <cerrno>
 #include <cstdlib>
-#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
-#include <random>
-
-#include <sys/stat.h>
 
 namespace mcpracktui {
 
@@ -179,29 +174,16 @@ std::string ChatStore::path(const std::string &id) const {
 }
 
 std::string ChatStore::save(Conversation &conversation) const {
-    std::error_code ec;
-    fs::create_directories(fs::path(base_).parent_path().parent_path(), ec);
-    // mcprack-tui, chats and the instance are ours and private.
-    for (const std::string &dir : {fs::path(base_).parent_path().string(), base_, directory_}) {
-        if (::mkdir(dir.c_str(), 0700) != 0 && errno != EEXIST) {
-            return std::strerror(errno);
-        }
-        if (::chmod(dir.c_str(), 0700) != 0) {
-            return std::strerror(errno);
-        }
+    const std::string error = makePrivateDirectories(base_, directory_);
+    if (!error.empty()) {
+        return error;
     }
     conversation.updated = static_cast<std::int64_t>(std::time(nullptr));
     if (conversation.created == 0) {
         conversation.created = conversation.updated;
     }
     if (conversation.id.empty()) {
-        std::random_device random;
-        static const char *hex = "0123456789abcdef";
-        std::string id = std::to_string(conversation.created) + "-";
-        for (int i = 0; i < 8; ++i) {
-            id += hex[random() % 16];
-        }
-        conversation.id = id;
+        conversation.id = newFileId(conversation.created);
     }
     const std::string file = path(conversation.id);
     if (file.empty()) {

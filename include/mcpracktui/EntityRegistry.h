@@ -60,8 +60,10 @@ struct EntityDef {
 void registerEntities();
 const EntityDef *findEntity(const std::string &id);
 
-std::string formatHeader(const EntityDef &def);
-std::string formatRow(const EntityDef &def, const nlohmann::json &row);
+// Widths of the columns in a list `width` cells wide showing `rows`.
+std::vector<int> columnWidths(const EntityDef &def, const std::vector<nlohmann::json> &rows, int width);
+std::string formatHeader(const EntityDef &def, const std::vector<int> &widths);
+std::string formatRow(const EntityDef &def, const nlohmann::json &row, const std::vector<int> &widths);
 // `text` with "{key}" replaced from the row, cleaned for the terminal.
 std::string describeRow(const std::string &text, const nlohmann::json &row);
 

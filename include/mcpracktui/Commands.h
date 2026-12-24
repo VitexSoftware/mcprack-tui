@@ -66,8 +66,28 @@ constexpr unsigned short cmChatCopy = 1243;
 constexpr unsigned short cmChatSave = 1244;
 constexpr unsigned short cmChatOpen = 1245;
 constexpr unsigned short cmChatDelete = 1246;
+constexpr unsigned short cmChatArtifacts = 1249;
 constexpr unsigned short cmSyncStop = 1247;
 constexpr unsigned short cmSyncClose = 1248;
+
+constexpr unsigned short cmBroadcast = 1250;
+constexpr unsigned short cmBroadcastSend = 1251;
+constexpr unsigned short cmBroadcastReset = 1252;
+constexpr unsigned short cmBroadcastResults = 1253;
+constexpr unsigned short cmBenchmark = 1266;
+constexpr unsigned short cmBenchmarkResults = 1267;
+constexpr unsigned short cmCompareRuns = 1263;
+constexpr unsigned short cmHandover = 1264;
+constexpr unsigned short cmSavedFiles = 1265;
+constexpr unsigned short cmRunOpen = 1254;
+constexpr unsigned short cmRunSummary = 1255;
+constexpr unsigned short cmRunExport = 1256;
+constexpr unsigned short cmRunEdit = 1257;
+constexpr unsigned short cmRunAnswer = 1258;
+constexpr unsigned short cmRunPrompt = 1259;
+constexpr unsigned short cmRatePass = 1260;
+constexpr unsigned short cmRatePartial = 1261;
+constexpr unsigned short cmRateFail = 1262;
 
 // One command per installed synchronisation tool.
 constexpr unsigned short cmSyncFirst = 1400;

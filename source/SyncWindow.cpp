@@ -53,6 +53,14 @@ void SyncWindow::showOutput() {
     drawView();
 }
 
+void SyncWindow::changeBounds(const TRect &bounds) {
+    const int width = size.x;
+    TWindow::changeBounds(bounds);
+    if (size.x != width) {
+        showOutput();
+    }
+}
+
 void SyncWindow::pump() {
     if (process_.poll()) {
         showOutput();

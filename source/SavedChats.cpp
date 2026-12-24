@@ -26,15 +26,18 @@ class SavedChatsDialog : public AppDialog {
 public:
     SavedChatsDialog(const ChatStore &store, const std::function<void(const std::string &)> &closeChat)
         : TWindowInit(&TDialog::initFrame),
-          AppDialog(TRect(0, 0, 76, 18), _("Saved chats")),
+          AppDialog(TRect(0, 0, dialogWidth(76, TProgram::deskTop->size.x - 4),
+                          dialogHeight(18, TProgram::deskTop->size.y - 2)), _("Saved chats")),
           store_(store),
           closeChat_(closeChat) {
-        list_ = new SimpleListViewer(TRect(1, 1, 75, 14), standardScrollBar(sbVertical | sbHandleKeyboard),
+        const int w = size.x;
+        const int h = size.y;
+        list_ = new SimpleListViewer(TRect(1, 1, w - 1, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard),
                                      standardScrollBar(sbHorizontal | sbHandleKeyboard));
         insert(list_);
-        insert(new AppButton(TRect(2, 15, 14, 17), _("Open"), cmChatOpen, bfDefault));
-        insert(new AppButton(TRect(15, 15, 27, 17), _("Delete"), cmChatDelete, bfNormal));
-        insert(new AppButton(TRect(62, 15, 74, 17), _("Close"), cmCancel, bfNormal));
+        insert(new AppButton(TRect(2, h - 3, 14, h - 1), _("Open"), cmChatOpen, bfDefault));
+        insert(new AppButton(TRect(15, h - 3, 27, h - 1), _("Delete"), cmChatDelete, bfNormal));
+        insert(new AppButton(TRect(w - 14, h - 3, w - 2, h - 1), _("Close"), cmCancel, bfNormal));
         reload();
         list_->select();
     }

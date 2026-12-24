@@ -20,6 +20,7 @@ public:
     void pump() override;
     void handleEvent(TEvent &event) override;
     void draw() override;
+    void changeBounds(const TRect &bounds) override;
     TColorAttr mapColor(uchar index) override;
 
 private:

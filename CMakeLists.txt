@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(mcprack-tui VERSION 0.2.0 LANGUAGES CXX)
+project(mcprack-tui VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -61,7 +61,10 @@ add_library(core STATIC
     source/AgentTools.cpp
     source/ApiClient.cpp
     source/Chat.cpp
+    source/Comparison.cpp
     source/Fields.cpp
+    source/Paste.cpp
+    source/Results.cpp
     source/Settings.cpp
     source/SyncTools.cpp
     source/Util.cpp
@@ -80,8 +83,13 @@ add_executable(mcprack-tui
     source/main.cpp
     source/AboutView.cpp
     source/AgentWindow.cpp
+    source/BroadcastWindow.cpp
+    source/CheckList.cpp
+    source/ComparisonsWindow.cpp
     source/AppButton.cpp
     source/AppShell.cpp
+    source/Benchmark.cpp
+    source/Handover.cpp
     source/AppStatusLine.cpp
     source/ChatInput.cpp
     source/ChatWindow.cpp
@@ -101,6 +109,13 @@ add_executable(mcprack-tui
 target_link_libraries(mcprack-tui PRIVATE core ${TVTERM_TARGET} ${TVISION_TARGET})
 add_dependencies(mcprack-tui translations)
 install(TARGETS mcprack-tui RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+
+# The benchmark runner; a copy next to the binary serves the uninstalled build.
+foreach(file bench.py tasks.py tasks.list)
+    configure_file("benchmark/${file}" "${CMAKE_BINARY_DIR}/benchmark/${file}" COPYONLY)
+endforeach()
+install(PROGRAMS benchmark/bench.py DESTINATION "${CMAKE_INSTALL_DATADIR}/mcprack-tui/benchmark")
+install(FILES benchmark/tasks.py benchmark/tasks.list DESTINATION "${CMAKE_INSTALL_DATADIR}/mcprack-tui/benchmark")
 
 include(CTest)
 if(BUILD_TESTING)
