@@ -7,9 +7,37 @@
 
 namespace mcpracktui {
 
-CheckList::CheckList(const TRect &bounds, const std::string &master) : TView(bounds), master_(master) {
+CheckList::CheckList(const TRect &bounds, const std::string &master, TScrollBar *bar)
+    : TView(bounds), bar_(bar), master_(master) {
     options |= ofSelectable | ofFirstClick;
-    eventMask |= evMouseWheel;
+    eventMask |= evMouseWheel | evBroadcast;
+}
+
+void CheckList::showList(bool visible) {
+    if (visible) {
+        show();
+        syncBar();
+    } else {
+        hide();
+        if (bar_ != nullptr) {
+            bar_->hide();
+        }
+    }
+}
+
+// The bar is there only when there is something to scroll to.
+void CheckList::syncBar() {
+    if (bar_ == nullptr || (state & sfVisible) == 0) {
+        return;
+    }
+    const int page = std::max(1, size.y - (master_.empty() ? 0 : 1));
+    const int last = std::max(0, static_cast<int>(items_.size()) - page);
+    bar_->setParams(top_, 0, last, page, 1);
+    if (last > 0) {
+        bar_->show();
+    } else {
+        bar_->hide();
+    }
 }
 
 void CheckList::setItems(std::vector<std::pair<int, std::string>> items) {
@@ -73,6 +101,9 @@ void CheckList::toggle(int row) {
         }
     }
     drawView();
+    if (onChange) {
+        onChange();
+    }
 }
 
 void CheckList::moveTo(int row) {
@@ -84,12 +115,20 @@ void CheckList::moveTo(int row) {
         top_ = std::max(std::min(top_, item), item - visible + 1);
     }
     top_ = std::max(0, std::min(top_, static_cast<int>(items_.size()) - visible));
+    syncBar();
     drawView();
 }
 
 void CheckList::handleEvent(TEvent &event) {
     TView::handleEvent(event);
     const int fixed = master_.empty() ? 0 : 1;
+    if (event.what == evBroadcast) {
+        if (bar_ != nullptr && event.message.command == cmScrollBarChanged && event.message.infoPtr == bar_) {
+            top_ = bar_->value;
+            drawView();
+        }
+        return;
+    }
     if (event.what == evMouseDown) {
         const TPoint at = makeLocal(event.mouse.where);
         const int row = at.y < fixed ? 0 : top_ + at.y;
@@ -97,8 +136,14 @@ void CheckList::handleEvent(TEvent &event) {
             moveTo(row);
             toggle(row);
         }
-    } else if (event.what == evMouseWheel) {
-        moveTo(focused_ + (event.mouse.wheel == mwUp ? -1 : 1));
+    } else if (event.what == evMouseWheel && (state & sfVisible) != 0 && mouseInView(event.mouse.where)) {
+        // Turbo Vision offers the wheel to every view, hidden ones included.
+        // As on a web page, the wheel scrolls and leaves the focus alone.
+        const int page = std::max(1, size.y - fixed);
+        const int last = std::max(0, static_cast<int>(items_.size()) - page);
+        top_ = std::max(0, std::min(top_ + (event.mouse.wheel == mwUp ? -3 : 3), last));
+        syncBar();
+        drawView();
     } else if (event.what == evKeyDown && event.keyDown.keyCode == kbUp) {
         moveTo(focused_ - 1);
     } else if (event.what == evKeyDown && event.keyDown.keyCode == kbDown) {

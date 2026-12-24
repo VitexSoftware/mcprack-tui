@@ -2,6 +2,7 @@
 
 #include "mcpracktui/TV.h"
 
+#include <functional>
 #include <set>
 #include <string>
 #include <utility>
@@ -13,7 +14,10 @@ namespace mcpracktui {
 // switching all of them. New items start checked.
 class CheckList : public TView {
 public:
-    CheckList(const TRect &bounds, const std::string &master);
+    CheckList(const TRect &bounds, const std::string &master, TScrollBar *bar = nullptr);
+
+    std::function<void()> onChange; // the user switched a box
+    void showList(bool visible);    // together with its scroll bar
 
     void setItems(std::vector<std::pair<int, std::string>> items);
     std::vector<int> checkedIds() const; // in the order shown
@@ -29,6 +33,9 @@ private:
     void toggle(int row);
     void moveTo(int row);
 
+    void syncBar();
+
+    TScrollBar *bar_;
     std::string master_;
     std::vector<std::pair<int, std::string>> items_;
     std::set<int> unchecked_;

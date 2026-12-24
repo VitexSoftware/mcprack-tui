@@ -1,4 +1,5 @@
 #include "mcpracktui/Benchmark.h"
+#include "mcpracktui/BenchmarkWizard.h"
 #include "mcpracktui/Dialogs.h"
 #include "mcpracktui/FormDialog.h"
 #include "mcpracktui/Results.h"
@@ -27,29 +28,6 @@ std::string programDirectory() {
         }
     }
     return {};
-}
-
-// The marked values, one per line; empty when cancelled or nothing is marked.
-std::string choose(const std::string &title, const std::vector<std::string> &values,
-                   const std::vector<std::string> &labels, int &count) {
-    std::vector<CheckItem> items;
-    for (const auto &label : labels) {
-        items.push_back({label, true});
-    }
-    std::string chosen;
-    count = 0;
-    if (!runChecklist(title, items)) {
-        return chosen;
-    }
-    for (std::size_t i = 0; i < items.size(); ++i) {
-        if (items[i].checked) {
-            chosen += (count++ > 0 ? "\n" : "") + values[i];
-        }
-    }
-    if (count == 0) {
-        showInfo(_("Nothing is marked."));
-    }
-    return chosen;
 }
 
 } // namespace
@@ -91,47 +69,32 @@ bool prepareBenchmark(const ApiClient &client, Agent &job) {
         return false;
     }
 
-    int modelCount = 0;
-    int taskCount = 0;
-    const std::string chosenModels = choose(_("Models to test"), models, models, modelCount);
-    if (chosenModels.empty()) {
-        return false;
-    }
-    const std::string chosenTasks = choose(_("Tasks"), tasks, titles, taskCount);
-    if (chosenTasks.empty()) {
-        return false;
-    }
-    constexpr int kRepeats[] = {1, 3, 5};
-    std::vector<std::string> repeats;
-    for (const int r : kRepeats) {
-        repeats.push_back(std::to_string(r) + "× – " + _("requests:") + " " +
-                          std::to_string(r * modelCount * taskCount));
-    }
-    const int at = pickIndex(repeats, _("Repetitions of every task"), 1);
-    if (at < 0) {
-        return false;
-    }
-
     // Filled in with the note of the last run: it seldom changes.
-    std::string note;
+    BenchmarkChoice choice;
     const std::vector<std::string> earlier = benchmarkRuns(client.settings().url);
     BenchRun last;
     if (!earlier.empty() && loadRun(instanceDirectory("benchmarks", client.settings().url) + "/" + earlier.front(), last)) {
-        note = last.note;
+        choice.note = last.note;
     }
-    if (!promptText(_("Model benchmark"), _("Hardware and settings"), note,
-                    _("A note stored with the run, so that later runs can be compared."))) {
+    if (!runBenchmarkWizard(models, titles, choice)) {
         return false;
     }
+    const auto joined = [](const std::vector<std::string> &values, const std::vector<int> &chosen) {
+        std::string out;
+        for (const int i : chosen) {
+            out += (out.empty() ? "" : "\n") + values[static_cast<std::size_t>(i)];
+        }
+        return out;
+    };
 
     job = {"benchmark", dir + "/bench.py", _("Model benchmark")};
     job.prompted = false;
     job.environment = {{"MCPRACK_BENCH_URL", client.settings().url},
                        {"MCPRACK_BENCH_TOKEN", client.settings().token},
-                       {"MCPRACK_BENCH_MODELS", chosenModels},
-                       {"MCPRACK_BENCH_TASKS", chosenTasks},
-                       {"MCPRACK_BENCH_REPEAT", std::to_string(kRepeats[at])},
-                       {"MCPRACK_BENCH_NOTE", note},
+                       {"MCPRACK_BENCH_MODELS", joined(models, choice.models)},
+                       {"MCPRACK_BENCH_TASKS", joined(tasks, choice.tasks)},
+                       {"MCPRACK_BENCH_REPEAT", std::to_string(choice.repeat)},
+                       {"MCPRACK_BENCH_NOTE", choice.note},
                        {"MCPRACK_BENCH_LOCALEDIR", localeDir()}};
     return true;
 }

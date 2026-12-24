@@ -10,6 +10,7 @@ mcprack-tui (0.3.0) unstable; urgency=medium
   * Window menu: run a benchmark of the models and show its results.
   * Compare two benchmark runs, hand results to a chat or an agent, and save
     files from the answers of a chat.
+  * A looper caterpillar crawls in a chat window while the answer is awaited.
   * Windows and dialogs use the width of the terminal.
 
  -- Vitex Software <info@vitexsoftware.cz>  Thu, 24 Dec 2026 02:00:00 +0100

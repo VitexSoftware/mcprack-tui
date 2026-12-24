@@ -8,15 +8,29 @@
 #include "mcpracktui/i18n.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <cstring>
 
 namespace mcpracktui {
+
+namespace {
+
+// The font of the Linux console lacks some of the block characters.
+bool plainConsole() {
+    const char *term = std::getenv("TERM");
+    return term != nullptr && std::strcmp(term, "linux") == 0;
+}
+
+} // namespace
 
 ChatWindow::ChatWindow(const TRect &bounds, ApiClient &client, Conversation conversation)
     : TWindowInit(&TWindow::initFrame),
       TWindow(bounds, "", wnNoNumber),
       client_(client),
       store_(client.settings().url),
-      conversation_(std::move(conversation)) {
+      conversation_(std::move(conversation)),
+      caterpillar_(static_cast<unsigned>(std::chrono::steady_clock::now().time_since_epoch().count()),
+                   plainConsole()) {
     options |= ofTileable;
     // Children are placed by layout(): grow modes do not survive a window
     // minimized to two rows.
@@ -169,6 +183,7 @@ void ChatWindow::reset() {
     fresh.model = conversation_.model;
     conversation_ = std::move(fresh);
     input_->clear();
+    caterpillar_.stop();
     error_.clear();
     note_.clear();
     omitted_ = 0;
@@ -232,10 +247,16 @@ void ChatWindow::submit(const std::string &text) {
     ChatStream *stream = stream_.get();
     request.onData = [stream](const std::string &piece) { stream->feed(piece); };
     queue_.enqueue(client_, std::move(request), [this](const ApiResponse &response) { finish(response); });
+    caterpillar_.start(std::chrono::steady_clock::now());
     update();
 }
 
 void ChatWindow::pump() {
+    // First: it bounces on when nothing is being loaded any more.
+    if ((caterpillar_.active() || !shownCaterpillar_.empty()) &&
+        caterpillar_.frame(std::chrono::steady_clock::now(), caterpillarWidth()) != shownCaterpillar_) {
+        drawStatus();
+    }
     if (!queue_.busy()) {
         return;
     }
@@ -254,6 +275,12 @@ void ChatWindow::pump() {
 
 // Moves what has arrived into the conversation.
 void ChatWindow::keepAnswer(bool interrupted, const std::string &error) {
+    // Before save(), which may change what `error` refers to.
+    if (error.empty()) {
+        caterpillar_.complete(std::chrono::steady_clock::now());
+    } else {
+        caterpillar_.stop();
+    }
     report(error);
     if (!stream_->content().empty()) {
         conversation_.messages.push_back({"assistant", stream_->content(), interrupted});
@@ -317,6 +344,7 @@ void ChatWindow::shutDown() {
 
 void ChatWindow::discard() {
     discarded_ = true;
+    caterpillar_.stop();
     queue_.cancel();
     report(_("conversation deleted"));
     stream_.reset(); // stays visible: hidden, it would keep the focus when destroyed
@@ -380,9 +408,10 @@ void ChatWindow::update() {
 
 void ChatWindow::draw() {
     TWindow::draw();
-    if (statusRow_ < 0) {
-        return; // minimized
-    }
+    drawStatus();
+}
+
+std::string ChatWindow::statusText() const {
     std::string text = conversation_.model.empty() ? std::string(_("default model")) : conversation_.model;
     if (stream_) {
         text += std::string("  ") + (stream_->content().empty() && stream_->reasoning() ? _("thinking...")
@@ -393,12 +422,33 @@ void ChatWindow::draw() {
         text += std::string("  ") + _("tokens") + ": " + std::to_string(promptTokens_) + " + " +
                 std::to_string(completionTokens_);
     }
+    return trim(fit(sanitize(text), size.x - 4)); // fit() pads with blanks
+}
+
+int ChatWindow::caterpillarColumn() const { return 2 + static_cast<int>(strwidth(statusText())) + 2; }
+
+int ChatWindow::caterpillarWidth() const {
+    return statusRow_ < 0 ? 0 : std::max(0, size.x - 2 - caterpillarColumn());
+}
+
+void ChatWindow::drawStatus() {
+    if (statusRow_ < 0) {
+        shownCaterpillar_.clear();
+        return; // minimized
+    }
     const TColorAttr color = !stream_ && !error_.empty()
                                  ? TColorAttr(TColor(TColorRGB(0xFF8080)), TColor(TColorRGB(kWindowBg)))
                                  : mapColor(6);
+    const int width = size.x - 4;
     TDrawBuffer b;
-    b.moveStr(0, fit(sanitize(text), size.x - 4), color);
-    writeLine(2, static_cast<short>(statusRow_), static_cast<short>(size.x - 4), 1, b);
+    b.moveChar(0, ' ', mapColor(6), static_cast<ushort>(width));
+    b.moveStr(0, statusText(), color);
+    shownCaterpillar_ = caterpillar_.frame(std::chrono::steady_clock::now(), caterpillarWidth());
+    if (!shownCaterpillar_.empty()) {
+        b.moveStr(static_cast<ushort>(caterpillarColumn() - 2), shownCaterpillar_,
+                  TColorAttr(TColor(TColorRGB(0x65AD4B)), TColor(TColorRGB(kWindowBg))));
+    }
+    writeLine(2, static_cast<short>(statusRow_), static_cast<short>(width), 1, b);
 }
 
 void ChatWindow::pickModel() {

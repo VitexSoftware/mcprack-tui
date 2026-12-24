@@ -401,10 +401,6 @@ msgstr "resetováno"
 msgid "Agents are still running. Stop them and quit?"
 msgstr "Agenti stále běží. Ukončit je i aplikaci?"
 
-#: source/Benchmark.cpp:50
-msgid "Nothing is marked."
-msgstr "Nic není zaškrtnuto."
-
 #: source/Benchmark.cpp:60 source/Benchmark.cpp:90
 msgid "The benchmark program is not installed."
 msgstr "Testovací program není nainstalovaný."
@@ -413,21 +409,9 @@ msgstr "Testovací program není nainstalovaný."
 msgid "No model is available."
 msgstr "Žádný model není k dispozici."
 
-#: source/Benchmark.cpp:96
-msgid "Models to test"
-msgstr "Testované modely"
-
 #: source/Benchmark.cpp:100
 msgid "Tasks"
 msgstr "Úlohy"
-
-#: source/Benchmark.cpp:107
-msgid "requests:"
-msgstr "dotazů:"
-
-#: source/Benchmark.cpp:110
-msgid "Repetitions of every task"
-msgstr "Opakování každé úlohy"
 
 #: source/Benchmark.cpp:122 source/Benchmark.cpp:127
 msgid "Model benchmark"
@@ -2091,3 +2075,67 @@ msgstr "Selhalo, návratový kód:"
 
 #~ msgid "Reply to a customer in Czech"
 #~ msgstr "Česká odpověď zákazníkovi"
+
+#: source/BenchmarkWizard.cpp
+msgid "Models"
+msgstr "Modely"
+
+#: source/BenchmarkWizard.cpp
+msgid "Repetitions"
+msgstr "Opakování"
+
+#: source/BenchmarkWizard.cpp
+msgid "quick check"
+msgstr "rychlá zkouška"
+
+#: source/BenchmarkWizard.cpp
+msgid "recommended"
+msgstr "doporučeno"
+
+#: source/BenchmarkWizard.cpp
+msgid "thorough"
+msgstr "důkladně"
+
+#: source/BenchmarkWizard.cpp
+msgid "‹ ~B~ack"
+msgstr "‹ ~Z~pět"
+
+#: source/BenchmarkWizard.cpp
+msgid "~N~ext ›"
+msgstr "~D~alší ›"
+
+#: source/BenchmarkWizard.cpp
+msgid "~S~tart test"
+msgstr "~S~pustit test"
+
+#: source/BenchmarkWizard.cpp
+msgid "Select all"
+msgstr "Vybrat vše"
+
+#: source/BenchmarkWizard.cpp
+msgid "Choose the models to test."
+msgstr "Vyberte modely, které chcete otestovat."
+
+#: source/BenchmarkWizard.cpp
+msgid "Choose the tasks every model gets."
+msgstr "Vyberte úlohy, které dostane každý model."
+
+#: source/BenchmarkWizard.cpp
+msgid "How many times should every task run? More runs give steadier results but take longer."
+msgstr "Kolikrát se má každá úloha spustit? Více opakování dá stabilnější výsledky, ale trvá déle."
+
+#: source/BenchmarkWizard.cpp
+msgid "Requests to send:"
+msgstr "Počet dotazů:"
+
+#: source/BenchmarkWizard.cpp
+msgid "Selected:"
+msgstr "Vybráno:"
+
+#: source/BenchmarkWizard.cpp
+msgid "Choose at least one model."
+msgstr "Vyberte alespoň jeden model."
+
+#: source/BenchmarkWizard.cpp
+msgid "Choose at least one task."
+msgstr "Vyberte alespoň jednu úlohu."

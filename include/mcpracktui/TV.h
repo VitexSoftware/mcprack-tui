@@ -23,6 +23,7 @@
 #define Uses_TSItem
 #define Uses_TCluster
 #define Uses_TCheckBoxes
+#define Uses_TRadioButtons
 #define Uses_TMenuBar
 #define Uses_TSubMenu
 #define Uses_TMenuItem

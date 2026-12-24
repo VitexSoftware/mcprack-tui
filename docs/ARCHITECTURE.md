@@ -15,7 +15,7 @@ main ── AppShell (menu, windows, idle)
           └─ ApiClient / AsyncApiQueue ── libcurl ── mcprack /api/v1
 ```
 
-- **`core` library** (`ApiClient`, `Chat`, `Comparison`, `Fields`, `Paste`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
+- **`core` library** (`ApiClient`, `Caterpillar`, `Chat`, `Comparison`, `Fields`, `Paste`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
   use Turbo Vision and is what the tests cover.
 - **`ApiClient`** makes one blocking request; used for changes, so that the
   result is known before the dialog closes. **`AsyncApiQueue`** loads data
@@ -29,6 +29,9 @@ main ── AppShell (menu, windows, idle)
 
 ## Chat and Sync
 
+- `Caterpillar` is the looper of the web chat as one row of text. It gets the
+  time from the caller; `ChatWindow::pump()` redraws only the status row, and
+  only when the picture changes.
 - The web chat (`/chat/api/*`) refuses API tokens, so chat uses the LLM gateway
   `POST /llm/v1/chat/completions` with server-sent events.
 - Every chat window has its own `AsyncApiQueue`: the shared one runs one request

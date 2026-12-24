@@ -1,6 +1,7 @@
 // Usage: core-check            offline checks
 //        core-check BASE_URL   checks against tests/run_api_check.py
 #include "mcpracktui/ApiClient.h"
+#include "mcpracktui/Caterpillar.h"
 #include "mcpracktui/Chat.h"
 #include "mcpracktui/Comparison.h"
 #include "mcpracktui/Fields.h"
@@ -10,6 +11,7 @@
 #include "mcpracktui/SyncTools.h"
 #include "mcpracktui/Util.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -792,6 +794,89 @@ static void checkColumns() {
     CHECK((fitColumns({9, 24, 60}, {8, 33, 400}, 230) == std::vector<int>{8, 33, 189}));
 }
 
+// Cells of a UTF-8 row: every character the caterpillar uses is one wide.
+int cellsOf(const std::string &row) {
+    return static_cast<int>(std::count_if(row.begin(), row.end(), [](char c) { return (c & 0xC0) != 0x80; }));
+}
+
+void checkCaterpillar() {
+    using std::chrono::milliseconds;
+    Caterpillar::Time now{};
+    const auto after = [&now](Caterpillar &c, int ms, int width) {
+        std::string row;
+        for (; ms > 0; ms -= 50) {
+            now += milliseconds(50);
+            row = c.frame(now, width);
+        }
+        return row;
+    };
+
+    Caterpillar c(1);
+    CHECK(!c.active() && c.frame(now, 20).empty());
+    c.complete(now);
+    CHECK(!c.active());
+
+    // One stride forward.
+    c.start(now);
+    CHECK(c.active() && c.frame(now, 20) == "▂▂▂▂●");
+    CHECK(after(c, 250, 20) == " ▂Ω▂●");
+    CHECK(after(c, 250, 20) == "  ▂Ω●");
+    CHECK(after(c, 250, 20) == "  ▂Ω▂●");
+    CHECK(after(c, 250, 20) == "  ▂▂▂▂●");
+    CHECK(after(c, 50, 20) == "  ▂▂▂▂●");
+
+    // Both ends of a narrow row: it turns round and comes back.
+    Caterpillar narrow(1);
+    narrow.start(now);
+    CHECK(after(narrow, 1050, 8) == "  ●▂▂▂▂");
+    CHECK(after(narrow, 250, 8) == "  ●▂Ω▂");
+    CHECK(after(narrow, 250, 8) == "  ●Ω▂");
+    CHECK(after(narrow, 250, 8) == " ●▂Ω▂");
+    CHECK(after(narrow, 300, 8) == "▂▂▂▂●");
+
+    // Never wider than asked, whatever the width does, rests included.
+    Caterpillar wandering(7);
+    wandering.start(now);
+    bool rested = false;
+    for (int i = 0; i < 2000; ++i) {
+        const int width = i % 400 < 200 ? 30 : Caterpillar::kMinWidth + i % 5;
+        const std::string row = after(wandering, 50, width);
+        CHECK(!row.empty() && cellsOf(row) <= width);
+        rested = rested || row.find('?') != std::string::npos || row.find('z') != std::string::npos;
+    }
+    CHECK(rested);
+
+    // Too narrow: nothing is drawn, but it stays alive.
+    CHECK(after(wandering, 500, Caterpillar::kMinWidth - 1).empty() && wandering.active());
+    CHECK(after(wandering, 500, 0).empty() && wandering.active());
+
+    // It rests after five seconds and crawls on.
+    Caterpillar resting(3);
+    resting.start(now);
+    const std::string stopped = after(resting, 5300, 40);
+    CHECK(after(resting, 2000, 40) == stopped);
+    CHECK(after(resting, 4000, 40) != stopped);
+
+    // A long stall moves it only a little.
+    Caterpillar stalled(1);
+    stalled.start(now);
+    now += std::chrono::seconds(60);
+    CHECK(stalled.frame(now, 20) == "▂▂▂▂●");
+
+    c.complete(now);
+    CHECK(after(c, 50, 20) == "   ▂Ω●");
+    CHECK(after(c, 250, 20) == "  ▂▂▂▂●");
+    CHECK(after(c, 1000, 20).empty() && !c.active());
+
+    c.start(now);
+    c.stop();
+    CHECK(!c.active() && c.frame(now, 20).empty());
+
+    Caterpillar plain(1, true);
+    plain.start(now);
+    CHECK(plain.frame(now, 20) == "____o");
+}
+
 int main(int argc, char **argv) {
     checkColumns();
     checkResults();
@@ -802,6 +887,7 @@ int main(int argc, char **argv) {
         checkSettings();
         checkUtil();
         checkFields();
+        checkCaterpillar();
         checkChatStream();
         checkPaste();
         char templ[] = "/tmp/mcprack-tui-check-XXXXXX";

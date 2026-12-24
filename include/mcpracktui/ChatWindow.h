@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mcpracktui/ApiClient.h"
+#include "mcpracktui/Caterpillar.h"
 #include "mcpracktui/Chat.h"
 #include "mcpracktui/ChatInput.h"
 #include "mcpracktui/PromptTarget.h"
@@ -68,6 +69,11 @@ private:
     void exportChat();
     void updateTitle();
     void update();
+    // The model, the state of the answer and the caterpillar.
+    std::string statusText() const;
+    int caterpillarColumn() const;
+    int caterpillarWidth() const;
+    void drawStatus();
 
     ApiClient &client_;
     AsyncApiQueue queue_;
@@ -86,6 +92,8 @@ private:
     RunOutcome outcome_;
     std::chrono::steady_clock::time_point sentAt_;
     int statusRow_ = -1;
+    Caterpillar caterpillar_;
+    std::string shownCaterpillar_;
     std::size_t shownBytes_ = 0;
     std::size_t omitted_ = 0;
     int promptTokens_ = -1;

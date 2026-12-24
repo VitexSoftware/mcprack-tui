@@ -60,6 +60,7 @@ add_custom_target(translations ALL DEPENDS ${MO_FILES})
 add_library(core STATIC
     source/AgentTools.cpp
     source/ApiClient.cpp
+    source/Caterpillar.cpp
     source/Chat.cpp
     source/Comparison.cpp
     source/Fields.cpp
@@ -89,6 +90,7 @@ add_executable(mcprack-tui
     source/AppButton.cpp
     source/AppShell.cpp
     source/Benchmark.cpp
+    source/BenchmarkWizard.cpp
     source/Handover.cpp
     source/AppStatusLine.cpp
     source/ChatInput.cpp

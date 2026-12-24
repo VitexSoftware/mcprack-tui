@@ -53,7 +53,8 @@ with `mcprack-tui --envfile=other.env`; only that file is then used.
 
 *LLM → New chat* opens a chat window; several may answer at once, each with its
 own model. The token needs the `llm:access` scope. It is a plain conversation
-with the model: no MCP tools, skills or attachments.
+with the model: no MCP tools, skills or attachments. While an answer is awaited
+a looper caterpillar crawls to and fro in the status row of the window.
 
 *LLM → Saved chats* reopens or deletes conversations. They are kept on this
 computer in `~/.local/share/mcprack-tui/chats/`, separately for each instance,
@@ -94,7 +95,9 @@ What the results do and do not show:
 ## Model benchmark
 
 *Window → Model benchmark* sends the same set of tasks to the chosen models of
-the LLM gateway, each task once, three or five times. The run has its own
+the LLM gateway, each task once, three or five times. A wizard asks for the
+models, the tasks, the number of repetitions and a note; finished steps can be
+revisited before the test starts. The run has its own
 terminal window, one request at a time; closing the window stops it. The tasks
 are: order data from an e-mail as JSON, a Python function with hidden tests, a
 contract with amendments, a question the text does not answer, a scheduling
@@ -214,9 +217,13 @@ an agent ends, its output stays until you press a key.
 ```sh
 sudo apt install cmake g++ pkgconf gettext python3 libtvision-dev tvterm-core-dev \
      libncurses-dev nlohmann-json3-dev libcurl4-openssl-dev
-cmake -B build && cmake --build build -j
-ctest --test-dir build --output-on-failure
+make          # compile into build/
+make test     # run the tests
+make run ARGS=--envfile=test.env
 ```
+
+`make run` without `ARGS` uses your usual settings. `make help` lists the other
+targets.
 
 `dpkg-buildpackage -us -uc -b` makes the Debian package. The design is described
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
