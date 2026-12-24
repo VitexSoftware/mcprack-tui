@@ -67,6 +67,7 @@ EntityListView::EntityListView(const TRect &bounds, ApiClient &client, AsyncApiQ
         }
     };
     addButton(_("Refresh"), cmEntityRefresh, true);
+    addButton(_("Chat"), cmEntityChat, def_.chat);
     addButton(_("New"), cmEntityNew, !def_.createPath.empty());
     addButton(_("Edit"), cmEntityEdit, !def_.updatePath.empty());
     addButton(_("Delete"), cmEntityDelete, !def_.deletePath.empty());
@@ -216,6 +217,18 @@ void EntityListView::openActions() {
     }
 }
 
+// The application owns the chat windows.
+void EntityListView::openChat() {
+    const auto row = selectedRow();
+    if (row.is_null()) {
+        return;
+    }
+    std::string model = jsonToString(jsonAt(row, "id"));
+    if (!model.empty()) {
+        message(TProgram::application, evCommand, cmChatWithModel, &model);
+    }
+}
+
 // Shortcuts of a focused list. They run before the buttons get the key, so
 // they do not depend on the hot letters of the current translation.
 bool EntityListView::handleKey(const KeyDownEvent &key) {
@@ -273,6 +286,12 @@ bool EntityListView::handleKey(const KeyDownEvent &key) {
     case 'i':
         openActions();
         return true;
+    case 'c':
+        if (!def_.chat) {
+            return false;
+        }
+        openChat();
+        break;
     case 'n':
         changed = createEntity(client_, def_);
         break;
@@ -335,6 +354,9 @@ void EntityListView::handleEvent(TEvent &event) {
         break;
     case cmEntityActionsMenu:
         openActions();
+        break;
+    case cmEntityChat:
+        openChat();
         break;
     case cmEntityPrevPage:
         turnPage(-1);

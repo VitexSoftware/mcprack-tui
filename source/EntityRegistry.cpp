@@ -164,6 +164,7 @@ void addUserEntities() {
         e.columns = {{"id", "Alias", 24}, {"name", _("Name"), 24}, {"default", _("Default"), 8},
                      {"context_window", _("Context"), 9}, {"/pricing/input", _("In $/1M"), 9},
                      {"/pricing/output", _("Out $/1M"), 9}, {"supports_vision", _("Vision"), 7}};
+        e.chat = true;
         g_entities.push_back(std::move(e));
     }
 }

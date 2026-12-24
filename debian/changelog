@@ -13,6 +13,8 @@ mcprack-tui (0.3.0) unstable; urgency=medium
     files from the answers of a chat.
   * A looper caterpillar crawls in a chat window while the answer is awaited.
   * Windows and dialogs use the width of the terminal.
+  * Agents menu: offer Mistral Vibe.
+  * LLM models window: a Chat button (c) starts a chat with the selected model.
 
  -- Vitex Software <info@vitexsoftware.cz>  Thu, 24 Dec 2026 02:00:00 +0100
 

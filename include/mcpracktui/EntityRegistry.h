@@ -52,6 +52,8 @@ struct EntityDef {
     std::vector<FieldDef> editFields;
     std::vector<ListSwitch> switches;
     std::vector<EntityAction> actions;
+    // The rows are models one can chat with; "id" names them.
+    bool chat = false;
     // Called after a successful create.
     std::function<void(const nlohmann::json &created)> onCreated;
 };

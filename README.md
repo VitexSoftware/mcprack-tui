@@ -52,7 +52,8 @@ with `mcprack-tui --envfile=other.env`; only that file is then used.
 ## Chat
 
 *LLM → New chat* opens a chat window; several may answer at once, each with its
-own model. The token needs the `llm:access` scope. It is a plain conversation
+own model. In *LLM → Models* the *Chat* button (or `c`) starts one with the
+selected model. The token needs the `llm:access` scope. It is a plain conversation
 with the model: no MCP tools, skills or attachments. While an answer is awaited
 a looper caterpillar crawls to and fro in the status row of the window.
 
@@ -166,8 +167,8 @@ with the URL and token of this application and its output is shown in a window.
 
 ## Agents menu
 
-Cline, Hermes, Claude Code, Codex and omp found in `PATH` are offered in the *Agents*
-menu; without any there is no menu. Each runs in its own terminal window, started
+Cline, Hermes, Claude Code, Codex, omp and Mistral Vibe found in `PATH` are offered
+in the *Agents* menu; without any there is no menu. Each runs in its own terminal window, started
 in the directory mcprack-tui was started from, with your environment except
 `MCPRACK_TOKEN`.
 

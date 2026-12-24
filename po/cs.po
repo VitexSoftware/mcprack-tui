@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mcprack-tui 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:33+0100\n"
+"POT-Creation-Date: 2026-12-24 22:44+0100\n"
 "PO-Revision-Date: 2026-12-22 21:00+0100\n"
 "Last-Translator: Vitex Software <info@vitexsoftware.cz>\n"
 "Language-Team: Czech <info@vitexsoftware.cz>\n"
@@ -27,7 +27,7 @@ msgstr "Mezerník otevře odkaz v prohlížeči."
 msgid "Close"
 msgstr "Zavřít"
 
-#: source/AgentTools.cpp:98
+#: source/AgentTools.cpp:99
 msgid "cannot run"
 msgstr "nelze spustit"
 
@@ -59,11 +59,11 @@ msgstr "Agent stále běží. Ukončit ho a zavřít okno?"
 msgid "~Alt-End~ All keys to agent"
 msgstr "~Alt-End~ Klávesy agentovi"
 
-#: source/AgentWindow.cpp:289 source/AppShell.cpp:176
+#: source/AgentWindow.cpp:289 source/AppShell.cpp:177
 msgid "~Alt-X~ Exit"
 msgstr "~Alt-X~ Konec"
 
-#: source/AgentWindow.cpp:289 source/AppShell.cpp:177
+#: source/AgentWindow.cpp:289 source/AppShell.cpp:178
 msgid "~F10~ Menu"
 msgstr "~F10~ Menu"
 
@@ -114,216 +114,216 @@ msgstr "API token je neplatný, vypršel nebo byl zneplatněn."
 msgid "Try again in (seconds):"
 msgstr "Zkuste to znovu za (sekund):"
 
-#: source/ApiClient.cpp:218 source/ChatWindow.cpp:88
-#: source/EntityListView.cpp:155
+#: source/ApiClient.cpp:218 source/ChatWindow.cpp:102
+#: source/EntityListView.cpp:156
 msgid "The server returned an unexpected answer."
 msgstr "Server vrátil neočekávanou odpověď."
 
-#: source/AppShell.cpp:99
+#: source/AppShell.cpp:100
 msgid "~M~CPrack"
 msgstr "~M~CPrack"
 
-#: source/AppShell.cpp:100
+#: source/AppShell.cpp:101
 msgid "~S~tatus"
 msgstr "~S~tav"
 
-#: source/AppShell.cpp:101
+#: source/AppShell.cpp:102
 msgid "~C~onnection..."
 msgstr "~P~řipojení..."
 
-#: source/AppShell.cpp:102
+#: source/AppShell.cpp:103
 msgid "E~x~it"
 msgstr "~K~onec"
 
-#: source/AppShell.cpp:103
+#: source/AppShell.cpp:104
 msgid "~C~atalog"
 msgstr "~K~atalog"
 
-#: source/AppShell.cpp:104
+#: source/AppShell.cpp:105
 msgid "MCP ~s~ervers"
 msgstr "MCP ~s~ervery"
 
-#: source/AppShell.cpp:105 source/AppShell.cpp:121
+#: source/AppShell.cpp:106 source/AppShell.cpp:122
 msgid "Private ~i~nstances"
 msgstr "Soukromé ~i~nstance"
 
-#: source/AppShell.cpp:106 source/AppShell.cpp:119
+#: source/AppShell.cpp:107 source/AppShell.cpp:120
 msgid "Access ~r~equests"
 msgstr "Žád~o~sti o přístup"
 
-#: source/AppShell.cpp:107
+#: source/AppShell.cpp:108
 msgid "Agent S~k~ills"
 msgstr "~D~ovednosti agentů"
 
-#: source/AppShell.cpp:108
+#: source/AppShell.cpp:109
 msgid "~C~lient configuration..."
 msgstr "~K~onfigurace klienta..."
 
-#: source/AppShell.cpp:109
+#: source/AppShell.cpp:110
 msgid "API ~t~okens"
 msgstr "API ~t~okeny"
 
-#: source/AppShell.cpp:110
+#: source/AppShell.cpp:111
 msgid "~L~LM"
 msgstr "~L~LM"
 
-#: source/AppShell.cpp:111
+#: source/AppShell.cpp:112
 msgid "~N~ew chat"
 msgstr "~N~ový chat"
 
-#: source/AppShell.cpp:112
+#: source/AppShell.cpp:113
 msgid "Saved c~h~ats..."
 msgstr "Uložené c~h~aty..."
 
-#: source/AppShell.cpp:113
+#: source/AppShell.cpp:114
 msgid "Save ~f~iles from the answer"
 msgstr "Uložit sou~b~ory z odpovědi"
 
-#: source/AppShell.cpp:114
+#: source/AppShell.cpp:115
 msgid "~M~odels"
 msgstr "~M~odely"
 
-#: source/AppShell.cpp:115
+#: source/AppShell.cpp:116
 msgid "My ~u~sage..."
 msgstr "Moje s~p~otřeba..."
 
-#: source/AppShell.cpp:116
+#: source/AppShell.cpp:117
 msgid "~A~dministration"
 msgstr "~S~práva"
 
-#: source/AppShell.cpp:117
+#: source/AppShell.cpp:118
 msgid "~S~ervers"
 msgstr "~S~ervery"
 
-#: source/AppShell.cpp:118
+#: source/AppShell.cpp:119
 msgid "~U~sers"
 msgstr "~U~živatelé"
 
-#: source/AppShell.cpp:120
+#: source/AppShell.cpp:121
 msgid "~T~emplates"
 msgstr "Šab~l~ony"
 
-#: source/AppShell.cpp:122
+#: source/AppShell.cpp:123
 msgid "LLM ~m~odels"
 msgstr "LLM ~m~odely"
 
-#: source/AppShell.cpp:123
+#: source/AppShell.cpp:124
 msgid "LLM ~b~ackends"
 msgstr "LLM ~b~ackendy"
 
-#: source/AppShell.cpp:124
+#: source/AppShell.cpp:125
 msgid "LLM usa~g~e..."
 msgstr "LLM s~p~otřeba..."
 
-#: source/AppShell.cpp:125
+#: source/AppShell.cpp:126
 msgid "~A~udit log"
 msgstr "Audit ~z~áznam"
 
-#: source/AppShell.cpp:126
+#: source/AppShell.cpp:127
 msgid "~W~indow"
 msgstr "~O~kna"
 
-#: source/AppShell.cpp:126
+#: source/AppShell.cpp:127
 msgid "~T~ile"
 msgstr "~D~laždice"
 
-#: source/AppShell.cpp:127
+#: source/AppShell.cpp:128
 msgid "C~a~scade"
 msgstr "~K~askáda"
 
-#: source/AppShell.cpp:128
+#: source/AppShell.cpp:129
 msgid "~M~inimize all"
 msgstr "~M~inimalizovat vše"
 
-#: source/AppShell.cpp:129
+#: source/AppShell.cpp:130
 msgid "~R~estore"
 msgstr "~O~bnovit"
 
-#: source/AppShell.cpp:130
+#: source/AppShell.cpp:131
 msgid "Shared ~p~rompt..."
 msgstr "Sdílený ~p~rompt..."
 
-#: source/AppShell.cpp:131
+#: source/AppShell.cpp:132
 msgid "Model ~b~enchmark..."
 msgstr "~T~est modelů..."
 
-#: source/AppShell.cpp:132
+#: source/AppShell.cpp:133
 msgid "Benchmark res~u~lts..."
 msgstr "V~y~hodnocení testu..."
 
-#: source/AppShell.cpp:133
+#: source/AppShell.cpp:134
 msgid "Compare run~s~..."
 msgstr "Porovnat ~b~ěhy testu..."
 
-#: source/AppShell.cpp:134
+#: source/AppShell.cpp:135
 msgid "~H~and results to a window..."
 msgstr "Před~a~t výsledky oknu..."
 
-#: source/AppShell.cpp:135
+#: source/AppShell.cpp:136
 msgid "Saved ~f~iles..."
 msgstr "~U~ložené soubory..."
 
-#: source/AppShell.cpp:136
+#: source/AppShell.cpp:137
 msgid "~N~ext"
 msgstr "Da~l~ší"
 
-#: source/AppShell.cpp:137
+#: source/AppShell.cpp:138
 msgid "~Z~oom"
 msgstr "~Z~většit"
 
-#: source/AppShell.cpp:138
+#: source/AppShell.cpp:139
 msgid "~C~lose"
 msgstr "Za~v~řít"
 
-#: source/AppShell.cpp:139
+#: source/AppShell.cpp:140
 msgid "Close a~l~l"
 msgstr "Zavřít vš~e~"
 
-#: source/AppShell.cpp:140
+#: source/AppShell.cpp:141
 msgid "~H~elp"
 msgstr "~N~ápověda"
 
-#: source/AppShell.cpp:141
+#: source/AppShell.cpp:142
 msgid "~A~bout"
 msgstr "O ~a~plikaci"
 
-#: source/AppShell.cpp:142
+#: source/AppShell.cpp:143
 msgid "Language: ~S~ystem"
 msgstr "Jazyk: ~s~ystémový"
 
-#: source/AppShell.cpp:152
+#: source/AppShell.cpp:153
 msgid "~S~ync"
 msgstr "S~y~nchronizace"
 
-#: source/AppShell.cpp:164
+#: source/AppShell.cpp:165
 msgid "A~g~ents"
 msgstr "~A~genti"
 
-#: source/AppShell.cpp:178
+#: source/AppShell.cpp:179
 msgid "~F2~ Actions"
 msgstr "~F2~ Akce"
 
-#: source/AppShell.cpp:287
+#: source/AppShell.cpp:294
 msgid "A synchronisation is running. Wait for it or stop it."
 msgstr "Probíhá synchronizace. Počkejte na ni, nebo ji zastavte."
 
-#: source/AppShell.cpp:327 source/AppShell.cpp:376
+#: source/AppShell.cpp:334 source/AppShell.cpp:383
 msgid "Synchronise the client with this instance?"
 msgstr "Synchronizovat klienta s touto instancí?"
 
-#: source/AppShell.cpp:328
+#: source/AppShell.cpp:335
 msgid "The tool gets the API token of this application."
 msgstr "Nástroj dostane API token této aplikace."
 
-#: source/AppShell.cpp:331 source/AppShell.cpp:377
+#: source/AppShell.cpp:338 source/AppShell.cpp:384
 msgid "Its hourly timer still uses client.env and will switch the client back."
 msgstr "Jeho hodinový časovač dál používá client.env a klienta přepne zpět."
 
-#: source/AppShell.cpp:349
+#: source/AppShell.cpp:356
 msgid "The tool which configures the agent is not installed:"
 msgstr "Nástroj, který agenta konfiguruje, není nainstalovaný:"
 
-#: source/AppShell.cpp:369
+#: source/AppShell.cpp:376
 msgid ""
 "The API token has no scope proxy:access, so the agent could not use the MCP "
 "servers. Create a token with the preset \"Terminal application\" and save it "
@@ -333,15 +333,15 @@ msgstr ""
 "servery. Vytvořte token s předvolbou „Terminálová aplikace“ a uložte jej v "
 "nabídce Připojení."
 
-#: source/AppShell.cpp:378
+#: source/AppShell.cpp:385
 msgid "The agent was not synchronised."
 msgstr "Agent nebyl synchronizován."
 
-#: source/AppShell.cpp:396
+#: source/AppShell.cpp:403
 msgid "The synchronisation failed; see its window."
 msgstr "Synchronizace selhala; podívejte se do jejího okna."
 
-#: source/AppShell.cpp:403
+#: source/AppShell.cpp:410
 msgid ""
 "This instance uses OAuth. In Claude Code, type /mcp to sign in to the MCP "
 "servers."
@@ -349,109 +349,187 @@ msgstr ""
 "Tato instance používá OAuth. V Claude Code zadejte /mcp a přihlaste se k MCP "
 "serverům."
 
-#: source/AppShell.cpp:408
+#: source/AppShell.cpp:415
 msgid "Start the agent without preparation?"
 msgstr "Spustit agenta bez přípravy?"
 
-#: source/AppShell.cpp:512 source/AppShell.cpp:595
+#: source/AppShell.cpp:519 source/AppShell.cpp:602
 msgid "Nothing is checked."
 msgstr "Nic není zaškrtnuto."
 
-#: source/AppShell.cpp:516
+#: source/AppShell.cpp:523
 msgid "Write the prompt first."
 msgstr "Nejdřív napište prompt."
 
-#: source/AppShell.cpp:521 source/Comparison.cpp:170
+#: source/AppShell.cpp:528 source/Comparison.cpp:170
 msgid "sent"
 msgstr "odesláno"
 
-#: source/AppShell.cpp:523 source/Comparison.cpp:164 source/Comparison.cpp:407
+#: source/AppShell.cpp:530 source/Comparison.cpp:164 source/Comparison.cpp:407
 msgid "waiting"
 msgstr "čeká"
 
-#: source/AppShell.cpp:526 source/Comparison.cpp:175
+#: source/AppShell.cpp:533 source/Comparison.cpp:175
 msgid "skipped"
 msgstr "přeskočeno"
 
-#: source/AppShell.cpp:534
+#: source/AppShell.cpp:541
 msgid "The result record could not be saved:"
 msgstr "Záznam výsledků se nepodařilo uložit:"
 
-#: source/AppShell.cpp:545
+#: source/AppShell.cpp:552
 msgid "The window has been closed."
 msgstr "Okno už bylo zavřeno."
 
-#: source/AppShell.cpp:565
+#: source/AppShell.cpp:572
 msgid "The window cannot take a prompt now:"
 msgstr "Okno teď prompt nepřijme:"
 
-#: source/AppShell.cpp:566
+#: source/AppShell.cpp:573
 msgid "unknown reason"
 msgstr "neznámý důvod"
 
-#: source/AppShell.cpp:598
+#: source/AppShell.cpp:605
 msgid "Restart these agents and start new chats?"
 msgstr "Restartovat tyto agenty a začít nové chaty?"
 
-#: source/AppShell.cpp:650
+#: source/AppShell.cpp:657
 msgid "reset"
 msgstr "resetováno"
 
-#: source/AppShell.cpp:660
+#: source/AppShell.cpp:667
 msgid "Agents are still running. Stop them and quit?"
 msgstr "Agenti stále běží. Ukončit je i aplikaci?"
 
-#: source/Benchmark.cpp:60 source/Benchmark.cpp:90
+#: source/Benchmark.cpp:38 source/Benchmark.cpp:68
 msgid "The benchmark program is not installed."
 msgstr "Testovací program není nainstalovaný."
 
-#: source/Benchmark.cpp:77
+#: source/Benchmark.cpp:55
 msgid "No model is available."
 msgstr "Žádný model není k dispozici."
 
-#: source/Benchmark.cpp:100
-msgid "Tasks"
-msgstr "Úlohy"
-
-#: source/Benchmark.cpp:122 source/Benchmark.cpp:127
+#: source/Benchmark.cpp:90 source/BenchmarkWizard.cpp:124
 msgid "Model benchmark"
 msgstr "Test modelů"
 
-#: source/Benchmark.cpp:122
-msgid "Hardware and settings"
-msgstr "Hardware a nastavení"
-
-#: source/Benchmark.cpp:123
-msgid "A note stored with the run, so that later runs can be compared."
-msgstr "Poznámka uložená k běhu, aby se daly porovnat pozdější běhy."
-
-#: source/Benchmark.cpp:157
+#: source/Benchmark.cpp:120
 msgid "No benchmark has been run against this instance."
 msgstr "Proti této instanci zatím žádný test neběžel."
 
-#: source/Benchmark.cpp:160 source/Benchmark.cpp:166
+#: source/Benchmark.cpp:123 source/Benchmark.cpp:129
 msgid "Benchmark results"
 msgstr "Vyhodnocení testu"
 
-#: source/Benchmark.cpp:174
+#: source/Benchmark.cpp:137
 msgid "Two saved runs are needed."
 msgstr "Jsou potřeba dva uložené běhy."
 
-#: source/Benchmark.cpp:177
+#: source/Benchmark.cpp:140
 msgid "Earlier run"
 msgstr "Starší běh"
 
-#: source/Benchmark.cpp:183
+#: source/Benchmark.cpp:146
 msgid "Later run"
 msgstr "Novější běh"
 
-#: source/Benchmark.cpp:190
+#: source/Benchmark.cpp:153
 msgid "The run could not be read."
 msgstr "Běh se nepodařilo načíst."
 
-#: source/Benchmark.cpp:194
+#: source/Benchmark.cpp:157
 msgid "Comparison of two runs"
 msgstr "Porovnání dvou běhů"
+
+#: source/BenchmarkWizard.cpp:129 source/BenchmarkWizard.cpp:259
+msgid "Models"
+msgstr "Modely"
+
+#: source/BenchmarkWizard.cpp:129 source/BenchmarkWizard.cpp:259
+msgid "Tasks"
+msgstr "Úlohy"
+
+#: source/BenchmarkWizard.cpp:129 source/BenchmarkWizard.cpp:260
+msgid "Repetitions"
+msgstr "Opakování"
+
+#: source/BenchmarkWizard.cpp:129 source/Comparison.cpp:257
+#: source/ComparisonsWindow.cpp:234
+msgid "Note"
+msgstr "Poznámka"
+
+#: source/BenchmarkWizard.cpp:137
+msgid "quick check"
+msgstr "rychlá zkouška"
+
+#: source/BenchmarkWizard.cpp:138
+msgid "recommended"
+msgstr "doporučeno"
+
+#: source/BenchmarkWizard.cpp:139
+msgid "thorough"
+msgstr "důkladně"
+
+#: source/BenchmarkWizard.cpp:151 source/Dialogs.cpp:209 source/Dialogs.cpp:272
+#: source/FormDialog.cpp:45
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: source/BenchmarkWizard.cpp:152
+msgid "‹ ~B~ack"
+msgstr "‹ ~Z~pět"
+
+#: source/BenchmarkWizard.cpp:153 source/BenchmarkWizard.cpp:227
+msgid "~N~ext ›"
+msgstr "~D~alší ›"
+
+#: source/BenchmarkWizard.cpp:191
+msgid "Select all"
+msgstr "Vybrat vše"
+
+#: source/BenchmarkWizard.cpp:213
+msgid "Choose the models to test."
+msgstr "Vyberte modely, které chcete otestovat."
+
+#: source/BenchmarkWizard.cpp:213
+msgid "Choose the tasks every model gets."
+msgstr "Vyberte úlohy, které dostane každý model."
+
+#: source/BenchmarkWizard.cpp:214
+msgid ""
+"How many times should every task run? More runs give steadier results but "
+"take longer."
+msgstr ""
+"Kolikrát se má každá úloha spustit? Více opakování dá stabilnější výsledky, "
+"ale trvá déle."
+
+#: source/BenchmarkWizard.cpp:216
+msgid "Hardware and settings"
+msgstr "Hardware a nastavení"
+
+#: source/BenchmarkWizard.cpp:227
+msgid "~S~tart test"
+msgstr "~S~pustit test"
+
+#: source/BenchmarkWizard.cpp:243
+msgid "Requests to send:"
+msgstr "Počet dotazů:"
+
+#: source/BenchmarkWizard.cpp:246
+msgid "Selected:"
+msgstr "Vybráno:"
+
+#: source/BenchmarkWizard.cpp:258
+msgid "A note stored with the run, so that later runs can be compared."
+msgstr "Poznámka uložená k běhu, aby se daly porovnat pozdější běhy."
+
+#: source/BenchmarkWizard.cpp:265
+msgid "Choose at least one model."
+msgstr "Vyberte alespoň jeden model."
+
+#: source/BenchmarkWizard.cpp:269
+msgid "Choose at least one task."
+msgstr "Vyberte alespoň jednu úlohu."
 
 #: source/BroadcastWindow.cpp:14
 msgid "Shared prompt"
@@ -465,7 +543,7 @@ msgstr "Všechna okna"
 msgid "Chats one after another"
 msgstr "Chaty postupně"
 
-#: source/BroadcastWindow.cpp:24 source/ChatWindow.cpp:29
+#: source/BroadcastWindow.cpp:24 source/ChatWindow.cpp:43
 msgid "Send"
 msgstr "Odeslat"
 
@@ -481,140 +559,140 @@ msgstr "Výsledky"
 msgid "Invalid conversation name."
 msgstr "Neplatný název konverzace."
 
-#: source/ChatWindow.cpp:30 source/SyncWindow.cpp:23
+#: source/ChatWindow.cpp:44 source/SyncWindow.cpp:23
 msgid "Stop"
 msgstr "Zastavit"
 
-#: source/ChatWindow.cpp:31 source/ChatWindow.cpp:423 source/Comparison.cpp:245
+#: source/ChatWindow.cpp:45 source/ChatWindow.cpp:473 source/Comparison.cpp:245
 #: source/ComparisonsWindow.cpp:232
 msgid "Model"
 msgstr "Model"
 
-#: source/ChatWindow.cpp:32
+#: source/ChatWindow.cpp:46
 msgid "Copy"
 msgstr "Kopie"
 
-#: source/ChatWindow.cpp:33
+#: source/ChatWindow.cpp:47
 msgid "Save"
 msgstr "Uložit"
 
-#: source/ChatWindow.cpp:111
+#: source/ChatWindow.cpp:125
 msgid "The model is no longer available:"
 msgstr "Model už není dostupný:"
 
-#: source/ChatWindow.cpp:117
+#: source/ChatWindow.cpp:131
 msgid "No model is available to you."
 msgstr "Nemáte dostupný žádný model."
 
-#: source/ChatWindow.cpp:140 source/ChatWindow.cpp:337
+#: source/ChatWindow.cpp:154 source/ChatWindow.cpp:365
 msgid "New chat"
 msgstr "Nový chat"
 
-#: source/ChatWindow.cpp:149
+#: source/ChatWindow.cpp:163
 msgid "deleted"
 msgstr "smazáno"
 
-#: source/ChatWindow.cpp:151 source/Comparison.cpp:167
+#: source/ChatWindow.cpp:165 source/Comparison.cpp:167
 msgid "answering"
 msgstr "odpovídá"
 
-#: source/ChatWindow.cpp:277
+#: source/ChatWindow.cpp:304
 msgid "The answer was cut off."
 msgstr "Odpověď byla přerušena."
 
-#: source/ChatWindow.cpp:281
+#: source/ChatWindow.cpp:308
 msgid "The model reached its output limit."
 msgstr "Model dosáhl limitu délky odpovědi."
 
-#: source/ChatWindow.cpp:283
+#: source/ChatWindow.cpp:310
 msgid "The model sent an empty answer."
 msgstr "Model vrátil prázdnou odpověď."
 
-#: source/ChatWindow.cpp:287
+#: source/ChatWindow.cpp:314
 msgid "The answer contains files: LLM, Save files from the answer."
 msgstr "Odpověď obsahuje soubory: LLM, Uložit soubory z odpovědi."
 
-#: source/ChatWindow.cpp:298 source/ChatWindow.cpp:299 source/SyncWindow.cpp:84
+#: source/ChatWindow.cpp:325 source/ChatWindow.cpp:326 source/SyncWindow.cpp:84
 msgid "Stopped."
 msgstr "Zastaveno."
 
-#: source/ChatWindow.cpp:309 source/Comparison.cpp:451
+#: source/ChatWindow.cpp:336 source/Comparison.cpp:451
 msgid "window closed"
 msgstr "okno zavřeno"
 
-#: source/ChatWindow.cpp:321
+#: source/ChatWindow.cpp:349
 msgid "conversation deleted"
 msgstr "konverzace smazána"
 
-#: source/ChatWindow.cpp:331
+#: source/ChatWindow.cpp:359
 msgid "The conversation could not be saved:"
 msgstr "Konverzaci se nepodařilo uložit:"
 
-#: source/ChatWindow.cpp:349 source/ChatWindow.cpp:475
+#: source/ChatWindow.cpp:377 source/ChatWindow.cpp:525
 msgid "You"
 msgstr "Vy"
 
-#: source/ChatWindow.cpp:349 source/ChatWindow.cpp:475
+#: source/ChatWindow.cpp:377 source/ChatWindow.cpp:525
 msgid "Assistant"
 msgstr "Asistent"
 
-#: source/ChatWindow.cpp:351
+#: source/ChatWindow.cpp:379
 msgid "interrupted"
 msgstr "přerušeno"
 
-#: source/ChatWindow.cpp:364
+#: source/ChatWindow.cpp:392
 msgid ""
 "Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer."
 msgstr ""
 "Enter odešle, Ctrl-Enter nebo Alt-Enter začne nový řádek, Esc zastaví "
 "odpověď."
 
-#: source/ChatWindow.cpp:368
+#: source/ChatWindow.cpp:396
 msgid "Too long for the model; oldest messages not sent:"
 msgstr "Pro model příliš dlouhé; neodeslané nejstarší zprávy:"
 
-#: source/ChatWindow.cpp:386
+#: source/ChatWindow.cpp:415
 msgid "default model"
 msgstr "výchozí model"
 
-#: source/ChatWindow.cpp:388
+#: source/ChatWindow.cpp:417
 msgid "thinking..."
 msgstr "přemýšlí..."
 
-#: source/ChatWindow.cpp:389
+#: source/ChatWindow.cpp:418
 msgid "answering..."
 msgstr "odpovídá..."
 
-#: source/ChatWindow.cpp:391
+#: source/ChatWindow.cpp:420
 msgid "failed"
 msgstr "selhalo"
 
-#: source/ChatWindow.cpp:393
+#: source/ChatWindow.cpp:422
 msgid "tokens"
 msgstr "tokeny"
 
-#: source/ChatWindow.cpp:419 source/EntityRegistry.cpp:164
-#: source/EntityRegistry.cpp:327 source/EntityRegistry.cpp:339
+#: source/ChatWindow.cpp:469 source/EntityRegistry.cpp:164
+#: source/EntityRegistry.cpp:328 source/EntityRegistry.cpp:340
 msgid "Default"
 msgstr "Výchozí"
 
-#: source/ChatWindow.cpp:435
+#: source/ChatWindow.cpp:485
 msgid "The last answer was copied."
 msgstr "Poslední odpověď byla zkopírována."
 
-#: source/ChatWindow.cpp:455 source/Handover.cpp:109
+#: source/ChatWindow.cpp:505 source/Handover.cpp:109
 msgid "Could not save the files:"
 msgstr "Soubory se nepodařilo uložit:"
 
-#: source/ChatWindow.cpp:457
+#: source/ChatWindow.cpp:507
 msgid "Saved:"
 msgstr "Uloženo:"
 
-#: source/ChatWindow.cpp:465
+#: source/ChatWindow.cpp:515
 msgid "The last answer contains no file."
 msgstr "Poslední odpověď neobsahuje žádný soubor."
 
-#: source/ChatWindow.cpp:477 source/Comparison.cpp:254 source/SavedChats.cpp:78
+#: source/ChatWindow.cpp:527 source/Comparison.cpp:254 source/SavedChats.cpp:78
 msgid "Conversation"
 msgstr "Konverzace"
 
@@ -688,7 +766,7 @@ msgid "agent"
 msgstr "agent"
 
 #: source/Comparison.cpp:244 source/EntityRegistry.cpp:115
-#: source/EntityRegistry.cpp:283 source/EntityRegistry.cpp:285
+#: source/EntityRegistry.cpp:284 source/EntityRegistry.cpp:286
 msgid "Status"
 msgstr "Stav"
 
@@ -716,13 +794,9 @@ msgstr "první zpráva"
 msgid "continued"
 msgstr "pokračování"
 
-#: source/Comparison.cpp:256 source/Dialogs.cpp:301
+#: source/Comparison.cpp:256 source/Dialogs.cpp:322
 msgid "Error"
 msgstr "Chyba"
-
-#: source/Comparison.cpp:257 source/ComparisonsWindow.cpp:234
-msgid "Note"
-msgstr "Poznámka"
 
 #: source/Comparison.cpp:494
 msgid "not sent"
@@ -796,7 +870,7 @@ msgstr "Hodnocení"
 msgid "State"
 msgstr "Stav"
 
-#: source/ComparisonsWindow.cpp:140 source/EntityRegistry.cpp:387
+#: source/ComparisonsWindow.cpp:140 source/EntityRegistry.cpp:388
 msgid "Time"
 msgstr "Čas"
 
@@ -894,35 +968,31 @@ msgstr "Uloženo, číst jej můžete jen vy:"
 msgid "Choose an item"
 msgstr "Vyberte položku"
 
-#: source/Dialogs.cpp:209 source/Dialogs.cpp:251 source/FormDialog.cpp:45
-msgid "Cancel"
-msgstr "Zrušit"
-
-#: source/Dialogs.cpp:248 source/FormDialog.cpp:40
+#: source/Dialogs.cpp:269 source/FormDialog.cpp:40
 msgid "~S~ave"
 msgstr "~U~ložit"
 
-#: source/Dialogs.cpp:249
+#: source/Dialogs.cpp:270
 msgid "~A~ll"
 msgstr "~V~še"
 
-#: source/Dialogs.cpp:250
+#: source/Dialogs.cpp:271
 msgid "~N~one"
 msgstr "~N~ic"
 
-#: source/Dialogs.cpp:282
+#: source/Dialogs.cpp:303
 msgid "Space switches the item"
 msgstr "Mezerník přepíná položku"
 
-#: source/Dialogs.cpp:305
+#: source/Dialogs.cpp:326
 msgid "Information"
 msgstr "Informace"
 
-#: source/Dialogs.cpp:309
+#: source/Dialogs.cpp:330
 msgid "Confirm"
 msgstr "Potvrzení"
 
-#: source/Dialogs.cpp:345 source/Dialogs.cpp:354
+#: source/Dialogs.cpp:366 source/Dialogs.cpp:375
 msgid "There is nothing to choose from."
 msgstr "Není z čeho vybírat."
 
@@ -931,11 +1001,11 @@ msgstr "Není z čeho vybírat."
 msgid "Refresh"
 msgstr "Obnovit"
 
-#: source/EntityDetailView.cpp:34 source/EntityListView.cpp:71
+#: source/EntityDetailView.cpp:34 source/EntityListView.cpp:72
 msgid "Edit"
 msgstr "Upravit"
 
-#: source/EntityDetailView.cpp:35 source/EntityListView.cpp:73
+#: source/EntityDetailView.cpp:35 source/EntityListView.cpp:74
 msgid "Actions"
 msgstr "Akce"
 
@@ -948,35 +1018,39 @@ msgid "Apply"
 msgstr "Použít"
 
 #: source/EntityListView.cpp:70
+msgid "Chat"
+msgstr "Chat"
+
+#: source/EntityListView.cpp:71
 msgid "New"
 msgstr "Nový"
 
-#: source/EntityListView.cpp:72 source/EntityRegistry.cpp:528
+#: source/EntityListView.cpp:73 source/EntityRegistry.cpp:529
 #: source/SavedChats.cpp:39
 msgid "Delete"
 msgstr "Smazat"
 
-#: source/EntityListView.cpp:74
+#: source/EntityListView.cpp:75
 msgid "Prev"
 msgstr "Předch."
 
-#: source/EntityListView.cpp:75
+#: source/EntityListView.cpp:76
 msgid "Next"
 msgstr "Další"
 
-#: source/EntityListView.cpp:93
+#: source/EntityListView.cpp:94
 msgid "Loading..."
 msgstr "Načítám..."
 
-#: source/EntityListView.cpp:100
+#: source/EntityListView.cpp:101
 msgid "page"
 msgstr "strana"
 
-#: source/EntityListView.cpp:102
+#: source/EntityListView.cpp:103
 msgid "(filter: this page only)"
 msgstr "(filtr: jen tato strana)"
 
-#: source/EntityListView.cpp:109 source/EntityRegistry.cpp:429
+#: source/EntityListView.cpp:110 source/EntityRegistry.cpp:430
 msgid "yes"
 msgstr "ano"
 
@@ -999,15 +1073,15 @@ msgstr "Katalog MCP serverů"
 #: source/EntityRegistry.cpp:84 source/EntityRegistry.cpp:99
 #: source/EntityRegistry.cpp:125 source/EntityRegistry.cpp:136
 #: source/EntityRegistry.cpp:143 source/EntityRegistry.cpp:164
-#: source/EntityRegistry.cpp:177 source/EntityRegistry.cpp:198
-#: source/EntityRegistry.cpp:300 source/EntityRegistry.cpp:303
-#: source/EntityRegistry.cpp:314 source/EntityRegistry.cpp:362
-#: source/EntityRegistry.cpp:376
+#: source/EntityRegistry.cpp:178 source/EntityRegistry.cpp:199
+#: source/EntityRegistry.cpp:301 source/EntityRegistry.cpp:304
+#: source/EntityRegistry.cpp:315 source/EntityRegistry.cpp:363
+#: source/EntityRegistry.cpp:377
 msgid "Name"
 msgstr "Název"
 
 #: source/EntityRegistry.cpp:84 source/EntityRegistry.cpp:100
-#: source/EntityRegistry.cpp:315
+#: source/EntityRegistry.cpp:316
 msgid "Subscr."
 msgstr "Odběr"
 
@@ -1015,10 +1089,10 @@ msgstr "Odběr"
 msgid "Allowed"
 msgstr "Povolen"
 
-#: source/EntityRegistry.cpp:85 source/EntityRegistry.cpp:177
-#: source/EntityRegistry.cpp:191 source/EntityRegistry.cpp:326
-#: source/EntityRegistry.cpp:338 source/EntityRegistry.cpp:362
-#: source/EntityRegistry.cpp:373
+#: source/EntityRegistry.cpp:85 source/EntityRegistry.cpp:178
+#: source/EntityRegistry.cpp:192 source/EntityRegistry.cpp:327
+#: source/EntityRegistry.cpp:339 source/EntityRegistry.cpp:363
+#: source/EntityRegistry.cpp:374
 msgid "Enabled"
 msgstr "Zapnutý"
 
@@ -1030,16 +1104,16 @@ msgstr "Vlastní"
 msgid "Request"
 msgstr "Žádost"
 
-#: source/EntityRegistry.cpp:86 source/EntityRegistry.cpp:179
-#: source/EntityRegistry.cpp:186
+#: source/EntityRegistry.cpp:86 source/EntityRegistry.cpp:180
+#: source/EntityRegistry.cpp:187
 msgid "Category"
 msgstr "Kategorie"
 
 #: source/EntityRegistry.cpp:87 source/EntityRegistry.cpp:100
-#: source/EntityRegistry.cpp:104 source/EntityRegistry.cpp:179
-#: source/EntityRegistry.cpp:184 source/EntityRegistry.cpp:300
-#: source/EntityRegistry.cpp:303 source/EntityRegistry.cpp:305
-#: source/EntityRegistry.cpp:315 source/Operations.cpp:139
+#: source/EntityRegistry.cpp:104 source/EntityRegistry.cpp:180
+#: source/EntityRegistry.cpp:185 source/EntityRegistry.cpp:301
+#: source/EntityRegistry.cpp:304 source/EntityRegistry.cpp:306
+#: source/EntityRegistry.cpp:316 source/Operations.cpp:139
 msgid "Label"
 msgstr "Popisek"
 
@@ -1056,8 +1130,8 @@ msgid "My private instances"
 msgstr "Moje soukromé instance"
 
 #: source/EntityRegistry.cpp:99 source/EntityRegistry.cpp:115
-#: source/EntityRegistry.cpp:249 source/EntityRegistry.cpp:283
-#: source/EntityRegistry.cpp:315 source/EntityRegistry.cpp:388
+#: source/EntityRegistry.cpp:250 source/EntityRegistry.cpp:284
+#: source/EntityRegistry.cpp:316 source/EntityRegistry.cpp:389
 #: source/StatusView.cpp:56
 msgid "Server"
 msgstr "Server"
@@ -1072,11 +1146,11 @@ msgstr ""
 msgid "My access requests"
 msgstr "Moje žádosti o přístup"
 
-#: source/EntityRegistry.cpp:116 source/EntityRegistry.cpp:284
+#: source/EntityRegistry.cpp:116 source/EntityRegistry.cpp:285
 msgid "Requested"
 msgstr "Požádáno"
 
-#: source/EntityRegistry.cpp:116 source/EntityRegistry.cpp:284
+#: source/EntityRegistry.cpp:116 source/EntityRegistry.cpp:285
 msgid "Resolved"
 msgstr "Vyřízeno"
 
@@ -1088,9 +1162,9 @@ msgstr "Dovednosti agentů"
 msgid "Selected"
 msgstr "Vybráno"
 
-#: source/EntityRegistry.cpp:125 source/EntityRegistry.cpp:185
-#: source/EntityRegistry.cpp:301 source/EntityRegistry.cpp:304
-#: source/EntityRegistry.cpp:305
+#: source/EntityRegistry.cpp:125 source/EntityRegistry.cpp:186
+#: source/EntityRegistry.cpp:302 source/EntityRegistry.cpp:305
+#: source/EntityRegistry.cpp:306
 msgid "Description"
 msgstr "Popis"
 
@@ -1154,124 +1228,124 @@ msgstr "Token si teď zkopírujte, znovu se už nezobrazí:"
 msgid "LLM models"
 msgstr "LLM modely"
 
-#: source/EntityRegistry.cpp:165 source/EntityRegistry.cpp:327
+#: source/EntityRegistry.cpp:165 source/EntityRegistry.cpp:328
 msgid "Context"
 msgstr "Kontext"
 
-#: source/EntityRegistry.cpp:165 source/EntityRegistry.cpp:328
+#: source/EntityRegistry.cpp:165 source/EntityRegistry.cpp:329
 msgid "In $/1M"
 msgstr "Vst. $/1M"
 
-#: source/EntityRegistry.cpp:166 source/EntityRegistry.cpp:328
+#: source/EntityRegistry.cpp:166 source/EntityRegistry.cpp:329
 msgid "Out $/1M"
 msgstr "Výs. $/1M"
 
-#: source/EntityRegistry.cpp:166 source/EntityRegistry.cpp:343
+#: source/EntityRegistry.cpp:166 source/EntityRegistry.cpp:344
 msgid "Vision"
 msgstr "Obraz"
 
-#: source/EntityRegistry.cpp:174
+#: source/EntityRegistry.cpp:175
 msgid "Servers"
 msgstr "Servery"
 
-#: source/EntityRegistry.cpp:178 source/EntityRegistry.cpp:187
+#: source/EntityRegistry.cpp:179 source/EntityRegistry.cpp:188
 msgid "Transport"
 msgstr "Transport"
 
-#: source/EntityRegistry.cpp:178
+#: source/EntityRegistry.cpp:179
 msgid "Installed"
 msgstr "Instalace"
 
-#: source/EntityRegistry.cpp:181
+#: source/EntityRegistry.cpp:182
 msgid ""
-"Delete the server {name}? Its settings, credentials and all private instances"
-" of the users will be lost."
+"Delete the server {name}? Its settings, credentials and all private "
+"instances of the users will be lost."
 msgstr ""
-"Smazat server {name}? Přijdete o jeho nastavení, přihlašovací údaje i všechny"
-" soukromé instance uživatelů."
+"Smazat server {name}? Přijdete o jeho nastavení, přihlašovací údaje i "
+"všechny soukromé instance uživatelů."
 
-#: source/EntityRegistry.cpp:188
+#: source/EntityRegistry.cpp:189
 msgid "Command"
 msgstr "Příkaz"
 
-#: source/EntityRegistry.cpp:188
+#: source/EntityRegistry.cpp:189
 msgid "Program started for each user (stdio)."
 msgstr "Program spouštěný pro každého uživatele (stdio)."
 
-#: source/EntityRegistry.cpp:189
+#: source/EntityRegistry.cpp:190
 msgid "Arguments"
 msgstr "Argumenty"
 
-#: source/EntityRegistry.cpp:189
+#: source/EntityRegistry.cpp:190
 msgid "JSON array, e.g. [\"--port\", \"80\"]"
 msgstr "Pole JSON, např. [\"--port\", \"80\"]"
 
-#: source/EntityRegistry.cpp:190
+#: source/EntityRegistry.cpp:191
 msgid "Network server (http, sse)."
 msgstr "Síťový server (http, sse)."
 
-#: source/EntityRegistry.cpp:192
+#: source/EntityRegistry.cpp:193
 msgid "Users may configure"
 msgstr "Uživatel smí nastavit"
 
-#: source/EntityRegistry.cpp:193
+#: source/EntityRegistry.cpp:194
 msgid "Auth header"
 msgstr "Hlavička přihlášení"
 
-#: source/EntityRegistry.cpp:194
+#: source/EntityRegistry.cpp:195
 msgid "Auth key"
 msgstr "Klíč přihlášení"
 
-#: source/EntityRegistry.cpp:194
+#: source/EntityRegistry.cpp:195
 msgid "Configuration key with the credential."
 msgstr "Konfigurační klíč s přihlašovacím údajem."
 
-#: source/EntityRegistry.cpp:195 source/EntityRegistry.cpp:370
+#: source/EntityRegistry.cpp:196 source/EntityRegistry.cpp:371
 msgid "Timeout (s)"
 msgstr "Časový limit (s)"
 
-#: source/EntityRegistry.cpp:200
+#: source/EntityRegistry.cpp:201
 msgid "Tool prefix"
 msgstr "Prefix nástrojů"
 
-#: source/EntityRegistry.cpp:201
+#: source/EntityRegistry.cpp:202
 msgid "Changing it renames every tool of this server for all clients."
 msgstr "Změna přejmenuje všechny nástroje serveru u všech klientů."
 
-#: source/EntityRegistry.cpp:202
+#: source/EntityRegistry.cpp:203
 msgid "Enable / disable"
 msgstr "Zapnout / vypnout"
 
-#: source/EntityRegistry.cpp:204
+#: source/EntityRegistry.cpp:205
 msgid "Disable the server {name} for all users?"
 msgstr "Vypnout server {name} všem uživatelům?"
 
-#: source/EntityRegistry.cpp:216
+#: source/EntityRegistry.cpp:217
 msgid "Users"
 msgstr "Uživatelé"
 
-#: source/EntityRegistry.cpp:220 source/EntityRegistry.cpp:231
-#: source/EntityRegistry.cpp:283
+#: source/EntityRegistry.cpp:221 source/EntityRegistry.cpp:232
+#: source/EntityRegistry.cpp:284
 msgid "Username"
 msgstr "Uživatel"
 
-#: source/EntityRegistry.cpp:220 source/EntityRegistry.cpp:238
+#: source/EntityRegistry.cpp:221 source/EntityRegistry.cpp:239
 msgid "Active"
 msgstr "Aktivní"
 
-#: source/EntityRegistry.cpp:221
+#: source/EntityRegistry.cpp:222
 msgid "Admin"
 msgstr "Správce"
 
-#: source/EntityRegistry.cpp:221
+#: source/EntityRegistry.cpp:222
 msgid "Login"
 msgstr "Login"
 
-#: source/EntityRegistry.cpp:222
+#: source/EntityRegistry.cpp:223
 msgid "Full name"
 msgstr "Celé jméno"
 
-#: source/EntityRegistry.cpp:224
+#: source/EntityRegistry.cpp:225
 msgid ""
 "Delete the user {username} with all their private instances, credentials and "
 "tokens?"
@@ -1279,67 +1353,67 @@ msgstr ""
 "Smazat uživatele {username} včetně soukromých instancí, přihlašovacích údajů "
 "a tokenů?"
 
-#: source/EntityRegistry.cpp:226
+#: source/EntityRegistry.cpp:227
 msgid "Web chat allowed"
 msgstr "Povolen webový chat"
 
-#: source/EntityRegistry.cpp:227
+#: source/EntityRegistry.cpp:228
 msgid "Chat file quota (MB)"
 msgstr "Kvóta souborů chatu (MB)"
 
-#: source/EntityRegistry.cpp:228
+#: source/EntityRegistry.cpp:229
 msgid "Chat history (days)"
 msgstr "Historie chatu (dny)"
 
-#: source/EntityRegistry.cpp:232
+#: source/EntityRegistry.cpp:233
 msgid "Password"
 msgstr "Heslo"
 
-#: source/EntityRegistry.cpp:234 source/EntityRegistry.cpp:239
+#: source/EntityRegistry.cpp:235 source/EntityRegistry.cpp:240
 msgid "Administrator"
 msgstr "Správce"
 
-#: source/EntityRegistry.cpp:238
+#: source/EntityRegistry.cpp:239
 msgid "Disabling stops the user's MCP servers."
 msgstr "Vypnutí zastaví MCP servery uživatele."
 
-#: source/EntityRegistry.cpp:240
+#: source/EntityRegistry.cpp:241
 msgid "New password"
 msgstr "Nové heslo"
 
-#: source/EntityRegistry.cpp:240
+#: source/EntityRegistry.cpp:241
 msgid "Local accounts only. Empty = no change."
 msgstr "Jen místní účty. Prázdné = beze změny."
 
-#: source/EntityRegistry.cpp:244
+#: source/EntityRegistry.cpp:245
 msgid "Allowed servers..."
 msgstr "Povolené servery..."
 
-#: source/EntityRegistry.cpp:245
+#: source/EntityRegistry.cpp:246
 msgid "Subscribed servers..."
 msgstr "Odebírané servery..."
 
-#: source/EntityRegistry.cpp:246
+#: source/EntityRegistry.cpp:247
 msgid "Apply template..."
 msgstr "Použít šablonu..."
 
-#: source/EntityRegistry.cpp:254
+#: source/EntityRegistry.cpp:255
 msgid "Configure a server for the user..."
 msgstr "Konfigurovat server uživateli..."
 
-#: source/EntityRegistry.cpp:255
+#: source/EntityRegistry.cpp:256
 msgid "Reset a server's configuration..."
 msgstr "Vrátit výchozí konfiguraci serveru..."
 
-#: source/EntityRegistry.cpp:256
+#: source/EntityRegistry.cpp:257
 msgid "Client configuration..."
 msgstr "Konfigurace klienta..."
 
-#: source/EntityRegistry.cpp:260
+#: source/EntityRegistry.cpp:261
 msgid "Revoke all tokens"
 msgstr "Zneplatnit všechny tokeny"
 
-#: source/EntityRegistry.cpp:261
+#: source/EntityRegistry.cpp:262
 msgid ""
 "Revoke all proxy URLs, API and OAuth tokens of {username} and stop their MCP "
 "servers? Every client must be configured again."
@@ -1347,48 +1421,48 @@ msgstr ""
 "Zneplatnit všechny proxy URL, API a OAuth tokeny uživatele {username} a "
 "zastavit jeho MCP servery? Každého klienta bude nutné znovu nastavit."
 
-#: source/EntityRegistry.cpp:267 source/Operations.cpp:306
+#: source/EntityRegistry.cpp:268 source/Operations.cpp:306
 #: source/SyncWindow.cpp:86
 msgid "Done."
 msgstr "Hotovo."
 
-#: source/EntityRegistry.cpp:279
+#: source/EntityRegistry.cpp:280
 msgid "Access requests"
 msgstr "Žádosti o přístup"
 
-#: source/EntityRegistry.cpp:286
+#: source/EntityRegistry.cpp:287
 msgid "Approve"
 msgstr "Schválit"
 
-#: source/EntityRegistry.cpp:288
+#: source/EntityRegistry.cpp:289
 msgid "Allow {username} to use the server {server_name}?"
 msgstr "Povolit uživateli {username} server {server_name}?"
 
-#: source/EntityRegistry.cpp:289
+#: source/EntityRegistry.cpp:290
 msgid "Deny"
 msgstr "Zamítnout"
 
-#: source/EntityRegistry.cpp:291
+#: source/EntityRegistry.cpp:292
 msgid "Deny {username} the server {server_name}?"
 msgstr "Zamítnout uživateli {username} server {server_name}?"
 
-#: source/EntityRegistry.cpp:297
+#: source/EntityRegistry.cpp:298
 msgid "Configuration templates"
 msgstr "Konfigurační šablony"
 
-#: source/EntityRegistry.cpp:306
+#: source/EntityRegistry.cpp:307
 msgid "Servers of the template..."
 msgstr "Servery šablony..."
 
-#: source/EntityRegistry.cpp:312
+#: source/EntityRegistry.cpp:313
 msgid "Private instances of all users"
 msgstr "Soukromé instance všech uživatelů"
 
-#: source/EntityRegistry.cpp:314
+#: source/EntityRegistry.cpp:315
 msgid "Owner"
 msgstr "Vlastník"
 
-#: source/EntityRegistry.cpp:317
+#: source/EntityRegistry.cpp:318
 msgid ""
 "Delete the instance {name} of the user {owner} with its configuration and "
 "credentials?"
@@ -1396,127 +1470,127 @@ msgstr ""
 "Smazat instanci {name} uživatele {owner} včetně konfigurace a přihlašovacích "
 "údajů?"
 
-#: source/EntityRegistry.cpp:323
+#: source/EntityRegistry.cpp:324
 msgid "LLM models (admin)"
 msgstr "LLM modely (správa)"
 
-#: source/EntityRegistry.cpp:326 source/EntityRegistry.cpp:336
+#: source/EntityRegistry.cpp:327 source/EntityRegistry.cpp:337
 msgid "Provider"
 msgstr "Poskytovatel"
 
-#: source/EntityRegistry.cpp:329 source/EntityRegistry.cpp:335
+#: source/EntityRegistry.cpp:330 source/EntityRegistry.cpp:336
 msgid "Upstream model"
 msgstr "Model na serveru"
 
-#: source/EntityRegistry.cpp:333
+#: source/EntityRegistry.cpp:334
 msgid "USD per 1M tokens. A manual price switches automatic prices off."
 msgstr "USD za 1M tokenů. Ruční cena vypne automatické ceny."
 
-#: source/EntityRegistry.cpp:337
+#: source/EntityRegistry.cpp:338
 msgid "Display name"
 msgstr "Zobrazovaný název"
 
-#: source/EntityRegistry.cpp:339
+#: source/EntityRegistry.cpp:340
 msgid "To change it, set another model as the default."
 msgstr "Změníte jej nastavením jiného modelu jako výchozího."
 
-#: source/EntityRegistry.cpp:340
+#: source/EntityRegistry.cpp:341
 msgid "Context window"
 msgstr "Kontextové okno"
 
-#: source/EntityRegistry.cpp:341
+#: source/EntityRegistry.cpp:342
 msgid "Max. input tokens"
 msgstr "Max. vstupních tokenů"
 
-#: source/EntityRegistry.cpp:342
+#: source/EntityRegistry.cpp:343
 msgid "Max. output tokens"
 msgstr "Max. výstupních tokenů"
 
-#: source/EntityRegistry.cpp:344
+#: source/EntityRegistry.cpp:345
 msgid "Input price"
 msgstr "Cena vstupu"
 
-#: source/EntityRegistry.cpp:345
+#: source/EntityRegistry.cpp:346
 msgid "Output price"
 msgstr "Cena výstupu"
 
-#: source/EntityRegistry.cpp:346
+#: source/EntityRegistry.cpp:347
 msgid "Cached input price"
 msgstr "Cena vstupu z cache"
 
-#: source/EntityRegistry.cpp:347
+#: source/EntityRegistry.cpp:348
 msgid "Automatic price"
 msgstr "Automatická cena"
 
-#: source/EntityRegistry.cpp:348
+#: source/EntityRegistry.cpp:349
 msgid "Reasoning efforts"
 msgstr "Úrovně uvažování"
 
-#: source/EntityRegistry.cpp:349
+#: source/EntityRegistry.cpp:350
 msgid "Thinking can be off"
 msgstr "Uvažování lze vypnout"
 
-#: source/EntityRegistry.cpp:350
+#: source/EntityRegistry.cpp:351
 msgid "Order"
 msgstr "Pořadí"
 
-#: source/EntityRegistry.cpp:360
+#: source/EntityRegistry.cpp:361
 msgid "LLM backends"
 msgstr "LLM backendy"
 
-#: source/EntityRegistry.cpp:363 source/EntityRegistry.cpp:372
+#: source/EntityRegistry.cpp:364 source/EntityRegistry.cpp:373
 msgid "Priority"
 msgstr "Priorita"
 
-#: source/EntityRegistry.cpp:363
+#: source/EntityRegistry.cpp:364
 msgid "Running"
 msgstr "Běží"
 
-#: source/EntityRegistry.cpp:364
+#: source/EntityRegistry.cpp:365
 msgid "Limit"
 msgstr "Limit"
 
-#: source/EntityRegistry.cpp:364
+#: source/EntityRegistry.cpp:365
 msgid "Last error"
 msgstr "Poslední chyba"
 
-#: source/EntityRegistry.cpp:369
+#: source/EntityRegistry.cpp:370
 msgid "API key"
 msgstr "API klíč"
 
-#: source/EntityRegistry.cpp:369
+#: source/EntityRegistry.cpp:370
 msgid "Empty = no change."
 msgstr "Prázdné = beze změny."
 
-#: source/EntityRegistry.cpp:371
+#: source/EntityRegistry.cpp:372
 msgid "Parallel requests"
 msgstr "Souběžných požadavků"
 
-#: source/EntityRegistry.cpp:383
+#: source/EntityRegistry.cpp:384
 msgid "Audit log"
 msgstr "Audit záznam"
 
-#: source/EntityRegistry.cpp:387
+#: source/EntityRegistry.cpp:388
 msgid "Action"
 msgstr "Akce"
 
-#: source/EntityRegistry.cpp:387
+#: source/EntityRegistry.cpp:388
 msgid "Result"
 msgstr "Výsledek"
 
-#: source/EntityRegistry.cpp:388 source/StatusView.cpp:57
+#: source/EntityRegistry.cpp:389 source/StatusView.cpp:57
 msgid "User"
 msgstr "Uživatel"
 
-#: source/EntityRegistry.cpp:389
+#: source/EntityRegistry.cpp:390
 msgid "Message"
 msgstr "Zpráva"
 
-#: source/EntityRegistry.cpp:390
+#: source/EntityRegistry.cpp:391
 msgid "Errors only"
 msgstr "Jen chyby"
 
-#: source/EntityRegistry.cpp:483
+#: source/EntityRegistry.cpp:484
 msgid "new"
 msgstr "nový"
 
@@ -1620,10 +1694,12 @@ msgstr "Uložené soubory"
 
 #: source/main.cpp:18
 msgid ""
-"Settings are read from MCPRACK_URL and MCPRACK_TOKEN, ~/.config/mcprack/client.env and\n"
+"Settings are read from MCPRACK_URL and MCPRACK_TOKEN, ~/.config/mcprack/"
+"client.env and\n"
 "/etc/mcprack/client.env. With --envfile only that file is used."
 msgstr ""
-"Nastavení se čte z MCPRACK_URL a MCPRACK_TOKEN, ~/.config/mcprack/client.env a\n"
+"Nastavení se čte z MCPRACK_URL a MCPRACK_TOKEN, ~/.config/mcprack/client.env "
+"a\n"
 "/etc/mcprack/client.env. S volbou --envfile se použije jen daný soubor."
 
 #: source/main.cpp:30
@@ -1800,8 +1876,8 @@ msgstr "API token"
 
 #: source/Operations.cpp:364
 msgid ""
-"Create it in the web UI: user menu, API tokens. Empty keeps the current token"
-" for the same URL."
+"Create it in the web UI: user menu, API tokens. Empty keeps the current "
+"token for the same URL."
 msgstr ""
 "Vytvoříte jej ve webu: uživatelské menu, API tokeny. Prázdné ponechá token "
 "pro stejnou URL."
@@ -1985,7 +2061,8 @@ msgstr "Selhalo, návratový kód:"
 #~ msgid "passed"
 #~ msgstr "zvládl"
 
-#~ msgid "Finished. See Window → Benchmark results and Shared prompt → Results."
+#~ msgid ""
+#~ "Finished. See Window → Benchmark results and Shared prompt → Results."
 #~ msgstr "Hotovo. Viz Okna → Vyhodnocení testu a Sdílený prompt → Výsledky."
 
 #~ msgid "text or code marks around the JSON"
@@ -2075,67 +2152,3 @@ msgstr "Selhalo, návratový kód:"
 
 #~ msgid "Reply to a customer in Czech"
 #~ msgstr "Česká odpověď zákazníkovi"
-
-#: source/BenchmarkWizard.cpp
-msgid "Models"
-msgstr "Modely"
-
-#: source/BenchmarkWizard.cpp
-msgid "Repetitions"
-msgstr "Opakování"
-
-#: source/BenchmarkWizard.cpp
-msgid "quick check"
-msgstr "rychlá zkouška"
-
-#: source/BenchmarkWizard.cpp
-msgid "recommended"
-msgstr "doporučeno"
-
-#: source/BenchmarkWizard.cpp
-msgid "thorough"
-msgstr "důkladně"
-
-#: source/BenchmarkWizard.cpp
-msgid "‹ ~B~ack"
-msgstr "‹ ~Z~pět"
-
-#: source/BenchmarkWizard.cpp
-msgid "~N~ext ›"
-msgstr "~D~alší ›"
-
-#: source/BenchmarkWizard.cpp
-msgid "~S~tart test"
-msgstr "~S~pustit test"
-
-#: source/BenchmarkWizard.cpp
-msgid "Select all"
-msgstr "Vybrat vše"
-
-#: source/BenchmarkWizard.cpp
-msgid "Choose the models to test."
-msgstr "Vyberte modely, které chcete otestovat."
-
-#: source/BenchmarkWizard.cpp
-msgid "Choose the tasks every model gets."
-msgstr "Vyberte úlohy, které dostane každý model."
-
-#: source/BenchmarkWizard.cpp
-msgid "How many times should every task run? More runs give steadier results but take longer."
-msgstr "Kolikrát se má každá úloha spustit? Více opakování dá stabilnější výsledky, ale trvá déle."
-
-#: source/BenchmarkWizard.cpp
-msgid "Requests to send:"
-msgstr "Počet dotazů:"
-
-#: source/BenchmarkWizard.cpp
-msgid "Selected:"
-msgstr "Vybráno:"
-
-#: source/BenchmarkWizard.cpp
-msgid "Choose at least one model."
-msgstr "Vyberte alespoň jeden model."
-
-#: source/BenchmarkWizard.cpp
-msgid "Choose at least one task."
-msgstr "Vyberte alespoň jednu úlohu."

@@ -46,6 +46,7 @@ constexpr unsigned short cmEntityPrevPage = 1205;
 constexpr unsigned short cmEntityNextPage = 1206;
 constexpr unsigned short cmEntityActionsMenu = 1210;
 constexpr unsigned short cmEntityApplyFilter = 1211;
+constexpr unsigned short cmEntityChat = 1212;
 
 constexpr unsigned short cmFormOk = 1220;
 constexpr unsigned short cmFormNextPage = 1221;
@@ -58,6 +59,7 @@ constexpr unsigned short cmAboutOpen = 1233;
 
 constexpr unsigned short cmNewChat = 1110;
 constexpr unsigned short cmSavedChats = 1111;
+constexpr unsigned short cmChatWithModel = 1112; // infoPtr: std::string, the model
 
 constexpr unsigned short cmChatSend = 1240;
 constexpr unsigned short cmChatStop = 1241;

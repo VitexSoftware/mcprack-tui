@@ -18,7 +18,8 @@ struct Known {
     const char *label;
 };
 
-constexpr Known kAgents[] = {{"cline", "Cline"}, {"hermes", "Hermes"}, {"claude", "Claude Code"}, {"codex", "Codex"}, {"omp", "omp"}};
+constexpr Known kAgents[] = {{"cline", "Cline"}, {"hermes", "Hermes"}, {"claude", "Claude Code"},
+                             {"codex", "Codex"}, {"omp", "omp"},       {"vibe", "Mistral Vibe"}};
 
 std::string findProgram(const std::string &pathVariable, const std::string &name) {
     std::size_t start = 0;

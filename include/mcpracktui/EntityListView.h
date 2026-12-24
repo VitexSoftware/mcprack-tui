@@ -30,6 +30,7 @@ private:
     void showRows();
     void turnPage(int delta);
     void openActions();
+    void openChat();
     nlohmann::json selectedRow() const;
 
     ApiClient &client_;

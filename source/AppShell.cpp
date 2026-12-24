@@ -791,6 +791,12 @@ void McprackApp::handleEvent(TEvent &event) {
     case cmNewChat:
         openChat({});
         break;
+    case cmChatWithModel: {
+        Conversation conversation;
+        conversation.model = *static_cast<const std::string *>(event.message.infoPtr);
+        openChat(std::move(conversation));
+        break;
+    }
     case cmSavedChats:
         openSavedChats();
         break;

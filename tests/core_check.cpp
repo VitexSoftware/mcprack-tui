@@ -551,6 +551,10 @@ void checkAgents(const std::filesystem::path &dir) {
     std::filesystem::permissions(bin / "codex", std::filesystem::perms::owner_all);
     const auto both = findAgents(bin.string());
     CHECK(both.size() == 2 && both[1].name == "codex" && both[1].label == "Codex");
+    std::ofstream(bin / "vibe") << "#!/bin/sh\n";
+    std::filesystem::permissions(bin / "vibe", std::filesystem::perms::owner_all);
+    const auto three = findAgents(bin.string());
+    CHECK(three.size() == 3 && three[2].name == "vibe" && three[2].label == "Mistral Vibe");
 
     const pid_t child = ::fork();
     CHECK(child >= 0);
@@ -574,7 +578,8 @@ void checkAgents(const std::filesystem::path &dir) {
 void checkAgentPreparation() {
     const std::vector<SyncTool> tools = {{"claude", "/c", "Claude Desktop", {"sync"}},
                                          {"claude", "/c", "Claude Code", {"--claude-code", "sync"}},
-                                         {"cline", "/l", "Cline", {"sync"}}};
+                                         {"cline", "/l", "Cline", {"sync"}},
+                                         {"vibe", "/v", "Vibe", {"sync"}}};
     const Agent cline{"cline", "/bin/cline", "Cline"};
     const Agent claude{"claude", "/bin/claude", "Claude Code"};
     const Agent hermes{"hermes", "/bin/hermes", "Hermes"};
@@ -582,6 +587,8 @@ void checkAgentPreparation() {
     CHECK(syncToolFor(claude, tools) == &tools[1]);
     CHECK(syncToolFor(claude, {tools[0]}) == nullptr);
     CHECK(syncToolFor(hermes, tools) == nullptr);
+    const Agent vibe{"vibe", "/bin/vibe", "Mistral Vibe"};
+    CHECK(syncToolFor(vibe, tools) == &tools[3]);
 
     const auto me = [](const char *auth, nlohmann::json ok) {
         return nlohmann::json{{"relay", {{"auth", auth}, {"token_ok", std::move(ok)}}}};
@@ -591,6 +598,8 @@ void checkAgentPreparation() {
     CHECK(!relayRefuses(cline, me("bearer", nullptr)));
     CHECK(!relayRefuses(cline, me("url", false)));
     CHECK(relayRefuses(hermes, me("url", false)));
+    CHECK(relayRefuses(vibe, me("bearer", false)));
+    CHECK(!relayRefuses(vibe, me("url", false)));
     CHECK(!relayRefuses(claude, me("bearer", false)));
     CHECK(!relayRefuses(cline, {{"relay", nullptr}}));
     CHECK(!relayRefuses(cline, nlohmann::json::object()));
