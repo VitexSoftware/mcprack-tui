@@ -84,6 +84,16 @@ print(json.dumps(results))
 '''
 
 OUTPUT_LIMIT = 64 * 1024
+# The rlimits below count for one process; the scope limits all processes of the
+# sandbox together, so starting more of them gets the code nothing.
+SCOPE = ["systemd-run", "--user", "--scope", "--quiet", "--collect",
+         "-p", "MemoryMax=1G", "-p", "MemorySwapMax=0", "-p", "TasksMax=32", "--"]
+
+def scope_available():
+    try:
+        return subprocess.run(SCOPE + ["true"], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 def limit_child():
     resource.setrlimit(resource.RLIMIT_FSIZE, (OUTPUT_LIMIT, OUTPUT_LIMIT))
@@ -100,7 +110,7 @@ def run_sandboxed(code):
         with open(d + "/in", "w") as f:
             json.dump([case[:2] for case in CASES], f)
         # nothing is writable inside: a tmpfs would let the code fill the memory
-        cmd = ["bwrap", "--unshare-all", "--new-session", "--die-with-parent", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+        cmd = SCOPE + ["bwrap", "--unshare-all", "--new-session", "--die-with-parent", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
                "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin", "--proc", "/proc", "--dev", "/dev",
                "--ro-bind", work, "/work", "--remount-ro", "/dev", "--remount-ro", "/", "--clearenv",
                "/usr/bin/python3", "-I", "-B", "/work/driver.py"]
@@ -127,6 +137,8 @@ def run_sandboxed(code):
 def c2(a):
     if not shutil.which("bwrap"):  # never run a model's code unconfined
         return "", _("not rated: bubblewrap is missing")
+    if not scope_available():
+        return "", _("not rated: systemd user scope is not available")
     blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", a, re.S)
     ok, why = run_sandboxed(blocks[-1] if blocks else a)
     return ("pass", "") if ok else ("fail", why)

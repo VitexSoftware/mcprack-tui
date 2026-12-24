@@ -110,7 +110,8 @@ hand.
   data). Read the answers before judging the language.
 - The test of the Python function runs the code written by the model. It runs
   only inside `bwrap`, without network and with read-only access to the system
-  directories; without bubblewrap it is not rated.
+  directories, in a systemd user scope that limits the memory and the number of
+  processes; without bubblewrap or a user systemd it is not rated.
 - The benchmark needs `python3`. The token is passed in the environment of the
   runner, never as an argument.
 
