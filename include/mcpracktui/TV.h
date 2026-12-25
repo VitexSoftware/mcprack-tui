@@ -40,5 +40,5 @@
 #define Uses_TMemo
 #define Uses_TScroller
 
-#include <tvision/tv.h>
+#include <tvwidgets/tvwidgets.h>
 #include <tvision/util.h>

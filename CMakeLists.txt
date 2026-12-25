@@ -39,6 +39,17 @@ else()
     set(TVTERM_TARGET PkgConfig::TVTERM)
 endif()
 
+# Likewise tvision-widgets (https://github.com/VitexSoftware/tvision-widgets).
+set(MCPRACK_TUI_TVWIDGETS_SOURCE "" CACHE PATH "tvision-widgets source tree to build and link statically")
+if(MCPRACK_TUI_TVWIDGETS_SOURCE)
+    # Its own tests are not ours to run.
+    set(BUILD_TESTING OFF)
+    add_subdirectory("${MCPRACK_TUI_TVWIDGETS_SOURCE}" "${CMAKE_BINARY_DIR}/tvwidgets" EXCLUDE_FROM_ALL)
+    unset(BUILD_TESTING)
+else()
+    find_package(tvision-widgets 0.2.1 CONFIG REQUIRED)
+endif()
+
 set(MCPRACK_TUI_LOCALEDIR "${CMAKE_INSTALL_FULL_LOCALEDIR}" CACHE PATH
     "Directory the .mo catalogs are loaded from at runtime")
 set(MO_FILES "")
@@ -109,7 +120,7 @@ add_executable(mcprack-tui
     source/TranscriptView.cpp
     source/WindowColors.cpp
 )
-target_link_libraries(mcprack-tui PRIVATE core ${TVTERM_TARGET} ${TVISION_TARGET})
+target_link_libraries(mcprack-tui PRIVATE core ${TVTERM_TARGET} tvwidgets::tvwidgets ${TVISION_TARGET})
 add_dependencies(mcprack-tui translations)
 install(TARGETS mcprack-tui RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 

@@ -216,12 +216,16 @@ an agent ends, its output stays until you press a key.
 ## Build
 
 ```sh
-sudo apt install cmake g++ pkgconf gettext python3 libtvision-dev tvterm-core-dev \
+sudo apt install cmake g++ pkgconf gettext python3 libtvision-dev libtvision-widgets-dev tvterm-core-dev \
      libncurses-dev nlohmann-json3-dev libcurl4-openssl-dev
 make          # compile into build/
 make test     # run the tests
 make run ARGS=--envfile=test.env
 ```
+
+Widgets come from
+[tvision-widgets](https://github.com/VitexSoftware/tvision-widgets) (0.2.1 or
+newer); `libtvision-widgets-dev` is in <https://repo.vitexsoftware.com/>.
 
 `make run` without `ARGS` uses your usual settings. `make help` lists the other
 targets.
@@ -247,8 +251,8 @@ To build it, on FreeBSD:
         cmake-core gettext-tools nlohmann-json pkgconf python3
     sh freebsd/build-pkg.sh
 
-The result is in `dist/`. FreeBSD has no `tvterm` package, so the script
-downloads it and links it in statically.
+The result is in `dist/`. FreeBSD has no `tvterm` or `tvision-widgets`
+package, so the script downloads them and links them in statically.
 
 ## License
 

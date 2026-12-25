@@ -17,19 +17,6 @@ namespace {
 constexpr std::size_t kFieldsPerPage = 12;
 constexpr int kLabelWidth = 28;
 
-// Stores the plain text, draws asterisks.
-class PasswordInputLine : public TInputLine {
-public:
-    using TInputLine::TInputLine;
-
-    void draw() override {
-        const std::string real(data);
-        std::memset(data, '*', real.size());
-        TInputLine::draw();
-        std::memcpy(data, real.data(), real.size());
-    }
-};
-
 class FormDialog : public AppDialog {
 public:
     FormDialog(const FormSpec &spec, const FormSubmit &submit)
@@ -160,8 +147,14 @@ private:
                 input->setData(&mark);
             } else {
                 const TRect r(x, y, size.x - 2, y + 1);
-                auto *line = f.secret ? new PasswordInputLine(r, static_cast<int>(kMaxFieldLength) + 1)
-                                      : new TInputLine(r, static_cast<int>(kMaxFieldLength) + 1);
+                TInputLine *line = nullptr;
+                if (f.secret) {
+                    auto *password = new tvw::PasswordLine(r, static_cast<int>(kMaxFieldLength));
+                    password->revealable = false;
+                    line = password;
+                } else {
+                    line = new TInputLine(r, static_cast<int>(kMaxFieldLength) + 1);
+                }
                 const std::string text = values_[f.key].substr(0, kMaxFieldLength);
                 std::vector<char> buf(line->dataSize() + 1u, '\0');
                 std::memcpy(buf.data(), text.data(), text.size());

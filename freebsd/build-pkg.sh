@@ -1,13 +1,15 @@
 #!/bin/sh
 # Builds dist/mcprack-tui-<version>-FreeBSD-<release>-<arch>.pkg. Run on FreeBSD.
 #
-# FreeBSD has no tvterm package, so tvterm-core is compiled from the source our
-# Debian package uses and linked statically. Set TVTERM_SOURCE to use a local
-# tree instead of downloading it.
+# FreeBSD has no tvterm or tvision-widgets package, so tvterm-core and
+# tvision-widgets are compiled from source and linked statically. Set
+# TVTERM_SOURCE or TVWIDGETS_SOURCE to use a local tree instead of downloading.
 set -eu
 
 TVTERM_COMMIT=1e6e7b42f3cdb45f8ec322e701f64591f79346a9
 TVTERM_SHA256=9c7c29ff8ff792d6016533e20b061d515159a78ea6c3d769e3638b3e1dc7a5ea
+TVWIDGETS_COMMIT=43c102300839fd00babcf0cae2cd09e6c6b11ee2
+TVWIDGETS_SHA256=b30ae1c6254c516d4b490758af181ccd8a029b2d87276a1351687b13588b93ec
 
 RUNTIME_PACKAGES="curl gettext-runtime libvterm tvision"
 BUILD_PACKAGES="cmake-core gettext-tools nlohmann-json pkgconf python3"
@@ -37,8 +39,20 @@ if [ -z "${TVTERM_SOURCE:-}" ]; then
     TVTERM_SOURCE=$work/tvterm-$TVTERM_COMMIT
 fi
 
+if [ -z "${TVWIDGETS_SOURCE:-}" ]; then
+    fetch -qo "$work/tvision-widgets.tar.gz" \
+        "https://github.com/VitexSoftware/tvision-widgets/archive/$TVWIDGETS_COMMIT.tar.gz"
+    if [ "$(sha256 -q "$work/tvision-widgets.tar.gz")" != "$TVWIDGETS_SHA256" ]; then
+        echo "tvision-widgets.tar.gz: checksum mismatch" >&2
+        exit 1
+    fi
+    tar -xzf "$work/tvision-widgets.tar.gz" -C "$work"
+    TVWIDGETS_SOURCE=$work/tvision-widgets-$TVWIDGETS_COMMIT
+fi
+
 cmake -S "$src" -B "$work/cmake" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
-    -DMCPRACK_TUI_TVTERM_SOURCE="$TVTERM_SOURCE"
+    -DMCPRACK_TUI_TVTERM_SOURCE="$TVTERM_SOURCE" \
+    -DMCPRACK_TUI_TVWIDGETS_SOURCE="$TVWIDGETS_SOURCE"
 cmake --build "$work/cmake" -j "$(sysctl -n hw.ncpu)"
 ctest --test-dir "$work/cmake" --output-on-failure
 
@@ -55,6 +69,7 @@ install -m 0644 "$src/debian/cz.vitexsoftware.mcprack_tui.metainfo.xml" "$share/
 install -m 0644 "$src/README.md" "$src/docs/ARCHITECTURE.md" "$share/doc/mcprack-tui/"
 install -m 0644 "$src/LICENSE" "$licenses/LICENSE"
 install -m 0644 "$TVTERM_SOURCE/COPYRIGHT" "$licenses/LICENSE.tvterm"
+install -m 0644 "$TVWIDGETS_SOURCE/LICENSE" "$licenses/LICENSE.tvision-widgets"
 
 (cd "$stage/usr/local" && find . -type f | sed 's|^\./||' | sort) > "$work/plist"
 # shellcheck disable=SC2086

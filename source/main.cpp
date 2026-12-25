@@ -35,6 +35,8 @@ int main(int argc, char **argv) {
         std::cerr << "mcprack-tui: " << _("a terminal is required") << '\n';
         return 1;
     }
+    // Fixed colors, matching WindowColors.cpp.
+    tvw::setTheme(tvw::ThemeMode::Dark);
     mcpracktui::McprackApp app(mcpracktui::loadSettings(envFile));
     app.run();
     return 0;
