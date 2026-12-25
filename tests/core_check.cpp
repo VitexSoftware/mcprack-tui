@@ -261,6 +261,13 @@ void checkApi(const std::string &base) {
     r = client.request({"POST", "/slow", nullptr, false});
     CHECK(!r.ok && r.error.find('\n') != std::string::npos); // warns that it may have happened
 
+    // A request which never left (here the TLS handshake fails) does not warn.
+    ApiClient unconnected;
+    unconnected.configure(make("https" + base.substr(4)));
+    unconnected.setTimeouts(500, 700);
+    r = unconnected.request({"POST", "/me", nullptr, false});
+    CHECK(!r.ok && r.status == 0 && !r.error.empty() && r.error.find('\n') == std::string::npos);
+
     CHECK(seen.find("mcr_test") == std::string::npos);
 
     ApiClient refused;

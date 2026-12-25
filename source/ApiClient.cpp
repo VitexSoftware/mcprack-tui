@@ -95,8 +95,11 @@ public:
             response_.error = tooLarge_ ? std::string(_("The answer is too large."))
                                         : std::string(errorBuffer_[0] != '\0' ? errorBuffer_
                                                                               : curl_easy_strerror(result));
-            if (request_.method != "GET" && !request_.onData && result != CURLE_COULDNT_CONNECT &&
-                result != CURLE_COULDNT_RESOLVE_HOST) {
+            // Nothing of a request which never left can have been carried out,
+            // e.g. when connecting or the TLS handshake timed out.
+            long sent = 0;
+            curl_easy_getinfo(easy_, CURLINFO_REQUEST_SIZE, &sent);
+            if (request_.method != "GET" && !request_.onData && sent > 0) {
                 response_.error += std::string("\n") +
                                    _("The change may have been carried out anyway - refresh before trying again.");
             }
