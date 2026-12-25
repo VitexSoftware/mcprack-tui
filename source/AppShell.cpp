@@ -113,7 +113,7 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                     *new TMenuItem(_("Saved c~h~ats..."), cmSavedChats, kbNoKey) +
                     *new TMenuItem(_("MCP server ~g~roup..."), cmChatGroup, kbNoKey) +
                     *new TMenuItem(_("~A~llow the tool call"), cmChatAllow, kbNoKey) +
-                    *new TMenuItem(_("~D~eny the tool call"), cmChatDeny, kbNoKey) +
+                    *new TMenuItem(_("Den~y~ the tool call"), cmChatDeny, kbNoKey) +
                     *new TMenuItem(_("Save ~f~iles from the answer"), cmChatArtifacts, kbNoKey) +
                     *new TMenuItem(_("Formatted / source te~x~t"), cmChatSource, kbNoKey, hcNoContext, "F4") +
                     newLine() +

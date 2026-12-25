@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mcprack-tui 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:36+0100\n"
+"POT-Creation-Date: 2026-12-25 23:35+0100\n"
 "PO-Revision-Date: 2026-12-22 21:00+0100\n"
 "Last-Translator: Vitex Software <info@vitexsoftware.cz>\n"
 "Language-Team: Czech <info@vitexsoftware.cz>\n"
@@ -184,7 +184,7 @@ msgid "~A~llow the tool call"
 msgstr "Povo~l~it volání nástroje"
 
 #: source/AppShell.cpp:116
-msgid "~D~eny the tool call"
+msgid "Den~y~ the tool call"
 msgstr "Zamítno~u~t volání nástroje"
 
 #: source/AppShell.cpp:117
@@ -579,13 +579,15 @@ msgstr "Neplatný název konverzace."
 msgid ""
 "This API token lacks the chat:access scope. Create a token with it to chat "
 "with MCP tools."
-msgstr "Tomuto API tokenu chybí rozsah chat:access. Pro chat s nástroji MCP vytvořte token, který ho má."
+msgstr ""
+"Tomuto API tokenu chybí rozsah chat:access. Pro chat s nástroji MCP vytvořte "
+"token, který ho má."
 
 #: source/ChatWindow.cpp:69 source/ChatWindow.cpp:84 source/SyncWindow.cpp:23
 msgid "Stop"
 msgstr "Zastavit"
 
-#: source/ChatWindow.cpp:70 source/ChatWindow.cpp:856 source/Comparison.cpp:245
+#: source/ChatWindow.cpp:70 source/ChatWindow.cpp:870 source/Comparison.cpp:245
 #: source/ComparisonsWindow.cpp:228
 msgid "Model"
 msgstr "Model"
@@ -622,7 +624,7 @@ msgstr "Model už není dostupný:"
 msgid "No model is available to you."
 msgstr "Nemáte dostupný žádný model."
 
-#: source/ChatWindow.cpp:206 source/ChatWindow.cpp:723
+#: source/ChatWindow.cpp:206 source/ChatWindow.cpp:731
 msgid "New chat"
 msgstr "Nový chat"
 
@@ -638,91 +640,93 @@ msgstr "odpovídá"
 msgid "The model asked for tools too many times; the answer was stopped."
 msgstr "Model žádal o nástroje příliš mnohokrát; odpověď byla zastavena."
 
-#: source/ChatWindow.cpp:401 source/ChatWindow.cpp:655
+#: source/ChatWindow.cpp:401 source/ChatWindow.cpp:663
 msgid "The model sent an empty answer."
 msgstr "Model vrátil prázdnou odpověď."
 
-#: source/ChatWindow.cpp:403 source/ChatWindow.cpp:659
+#: source/ChatWindow.cpp:403 source/ChatWindow.cpp:667
 msgid "The answer contains files: LLM, Save files from the answer."
 msgstr "Odpověď obsahuje soubory: LLM, Uložit soubory z odpovědi."
 
-#: source/ChatWindow.cpp:422
+#: source/ChatWindow.cpp:423
 msgid "destructive"
 msgstr "destruktivní"
 
-#: source/ChatWindow.cpp:502
+#: source/ChatWindow.cpp:510
 msgid "A destructive tool has to be allowed call by call."
 msgstr "Destruktivní nástroj je třeba povolit při každém volání."
 
-#: source/ChatWindow.cpp:554
+#: source/ChatWindow.cpp:562
 msgid "(none - chat without tools)"
 msgstr "(žádná - chat bez nástrojů)"
 
-#: source/ChatWindow.cpp:579
+#: source/ChatWindow.cpp:587
 msgid ""
 "You have no group of MCP servers. Create one on the Groups page of the web "
 "interface."
-msgstr "Nemáte žádnou skupinu MCP serverů. Vytvořte ji na stránce Skupiny ve webovém rozhraní."
+msgstr ""
+"Nemáte žádnou skupinu MCP serverů. Vytvořte ji na stránce Skupiny ve webovém "
+"rozhraní."
 
-#: source/ChatWindow.cpp:583
+#: source/ChatWindow.cpp:591
 msgid "MCP server group"
 msgstr "Skupina MCP serverů"
 
-#: source/ChatWindow.cpp:593
+#: source/ChatWindow.cpp:601
 msgid "Servers of the group which you cannot use:"
 msgstr "Servery skupiny, které nemůžete použít:"
 
-#: source/ChatWindow.cpp:649
+#: source/ChatWindow.cpp:657
 msgid "The answer was cut off."
 msgstr "Odpověď byla přerušena."
 
-#: source/ChatWindow.cpp:653
+#: source/ChatWindow.cpp:661
 msgid "The model reached its output limit."
 msgstr "Model dosáhl limitu délky odpovědi."
 
-#: source/ChatWindow.cpp:667 source/ChatWindow.cpp:668
-#: source/ChatWindow.cpp:679 source/ChatWindow.cpp:680 source/SyncWindow.cpp:84
+#: source/ChatWindow.cpp:675 source/ChatWindow.cpp:676
+#: source/ChatWindow.cpp:687 source/ChatWindow.cpp:688 source/SyncWindow.cpp:84
 msgid "Stopped."
 msgstr "Zastaveno."
 
-#: source/ChatWindow.cpp:690 source/ChatWindow.cpp:692
+#: source/ChatWindow.cpp:698 source/ChatWindow.cpp:700
 #: source/Comparison.cpp:451
 msgid "window closed"
 msgstr "okno zavřeno"
 
-#: source/ChatWindow.cpp:706
+#: source/ChatWindow.cpp:714
 msgid "conversation deleted"
 msgstr "konverzace smazána"
 
-#: source/ChatWindow.cpp:717
+#: source/ChatWindow.cpp:725
 msgid "The conversation could not be saved:"
 msgstr "Konverzaci se nepodařilo uložit:"
 
-#: source/ChatWindow.cpp:735 source/ChatWindow.cpp:911
+#: source/ChatWindow.cpp:743 source/ChatWindow.cpp:925
 msgid "You"
 msgstr "Vy"
 
-#: source/ChatWindow.cpp:735 source/ChatWindow.cpp:911
+#: source/ChatWindow.cpp:743 source/ChatWindow.cpp:925
 msgid "Assistant"
 msgstr "Asistent"
 
-#: source/ChatWindow.cpp:736
+#: source/ChatWindow.cpp:744
 msgid "interrupted"
 msgstr "přerušeno"
 
-#: source/ChatWindow.cpp:748 source/ChatWindow.cpp:909
+#: source/ChatWindow.cpp:756 source/ChatWindow.cpp:923
 msgid "Tool"
 msgstr "Nástroj"
 
-#: source/ChatWindow.cpp:757
+#: source/ChatWindow.cpp:765
 msgid "Allow this tool call?"
 msgstr "Povolit volání tohoto nástroje?"
 
-#: source/ChatWindow.cpp:757
+#: source/ChatWindow.cpp:765
 msgid "Running the tool"
 msgstr "Spouští se nástroj"
 
-#: source/ChatWindow.cpp:765
+#: source/ChatWindow.cpp:777
 msgid ""
 "Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer, "
 "F4 shows the source."
@@ -730,64 +734,64 @@ msgstr ""
 "Enter odešle, Ctrl-Enter nebo Alt-Enter začne nový řádek, Esc zastaví "
 "odpověď, F4 ukáže zdrojový text."
 
-#: source/ChatWindow.cpp:769
+#: source/ChatWindow.cpp:781
 msgid "Too long for the model; oldest messages not sent:"
 msgstr "Pro model příliš dlouhé; neodeslané nejstarší zprávy:"
 
-#: source/ChatWindow.cpp:788
-msgid "default model"
-msgstr "výchozí model"
-
-#: source/ChatWindow.cpp:793
+#: source/ChatWindow.cpp:801
 msgid "allow the tool?"
 msgstr "povolit nástroj?"
 
-#: source/ChatWindow.cpp:794
+#: source/ChatWindow.cpp:804
+msgid "default model"
+msgstr "výchozí model"
+
+#: source/ChatWindow.cpp:809
 msgid "running a tool..."
 msgstr "běží nástroj..."
 
-#: source/ChatWindow.cpp:795 source/ChatWindow.cpp:798
+#: source/ChatWindow.cpp:809 source/ChatWindow.cpp:812
 msgid "answering..."
 msgstr "odpovídá..."
 
-#: source/ChatWindow.cpp:797
+#: source/ChatWindow.cpp:811
 msgid "thinking..."
 msgstr "přemýšlí..."
 
-#: source/ChatWindow.cpp:800
+#: source/ChatWindow.cpp:814
 msgid "failed"
 msgstr "selhalo"
 
-#: source/ChatWindow.cpp:802
+#: source/ChatWindow.cpp:816
 msgid "tokens"
 msgstr "tokeny"
 
-#: source/ChatWindow.cpp:806
+#: source/ChatWindow.cpp:820
 msgid "waited"
 msgstr "čekání"
 
-#: source/ChatWindow.cpp:852 source/EntityRegistry.cpp:164
+#: source/ChatWindow.cpp:866 source/EntityRegistry.cpp:164
 #: source/EntityRegistry.cpp:328 source/EntityRegistry.cpp:340
 msgid "Default"
 msgstr "Výchozí"
 
-#: source/ChatWindow.cpp:868
+#: source/ChatWindow.cpp:882
 msgid "The last answer was copied."
 msgstr "Poslední odpověď byla zkopírována."
 
-#: source/ChatWindow.cpp:888 source/Handover.cpp:109
+#: source/ChatWindow.cpp:902 source/Handover.cpp:109
 msgid "Could not save the files:"
 msgstr "Soubory se nepodařilo uložit:"
 
-#: source/ChatWindow.cpp:890
+#: source/ChatWindow.cpp:904
 msgid "Saved:"
 msgstr "Uloženo:"
 
-#: source/ChatWindow.cpp:898
+#: source/ChatWindow.cpp:912
 msgid "The last answer contains no file."
 msgstr "Poslední odpověď neobsahuje žádný soubor."
 
-#: source/ChatWindow.cpp:914 source/Comparison.cpp:254 source/SavedChats.cpp:78
+#: source/ChatWindow.cpp:928 source/Comparison.cpp:254 source/SavedChats.cpp:78
 msgid "Conversation"
 msgstr "Konverzace"
 

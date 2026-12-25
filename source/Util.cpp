@@ -1,5 +1,7 @@
 #include "mcpracktui/Util.h"
 
+#include <cstdio>
+#include <cstdint>
 #include <random>
 #include <algorithm>
 #include <cerrno>
@@ -77,6 +79,37 @@ std::string sanitize(const std::string &text) {
         } else {
             out.push_back(text[i]);
         }
+    }
+    return out;
+}
+
+std::string showHidden(const std::string &text) {
+    const auto hidden = [](std::uint32_t c) {
+        return c == 0xAD || c == 0x61C || c == 0x180E || (c >= 0x200B && c <= 0x200F) ||
+               (c >= 0x2028 && c <= 0x202E) || (c >= 0x2060 && c <= 0x206F) || c == 0xFEFF ||
+               (c >= 0xE0000 && c <= 0xE007F);
+    };
+    std::string out;
+    out.reserve(text.size());
+    for (std::size_t i = 0; i < text.size();) {
+        const auto lead = static_cast<unsigned char>(text[i]);
+        const std::size_t length = lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+        if (length == 1 || i + length > text.size()) {
+            out.push_back(text[i++]);
+            continue;
+        }
+        std::uint32_t code = lead & (0x7Fu >> length);
+        for (std::size_t k = 1; k < length; ++k) {
+            code = (code << 6) | (static_cast<unsigned char>(text[i + k]) & 0x3Fu);
+        }
+        if (hidden(code)) {
+            char buffer[16];
+            std::snprintf(buffer, sizeof buffer, "<U+%04X>", static_cast<unsigned>(code));
+            out += buffer;
+        } else {
+            out.append(text, i, length);
+        }
+        i += length;
     }
     return out;
 }

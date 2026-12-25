@@ -141,6 +141,19 @@ void checkUtil() {
     CHECK(expandPath("/a/{id}/b/{name}", {{"id", 7}, {"name", "x/y z"}}) == "/a/7/b/x%2Fy%20z");
     CHECK(sanitize("a\x1b[31m\nb") == "a [31m b");
     CHECK(sanitize("\xC2\x9B" "31m") == " 31m");
+    CHECK(showHidden("a\xE2\x80\xAE" "b\xE2\x80\x8B") == "a<U+202E>b<U+200B>");
+    CHECK(showHidden("\xE2\x81\xA6\xEF\xBB\xBF") == "<U+2066><U+FEFF>");
+    CHECK(showHidden("P\xC5\x99\xC3\xAD \xE2\x80\x93 \xF0\x9F\x98\x80") ==
+          "P\xC5\x99\xC3\xAD \xE2\x80\x93 \xF0\x9F\x98\x80");
+    CHECK(showHidden("\xE2\x80") == "\xE2\x80"); // cut off
+    const nlohmann::json meta = {{"fs__read", {{"server", "fs"}, {"tool_name", "read"}, {"destructive", false}}},
+                                 {"fs__rm", {{"server", "fs"}, {"tool_name", "rm"}, {"destructive", true}}}};
+    CHECK(toolInfo(meta, "fs__read").is_object());
+    CHECK(toolInfo(meta, "/~2").is_null());       // would throw as a JSON pointer
+    CHECK(toolInfo(meta, "/fs__read").is_null()); // must not reach fs__read
+    CHECK(!toolGrantKey(toolInfo(meta, "fs__read"), "fs__read").empty());
+    CHECK(toolGrantKey(toolInfo(meta, "fs__rm"), "fs__rm").empty());
+    CHECK(toolGrantKey(toolInfo(meta, "unknown"), "unknown").empty());
     CHECK(sanitize("P\xC5\x99\xC3\xADli\xC5\xA1") == "P\xC5\x99\xC3\xADli\xC5\xA1");
     CHECK(jsonToString(jsonAt({{"p", {{"input", 0.15}}}}, "/p/input")) == "0.15");
     CHECK(jsonAt({{"p", 1}}, "/p/input").is_null());

@@ -75,6 +75,7 @@ private:
     void endTurn(const std::string &error);
     void stopTurn(const std::string &reason);
     std::string callLabel(const nlohmann::json &call) const;
+    std::string toolTitle(const nlohmann::json &call) const;
     void layout();
     void loadModels();
     void applyModels(const ApiResponse &response);

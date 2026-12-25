@@ -411,17 +411,23 @@ void ChatWindow::takeStep(const ApiResponse &response) {
     nextCall();
 }
 
-std::string ChatWindow::callLabel(const nlohmann::json &call) const {
-    const auto function = jsonAt(call, "function");
-    const std::string name = jsonToString(jsonAt(function, "name"));
-    const auto meta = turn_ ? jsonAt(turn_->meta, name.c_str()) : nlohmann::json();
+// Server, tool and whether it is destructive; this cannot be pushed aside by
+// the arguments.
+std::string ChatWindow::toolTitle(const nlohmann::json &call) const {
+    const std::string name = jsonToString(jsonAt(jsonAt(call, "function"), "name"));
+    const auto meta = turn_ ? toolInfo(turn_->meta, name) : nlohmann::json();
     const std::string server = jsonToString(jsonAt(meta, "server"));
     const std::string tool = jsonToString(jsonAt(meta, "tool_name"));
-    std::string label = server.empty() || tool.empty() ? name : server + ": " + tool;
+    std::string title = server.empty() || tool.empty() ? name : server + ": " + tool;
     if (jsonToBool(meta, "destructive")) {
-        label += std::string(" [") + _("destructive") + "]";
+        title = std::string("[") + _("destructive") + "] " + title; // first: the end may be cut off
     }
-    return sanitize(label + " " + jsonToString(jsonAt(function, "arguments")));
+    return showHidden(sanitize(title));
+}
+
+std::string ChatWindow::callLabel(const nlohmann::json &call) const {
+    const std::string arguments = jsonToString(jsonAt(jsonAt(call, "function"), "arguments"));
+    return toolTitle(call) + " " + showHidden(sanitize(arguments));
 }
 
 // Runs the next call, asks about it, or goes back to the model.
@@ -431,10 +437,11 @@ void ChatWindow::nextCall() {
         return;
     }
     const std::string name = jsonToString(jsonAt(jsonAt(turn_->calls[turn_->next], "function"), "name"));
-    const auto meta = jsonAt(turn_->meta, name.c_str());
+    const auto meta = toolInfo(turn_->meta, name);
+    // Checked for every call: a granted tool may have become destructive.
     // "Always run" may have been granted in the web chat.
-    if (allowed_.count(name) != 0 ||
-        (jsonToBool(meta, "always_approved") && !jsonToBool(meta, "destructive"))) {
+    const std::string key = toolGrantKey(meta, name);
+    if (!key.empty() && (allowed_.count(key) != 0 || jsonToBool(meta, "always_approved"))) {
         runCall();
         return;
     }
@@ -483,7 +490,8 @@ void ChatWindow::addResult(const std::string &content) {
 }
 
 void ChatWindow::decide(unsigned short command) {
-    if (!turn_ || !turn_->asking) {
+    // A minimized window shows nothing, so nothing can be allowed in it.
+    if (!turn_ || !turn_->asking || (command != cmChatDeny && statusRow_ < 0)) {
         return;
     }
     if (command == cmChatDeny) {
@@ -496,14 +504,14 @@ void ChatWindow::decide(unsigned short command) {
     }
     if (command == cmChatAllowAlways) {
         const std::string name = jsonToString(jsonAt(jsonAt(turn_->calls[turn_->next], "function"), "name"));
-        const auto meta = jsonAt(turn_->meta, name.c_str());
+        const std::string key = toolGrantKey(toolInfo(turn_->meta, name), name);
         // A destructive or unknown tool is approved call by call.
-        if (!meta.is_object() || jsonToBool(meta, "destructive")) {
+        if (key.empty()) {
             note_ = _("A destructive tool has to be allowed call by call.");
             update();
             return;
         }
-        allowed_.insert(name);
+        allowed_.insert(key);
     }
     runCall();
 }
@@ -756,6 +764,10 @@ void ChatWindow::update() {
         blocks.push_back({TranscriptBlock::AssistantName,
                           std::string(turn_->asking ? _("Allow this tool call?") : _("Running the tool")) + " " +
                               label});
+        if (turn_->asking) {
+            // Named again below the arguments, where the view stops.
+            blocks.push_back({TranscriptBlock::AssistantName, toolTitle(turn_->calls[turn_->next])});
+        }
     }
     if (stream_ && !stream_->content().empty()) {
         add("assistant", stream_->content(), false, -1);
@@ -785,14 +797,16 @@ void ChatWindow::draw() {
 }
 
 std::string ChatWindow::statusText() const {
+    if (turn_ && turn_->asking && turn_->next < turn_->calls.size()) {
+        const std::string question = std::string(_("allow the tool?")) + " " + toolTitle(turn_->calls[turn_->next]);
+        return trim(fit(question, size.x - 4));
+    }
     std::string text = conversation_.model.empty() ? std::string(_("default model")) : conversation_.model;
     if (conversation_.group.active()) {
         text += "  [" + conversation_.group.name + "]";
     }
     if (turn_) {
-        text += std::string("  ") + (turn_->asking    ? _("allow the tool?")
-                                     : turn_->running ? _("running a tool...")
-                                                      : _("answering..."));
+        text += std::string("  ") + (turn_->running ? _("running a tool...") : _("answering..."));
     } else if (stream_) {
         text += std::string("  ") + (stream_->content().empty() && stream_->reasoning() ? _("thinking...")
                                                                                           : _("answering..."));

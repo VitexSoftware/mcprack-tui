@@ -106,4 +106,12 @@ private:
     std::string directory_;
 };
 
+// What the server says about the tool the model calls; null when it says
+// nothing. `name` comes from the model and is never read as a JSON pointer.
+nlohmann::json toolInfo(const nlohmann::json &meta, const std::string &name);
+
+// Under what an "Always" approval of the tool is kept. Empty when the tool has
+// to be approved call by call: it is destructive or unknown.
+std::string toolGrantKey(const nlohmann::json &info, const std::string &name);
+
 } // namespace mcpracktui

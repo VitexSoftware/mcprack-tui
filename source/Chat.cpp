@@ -303,4 +303,19 @@ std::string ChatStore::remove(const std::string &id) const {
     return ec ? ec.message() : std::string();
 }
 
+nlohmann::json toolInfo(const nlohmann::json &meta, const std::string &name) {
+    if (!meta.is_object()) {
+        return {};
+    }
+    const auto it = meta.find(name);
+    return it != meta.end() && it->is_object() ? *it : nlohmann::json();
+}
+
+std::string toolGrantKey(const nlohmann::json &info, const std::string &name) {
+    if (!info.is_object() || jsonToBool(info, "destructive")) {
+        return {};
+    }
+    return jsonToString(jsonAt(info, "server")) + '\n' + jsonToString(jsonAt(info, "tool_name")) + '\n' + name;
+}
+
 } // namespace mcpracktui
