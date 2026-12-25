@@ -113,7 +113,13 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                     *new TMenuItem(_("Saved c~h~ats..."), cmSavedChats, kbNoKey) +
                     *new TMenuItem(_("Save ~f~iles from the answer"), cmChatArtifacts, kbNoKey) + newLine() +
                     *new TMenuItem(_("~M~odels"), cmOpenLlmModels, kbNoKey) +
-                    *new TMenuItem(_("My ~u~sage..."), cmOpenLlmUsage, kbNoKey);
+                    *new TMenuItem(_("My ~u~sage..."), cmOpenLlmUsage, kbNoKey) + newLine() +
+                    *new TMenuItem(_("Shared ~p~rompt..."), cmBroadcast, kbNoKey) +
+                    *new TMenuItem(_("Model ~b~enchmark..."), cmBenchmark, kbNoKey) +
+                    *new TMenuItem(_("Benchmark ~r~esults..."), cmBenchmarkResults, kbNoKey) +
+                    *new TMenuItem(_("Compare run~s~..."), cmCompareRuns, kbNoKey) +
+                    *new TMenuItem(_("Han~d~ results to a window..."), cmHandover, kbNoKey) +
+                    *new TMenuItem(_("Sa~v~ed files..."), cmSavedFiles, kbNoKey);
     TSubMenu &admin = *new TSubMenu(_("~A~dministration"), kbNoKey) +
                       *new TMenuItem(_("~S~ervers"), cmAdminServers, kbNoKey) +
                       *new TMenuItem(_("~U~sers"), cmAdminUsers, kbNoKey) +
@@ -128,12 +134,6 @@ TMenuBar *McprackApp::initMenuBar(TRect r) {
                        *new TMenuItem(_("C~a~scade"), cmCascade, kbNoKey) +
                        *new TMenuItem(_("~M~inimize all"), cmMinimizeAll, kbNoKey) +
                        *new TMenuItem(_("~R~estore"), cmRestoreWindows, kbNoKey) + newLine() +
-                       *new TMenuItem(_("Shared ~p~rompt..."), cmBroadcast, kbNoKey) +
-                       *new TMenuItem(_("Model ~b~enchmark..."), cmBenchmark, kbNoKey) +
-                       *new TMenuItem(_("Benchmark res~u~lts..."), cmBenchmarkResults, kbNoKey) +
-                       *new TMenuItem(_("Compare run~s~..."), cmCompareRuns, kbNoKey) +
-                       *new TMenuItem(_("~H~and results to a window..."), cmHandover, kbNoKey) +
-                       *new TMenuItem(_("Saved ~f~iles..."), cmSavedFiles, kbNoKey) + newLine() +
                        *new TMenuItem(_("~N~ext"), cmNext, kbF6, hcNoContext, "F6") +
                        *new TMenuItem(_("~Z~oom"), cmZoom, kbF5, hcNoContext, "F5") +
                        *new TMenuItem(_("~C~lose"), cmClose, kbAltF3, hcNoContext, "Alt-F3") +
@@ -260,6 +260,47 @@ void McprackApp::openChat(Conversation conversation) {
         }
     }
     deskTop->insert(new ChatWindow(nextWindowBounds(), client_, std::move(conversation)));
+}
+
+// A new chat with every model next to the shared prompt, ready for one
+// assignment to all of them.
+void McprackApp::openChats(const std::vector<std::string> &models) {
+    std::vector<ChatWindow *> chats;
+    for (const auto &model : models) {
+        Conversation conversation;
+        conversation.model = model;
+        auto *chat = new ChatWindow(nextWindowBounds(), client_, std::move(conversation));
+        deskTop->insert(chat);
+        chats.push_back(chat);
+    }
+    openBroadcast();
+    BroadcastWindow *prompt = broadcastWindow();
+    if (prompt == nullptr) {
+        return;
+    }
+    prompt->setTargets(targets());
+
+    // The prompt at the right, on a narrow terminal at the bottom.
+    TRect area = deskTop->getExtent();
+    TRect side = area;
+    if (area.b.x - area.a.x >= 120) {
+        side.a.x = area.b.x - std::max(60, (area.b.x - area.a.x) * 2 / 5);
+        area.b.x = side.a.x;
+    } else {
+        side.a.y = area.b.y - std::max(12, (area.b.y - area.a.y) * 2 / 5);
+        area.b.y = side.a.y;
+    }
+    const std::vector<GridCell> cells =
+        gridCells(area.b.x - area.a.x, area.b.y - area.a.y, static_cast<int>(chats.size()));
+    if (cells.empty()) {
+        return; // too many for the screen: they stay cascaded
+    }
+    prompt->locate(side);
+    for (std::size_t i = 0; i < cells.size(); ++i) {
+        const GridCell &c = cells[i];
+        TRect r(area.a.x + c.x, area.a.y + c.y, area.a.x + c.x + c.width, area.a.y + c.y + c.height);
+        chats[i]->locate(r);
+    }
 }
 
 void McprackApp::openSavedChats() {
@@ -797,6 +838,9 @@ void McprackApp::handleEvent(TEvent &event) {
         openChat(std::move(conversation));
         break;
     }
+    case cmChatWithModels:
+        openChats(*static_cast<const std::vector<std::string> *>(event.message.infoPtr));
+        break;
     case cmSavedChats:
         openSavedChats();
         break;

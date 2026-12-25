@@ -29,7 +29,7 @@ tools found in
 with the address and token of this application; some of them store the token in
 the configuration of the client.
 .PP
-Installed coding agents (Cline, Hermes, Claude Code, Codex, omp, Mistral Vibe) are offered in the
+Installed coding agents (Cline, Hermes, Claude Code, Codex, omp, Mistral Vibe, GitHub Copilot CLI) are offered in the
 .B Agents
 menu and run in terminal windows without
 .BR MCPRACK_TOKEN .
@@ -42,7 +42,14 @@ In such a window
 .B Alt\-End
 sends every key to the agent, and pressed again gives them back.
 .PP
-.B Window \(-> Shared prompt
+In
+.B LLM \(-> Models
+every row has a check box, and
+.B Chat all
+opens a chat with every shown and checked model, side by side with the shared
+prompt.
+.PP
+.B LLM \(-> Shared prompt
 sends one text to all checked chat and agent windows, and
 .B Reset
 restarts the checked agents and starts a new conversation in the checked chats.
@@ -51,20 +58,20 @@ The attempts are recorded;
 rates, summarises and exports them. An agent waiting for a confirmation may take
 the prompt as an answer to it: uncheck it first.
 .PP
-.B Window \(-> Model benchmark
+.B LLM \(-> Model benchmark
 sends a fixed set of tasks to the chosen models and checks the answers,
-.B Window \(-> Benchmark results
+.B LLM \(-> Benchmark results
 shows how many attempts passed and the median times. Code written by a model is
 run only inside
 .BR bwrap (1).
 .PP
-.B Window \(-> Compare runs
+.B LLM \(-> Compare runs
 compares two saved benchmark runs.
-.B Window \(-> Hand results to a window
+.B LLM \(-> Hand results to a window
 gives results to a chat or an agent together with a task,
 .B LLM \(-> Save files from the answer
 saves the code blocks of an answer as files, and
-.B Window \(-> Saved files
+.B LLM \(-> Saved files
 lists them.
 .SH OPTIONS
 .TP
@@ -95,7 +102,18 @@ Delete or revoke, after a confirmation.
 Refresh.
 .TP
 .B /
-Filter.
+Filter, applied while typing;
+.B Esc
+clears it.
+.TP
+.B c
+Chat with the selected model (LLM models).
+.TP
+.B Space
+Check or uncheck the model (LLM models).
+.TP
+.B a
+Chat with all checked models (LLM models).
 .TP
 .BR i ", " F2
 Actions. In a form F2 offers the possible values.

@@ -19,7 +19,8 @@ struct Known {
 };
 
 constexpr Known kAgents[] = {{"cline", "Cline"}, {"hermes", "Hermes"}, {"claude", "Claude Code"},
-                             {"codex", "Codex"}, {"omp", "omp"},       {"vibe", "Mistral Vibe"}};
+                             {"codex", "Codex"}, {"omp", "omp"},       {"vibe", "Mistral Vibe"},
+                             {"copilot", "GitHub Copilot"}};
 
 std::string findProgram(const std::string &pathVariable, const std::string &name) {
     std::size_t start = 0;

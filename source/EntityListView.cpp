@@ -45,12 +45,13 @@ EntityListView::EntityListView(const TRect &bounds, ApiClient &client, AsyncApiQ
     const int h = size.y;
 
     insert(new TLabel(TRect(1, 2, 10, 3), _("Filter"), nullptr));
-    filterInput_ = new TInputLine(TRect(10, 2, w - 14, 3), 80);
+    filterInput_ = new tvw::SearchLine(TRect(10, 2, w - 2, 3), "", 79);
+    filterInput_->onChange = [this](const std::string &text) {
+        filter_ = trim(text);
+        showRows();
+    };
     growWide(filterInput_);
     insert(filterInput_);
-    TView *apply = new AppButton(TRect(w - 13, 2, w - 2, 4), _("Apply"), cmEntityApplyFilter, bfNormal);
-    stickRight(apply);
-    insert(apply);
 
     list_ = new SimpleListViewer(TRect(1, 4, w - 1, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard),
                                  standardScrollBar(sbHorizontal | sbHandleKeyboard));
@@ -68,6 +69,7 @@ EntityListView::EntityListView(const TRect &bounds, ApiClient &client, AsyncApiQ
     };
     addButton(_("Refresh"), cmEntityRefresh, true);
     addButton(_("Chat"), cmEntityChat, def_.chat);
+    addButton(_("Chat all"), cmEntityChatAll, def_.chat);
     addButton(_("New"), cmEntityNew, !def_.createPath.empty());
     addButton(_("Edit"), cmEntityEdit, !def_.updatePath.empty());
     addButton(_("Delete"), cmEntityDelete, !def_.deletePath.empty());
@@ -103,6 +105,10 @@ void EntityListView::draw() {
                 text += "  " + std::string(_("(filter: this page only)"));
             }
         }
+    }
+    if (def_.chat && !loading_ && error_.empty()) {
+        text += "  " + std::string(_("checked")) + ": " +
+                std::to_string(checkedModels(rows_, visible_, unchecked_).size());
     }
     for (std::size_t i = 0; i < def_.switches.size(); ++i) {
         const auto &s = def_.switches[i];
@@ -170,7 +176,8 @@ void EntityListView::showRows() {
     const short at = list_->focused;
     const std::string needle = lower(filter_);
     // The list draws from its second cell.
-    const std::vector<int> widths = columnWidths(def_, rows_, list_->size.x - 1);
+    const int boxWidth = def_.chat ? 4 : 0;
+    const std::vector<int> widths = columnWidths(def_, rows_, list_->size.x - 1 - boxWidth);
     std::vector<std::string> lines{formatHeader(def_, widths)};
     visible_.clear();
     for (std::size_t i = 0; i < rows_.size(); ++i) {
@@ -182,8 +189,12 @@ void EntityListView::showRows() {
         }
         if (needle.empty() || lower(hay).find(needle) != std::string::npos) {
             visible_.push_back(i);
-            lines.push_back(line);
+            const bool off = unchecked_.count(jsonToString(jsonAt(rows_[i], "id"))) != 0;
+            lines.push_back(def_.chat ? (off ? "[ ] " : "[X] ") + line : line);
         }
+    }
+    if (def_.chat) {
+        lines.front() = (allChecked() ? "[X] " : "[ ] ") + lines.front();
     }
     const auto count = static_cast<short>(lines.size());
     list_->setRows(std::move(lines));
@@ -227,6 +238,69 @@ void EntityListView::openChat() {
     if (!model.empty()) {
         message(TProgram::application, evCommand, cmChatWithModel, &model);
     }
+}
+
+void EntityListView::openChats() {
+    if (loading_) {
+        return;
+    }
+    std::vector<std::string> models = checkedModels(rows_, visible_, unchecked_);
+    if (models.empty()) {
+        showInfo(_("No model is checked."));
+        return;
+    }
+    if (models.size() > 8 &&
+        !confirm(std::string(_("Open this many chat windows?")) + " " + std::to_string(models.size()))) {
+        return;
+    }
+    message(TProgram::application, evCommand, cmChatWithModels, &models);
+}
+
+bool EntityListView::allChecked() const {
+    return !visible_.empty() && checkedModels(rows_, visible_, unchecked_).size() == visible_.size();
+}
+
+// Row 0 is the header: it switches all the shown rows.
+void EntityListView::toggleCheck(short row) {
+    if (loading_ || row < 0 || static_cast<std::size_t>(row) > visible_.size()) {
+        return;
+    }
+    const bool all = allChecked();
+    for (std::size_t i = 0; i < visible_.size(); ++i) {
+        if (row != 0 && static_cast<std::size_t>(row) != i + 1) {
+            continue;
+        }
+        const std::string id = jsonToString(jsonAt(rows_[visible_[i]], "id"));
+        const bool check = row == 0 ? !all : unchecked_.count(id) != 0;
+        if (check) {
+            unchecked_.erase(id);
+        } else {
+            unchecked_.insert(id);
+        }
+    }
+    const short top = list_->topItem;
+    showRows();
+    list_->topItem = top;
+    list_->focusItem(row);
+    list_->drawView();
+}
+
+// A click on the check box of a row; the rest of the row behaves as ever.
+bool EntityListView::clickedCheckBox(TEvent &event) {
+    // The first click into an inactive window only activates it.
+    if (!def_.chat || (state & sfSelected) == 0 || event.what != evMouseDown ||
+        (event.mouse.buttons & mbLeftButton) == 0 || !list_->mouseInView(event.mouse.where)) {
+        return false;
+    }
+    const TPoint at = list_->makeLocal(event.mouse.where);
+    const int cell = at.x - 1 + (list_->hScrollBar != nullptr ? list_->hScrollBar->value : 0);
+    const int row = list_->topItem + at.y;
+    if (at.x < 1 || cell >= 3 || row >= list_->range) {
+        return false;
+    }
+    list_->select();
+    toggleCheck(static_cast<short>(row));
+    return true;
 }
 
 // Shortcuts of a focused list. They run before the buttons get the key, so
@@ -286,6 +360,18 @@ bool EntityListView::handleKey(const KeyDownEvent &key) {
     case 'i':
         openActions();
         return true;
+    case ' ':
+        if (!def_.chat) {
+            return false; // the list opens the detail
+        }
+        toggleCheck(list_->focused);
+        break;
+    case 'a':
+        if (!def_.chat) {
+            return false;
+        }
+        openChats();
+        break;
     case 'c':
         if (!def_.chat) {
             return false;
@@ -320,6 +406,10 @@ bool EntityListView::handleKey(const KeyDownEvent &key) {
 
 void EntityListView::handleEvent(TEvent &event) {
     if (event.what == evKeyDown && handleKey(event.keyDown)) {
+        clearEvent(event);
+        return;
+    }
+    if (clickedCheckBox(event)) {
         clearEvent(event);
         return;
     }
@@ -358,15 +448,14 @@ void EntityListView::handleEvent(TEvent &event) {
     case cmEntityChat:
         openChat();
         break;
+    case cmEntityChatAll:
+        openChats();
+        break;
     case cmEntityPrevPage:
         turnPage(-1);
         break;
     case cmEntityNextPage:
         turnPage(1);
-        break;
-    case cmEntityApplyFilter:
-        filter_ = trim(filterInput_->data);
-        showRows();
         break;
     default:
         return;

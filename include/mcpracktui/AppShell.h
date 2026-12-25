@@ -37,6 +37,7 @@ private:
     void openEntity(const std::string &id);
     TRect nextWindowBounds();
     void openChat(Conversation conversation);
+    void openChats(const std::vector<std::string> &models);
     void openSavedChats();
     void runSync(std::size_t index);
     // Synchronises the agent's configuration, then opens its window.

@@ -109,6 +109,33 @@ void checkSettings() {
     std::filesystem::remove_all(dir);
 }
 
+void checkModelSelection() {
+    const std::vector<nlohmann::json> rows{{{"id", "a"}}, {{"id", "b"}}, {{"name", "no id"}}, {{"id", "c"}}};
+    CHECK(checkedModels(rows, {0, 1, 2, 3}, {}) == (std::vector<std::string>{"a", "b", "c"}));
+    CHECK(checkedModels(rows, {3, 0}, {}) == (std::vector<std::string>{"c", "a"}));
+    CHECK(checkedModels(rows, {0, 1}, {"b", "c"}) == std::vector<std::string>{"a"});
+    CHECK(checkedModels(rows, {}, {}).empty());
+
+    CHECK(gridCells(80, 24, 0).empty());
+    CHECK(gridCells(15, 24, 1).empty());
+    CHECK(gridCells(80, 12, 11).empty()); // 5 x 2 is all that fits
+    for (int count = 1; count <= 10; ++count) {
+        const auto cells = gridCells(80, 12, count);
+        CHECK(cells.size() == static_cast<std::size_t>(count));
+        int covered = 0;
+        for (const auto &c : cells) {
+            CHECK(c.width >= 16 && c.height >= 6);
+            CHECK(c.x >= 0 && c.y >= 0 && c.x + c.width <= 80 && c.y + c.height <= 12);
+            covered += c.width * c.height;
+            for (const auto &other : cells) {
+                CHECK(&c == &other || c.x + c.width <= other.x || other.x + other.width <= c.x ||
+                      c.y + c.height <= other.y || other.y + other.height <= c.y);
+            }
+        }
+        CHECK(count == 1 || covered == 80 * 12);
+    }
+}
+
 void checkUtil() {
     CHECK(expandPath("/a/{id}/b/{name}", {{"id", 7}, {"name", "x/y z"}}) == "/a/7/b/x%2Fy%20z");
     CHECK(sanitize("a\x1b[31m\nb") == "a [31m b");
@@ -555,6 +582,10 @@ void checkAgents(const std::filesystem::path &dir) {
     std::filesystem::permissions(bin / "vibe", std::filesystem::perms::owner_all);
     const auto three = findAgents(bin.string());
     CHECK(three.size() == 3 && three[2].name == "vibe" && three[2].label == "Mistral Vibe");
+    std::ofstream(bin / "copilot") << "#!/bin/sh\n";
+    std::filesystem::permissions(bin / "copilot", std::filesystem::perms::owner_all);
+    const auto four = findAgents(bin.string());
+    CHECK(four.size() == 4 && four[3].name == "copilot" && four[3].label == "GitHub Copilot");
 
     const pid_t child = ::fork();
     CHECK(child >= 0);
@@ -895,6 +926,7 @@ int main(int argc, char **argv) {
     } else {
         checkSettings();
         checkUtil();
+        checkModelSelection();
         checkFields();
         checkCaterpillar();
         checkChatStream();

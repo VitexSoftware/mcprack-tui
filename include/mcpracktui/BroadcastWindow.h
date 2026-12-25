@@ -20,7 +20,7 @@ public:
     void focusPrompt();
     void setTargets(std::vector<std::pair<int, std::string>> targets) { targets_->setItems(std::move(targets)); }
     std::vector<int> checkedIds() const { return targets_->checkedIds(); }
-    bool sequential() const { return !sequential_->checkedIds().empty(); }
+    bool sequential() const { return sequential_->isChecked(); }
     void setStatus(const std::string &status);
 
     void draw() override;
@@ -34,7 +34,7 @@ private:
 
     ChatInput *input_ = nullptr;
     CheckList *targets_ = nullptr;
-    CheckList *sequential_ = nullptr;
+    tvw::CheckBox *sequential_ = nullptr;
     std::vector<TView *> buttons_;
     std::string status_;
     int statusRow_ = -1;

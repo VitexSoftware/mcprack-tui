@@ -139,7 +139,7 @@ public:
                                   new TSItem((std::string("5× – ") + _("thorough")).c_str(), nullptr)))));
         repeat_->choose(1);
 
-        note_ = add(new TInputLine(TRect(3, 6, w - 3, 7), 1024));
+        note_ = add(new tvw::LineEdit(TRect(3, 6, w - 3, 7), 1023));
         std::vector<char> data(1024, '\0');
         choice.note.copy(data.data(), data.size() - 1);
         note_->setData(data.data());
@@ -294,7 +294,7 @@ private:
     CheckList *models_ = nullptr;
     CheckList *tasks_ = nullptr;
     RepeatButtons *repeat_ = nullptr;
-    TInputLine *note_ = nullptr;
+    tvw::LineEdit *note_ = nullptr;
     AppButton *back_ = nullptr;
     AppButton *next_ = nullptr;
 };

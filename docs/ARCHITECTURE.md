@@ -29,6 +29,18 @@ main ── AppShell (menu, windows, idle)
   server decides. Turbo Vision restores the command set when a dialog closes,
   so `idle()` applies the state again. Only commands below 256 can be disabled.
 
+## Widgets
+
+- Check boxes, input lines, drop-down lists and the search line come from
+  `tvision-widgets` (`tvw::`). Local ones remain where the library has no
+  match: `SimpleListViewer` (header row, horizontal bar), `CheckList` in the
+  shared prompt and the benchmark wizard (a master box which stays in place,
+  items keep their state), `AppButton` and `RepeatButtons`.
+- The check boxes of LLM models are text in the rows. `EntityListView` keeps
+  the ids of the *unchecked* models, so that a new model is checked and the
+  choice survives the filter and a refresh. `checkedModels()` and `gridCells()`
+  (both in `core`) choose the models of *Chat all* and place their windows.
+
 ## Chat and Sync
 
 - `Caterpillar` is the looper of the web chat as one row of text. It gets the

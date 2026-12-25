@@ -313,4 +313,41 @@ std::string newFileId(std::int64_t time) {
     return id;
 }
 
+std::vector<std::string> checkedModels(const std::vector<nlohmann::json> &rows, const std::vector<std::size_t> &shown,
+                                       const std::set<std::string> &unchecked) {
+    std::vector<std::string> models;
+    for (const std::size_t i : shown) {
+        const std::string id = jsonToString(jsonAt(rows.at(i), "id"));
+        if (!id.empty() && unchecked.count(id) == 0) {
+            models.push_back(id);
+        }
+    }
+    return models;
+}
+
+std::vector<GridCell> gridCells(int width, int height, int count, int minWidth, int minHeight) {
+    const int maxColumns = width / minWidth;
+    const int maxRows = height / minHeight;
+    if (count <= 0 || maxColumns <= 0 || maxRows <= 0 || count > maxColumns * maxRows) {
+        return {};
+    }
+    // About square, then as many columns as the height asks for.
+    int columns = 1;
+    while (columns * columns < count) {
+        ++columns;
+    }
+    columns = std::min(std::max(columns, (count + maxRows - 1) / maxRows), maxColumns);
+    const int rows = (count + columns - 1) / columns;
+    std::vector<GridCell> cells;
+    for (int row = 0; row < rows; ++row) {
+        const int inRow = std::min(columns, count - row * columns);
+        const int top = row * height / rows;
+        for (int column = 0; column < inRow; ++column) {
+            const int left = column * width / inRow;
+            cells.push_back({left, top, (column + 1) * width / inRow - left, (row + 1) * height / rows - top});
+        }
+    }
+    return cells;
+}
+
 } // namespace mcpracktui

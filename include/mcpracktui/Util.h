@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -43,5 +45,18 @@ std::string writePrivateFile(const std::string &path, const std::string &content
 std::string makePrivateDirectories(const std::string &base, const std::string &directory);
 // A new file name starting with `time`: digits, hex and '-'.
 std::string newFileId(std::int64_t time);
+
+
+// "id" of the `shown` rows which are not `unchecked`, in the shown order.
+std::vector<std::string> checkedModels(const std::vector<nlohmann::json> &rows, const std::vector<std::size_t> &shown,
+                                       const std::set<std::string> &unchecked);
+
+struct GridCell {
+    int x, y, width, height;
+};
+
+// `count` cells filling an area, row by row, the last row stretched. Empty
+// when they would be smaller than the smallest window.
+std::vector<GridCell> gridCells(int width, int height, int count, int minWidth = 16, int minHeight = 6);
 
 } // namespace mcpracktui

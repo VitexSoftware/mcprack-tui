@@ -237,83 +237,50 @@ int widestLabel(const std::vector<CheckItem> &items) {
     return widest;
 }
 
-// One click switches the row under the mouse, as a check box does; the stock
-// list only focuses it and waits for a double click.
-class CheckViewer : public SimpleListViewer {
-public:
-    using SimpleListViewer::SimpleListViewer;
-
-    void handleEvent(TEvent &event) override {
-        if (event.what == evMouseDown && (event.mouse.buttons & mbLeftButton) != 0) {
-            TView::handleEvent(event); // takes the focus
-            const short row = static_cast<short>(topItem + makeLocal(event.mouse.where).y);
-            if (row >= 0 && row < range) {
-                focusItem(row);
-                selectItem(row);
-            }
-            clearEvent(event);
-            return;
-        }
-        SimpleListViewer::handleEvent(event);
-    }
-};
-
 class ChecklistDialog : public AppDialog {
 public:
     ChecklistDialog(const std::string &title, std::vector<CheckItem> &items)
         : TWindowInit(&TDialog::initFrame), AppDialog(TRect(0, 0, dialogWidth(72, widestLabel(items) + 10), TProgram::deskTop->size.y), title),
           items_(items) {
         const int h = size.y;
-        list_ = new CheckViewer(TRect(2, 2, size.x - 3, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard));
+        insert(new TStaticText(TRect(3, 1, size.x - 3, 2), _("Space switches the item")));
+        list_ = new tvw::CheckList(TRect(2, 2, size.x - 3, h - 4), standardScrollBar(sbVertical | sbHandleKeyboard));
+        std::vector<tvw::Item> rows;
+        for (const auto &item : items_) {
+            rows.emplace_back(sanitize(item.label));
+        }
+        list_->setItems(std::move(rows));
+        for (std::size_t i = 0; i < items_.size(); ++i) {
+            list_->setChecked(static_cast<int>(i), items_[i].checked);
+        }
+        list_->onChange = [this] { read(); };
         insert(list_);
         addButton(*this, TRect(2, h - 3, 16, h - 1), _("~S~ave"), cmOK, bfDefault);
         addButton(*this, TRect(18, h - 3, 32, h - 1), _("~A~ll"), cmCheckAll, bfNormal);
         addButton(*this, TRect(34, h - 3, 48, h - 1), _("~N~one"), cmCheckNone, bfNormal);
         addButton(*this, TRect(size.x - 17, h - 3, size.x - 3, h - 1), _("Cancel"), cmCancel, bfNormal);
         list_->select();
-        show();
     }
 
     void handleEvent(TEvent &event) override {
-        if (event.what == evBroadcast && event.message.command == cmListItemSelected) {
-            const short at = list_->focused;
-            if (at > 0) {
-                auto &item = items_[static_cast<std::size_t>(at - 1)];
-                item.checked = !item.checked;
-                show();
-            }
-            clearEvent(event);
-            return;
-        }
         TDialog::handleEvent(event);
         if (event.what == evCommand &&
             (event.message.command == cmCheckAll || event.message.command == cmCheckNone)) {
-            for (auto &item : items_) {
-                item.checked = event.message.command == cmCheckAll;
-            }
-            show();
+            list_->checkAll(event.message.command == cmCheckAll);
+            read();
             clearEvent(event);
         }
     }
 
 private:
-    void show() {
-        const short at = list_->focused;
-        const short top = list_->topItem;
-        std::vector<std::string> rows{_("Space switches the item")};
-        for (const auto &item : items_) {
-            rows.push_back((item.checked ? "[x] " : "[ ] ") + sanitize(item.label));
-        }
-        list_->setRows(std::move(rows));
-        if (at > 0) {
-            list_->topItem = top;
-            list_->focusItem(at);
-            list_->drawView();
+    void read() {
+        for (std::size_t i = 0; i < items_.size(); ++i) {
+            items_[i].checked = list_->isChecked(static_cast<int>(i));
         }
     }
 
     std::vector<CheckItem> &items_;
-    SimpleListViewer *list_;
+    tvw::CheckList *list_;
 };
 
 } // namespace

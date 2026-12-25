@@ -6,6 +6,7 @@
 #include "mcpracktui/SimpleListViewer.h"
 
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -31,16 +32,21 @@ private:
     void turnPage(int delta);
     void openActions();
     void openChat();
+    void openChats();
+    void toggleCheck(short row);
+    bool allChecked() const;
+    bool clickedCheckBox(TEvent &event);
     nlohmann::json selectedRow() const;
 
     ApiClient &client_;
     AsyncApiQueue &queue_;
     EntityDef def_;
     SimpleListViewer *list_ = nullptr;
-    TInputLine *filterInput_ = nullptr;
+    tvw::SearchLine *filterInput_ = nullptr;
     std::vector<nlohmann::json> rows_;    // as loaded
     std::vector<std::size_t> visible_;    // indexes of the rows that pass the filter
     std::vector<std::size_t> switchAt_;   // current value of every ListSwitch
+    std::set<std::string> unchecked_;     // chat models left out of "Chat all"
     std::string filter_;
     std::string error_;
     int page_ = 1;

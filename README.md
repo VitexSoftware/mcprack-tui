@@ -53,7 +53,11 @@ with `mcprack-tui --envfile=other.env`; only that file is then used.
 
 *LLM → New chat* opens a chat window; several may answer at once, each with its
 own model. In *LLM → Models* the *Chat* button (or `c`) starts one with the
-selected model. The token needs the `llm:access` scope. It is a plain conversation
+selected model. Every row starts with a check box, toggled with Space or a click;
+the one in the header switches all the shown rows. *Chat all* (or `a`) opens a
+new chat with every model that is both shown (see the filter) and checked, lays
+them side by side and opens the shared prompt next to them, so that one
+assignment can be sent to all of them. Nothing is sent by itself. The token needs the `llm:access` scope. It is a plain conversation
 with the model: no MCP tools, skills or attachments. While an answer is awaited
 a looper caterpillar crawls to and fro in the status row of the window.
 
@@ -63,7 +67,7 @@ in files only you can read. They are not the history of the web chat.
 
 ## Shared prompt and results
 
-*Window → Shared prompt* sends the same text to every checked chat and agent
+*LLM → Shared prompt* sends the same text to every checked chat and agent
 window. *All windows* checks or unchecks them all; a new window is checked.
 Finished agents and chats which are still answering are skipped. With *Chats one
 after another* (on by default) a chat gets the prompt when the previous one has
@@ -95,7 +99,7 @@ What the results do and do not show:
 
 ## Model benchmark
 
-*Window → Model benchmark* sends the same set of tasks to the chosen models of
+*LLM → Model benchmark* sends the same set of tasks to the chosen models of
 the LLM gateway, each task once, three or five times. A wizard asks for the
 models, the tasks, the number of repetitions and a note; finished steps can be
 revisited before the test starts. The run has its own
@@ -104,7 +108,7 @@ are: order data from an e-mail as JSON, a Python function with hidden tests, a
 contract with amendments, a question the text does not answer, a scheduling
 puzzle and a reply to a customer. Their texts are in Czech.
 
-Most answers are checked automatically. *Window → Benchmark results* shows for
+Most answers are checked automatically. *LLM → Benchmark results* shows for
 each model and task how many attempts passed, the median time and what failed.
 Each run is kept in `~/.local/share/mcprack-tui/benchmarks/` and also appears in
 the results of the shared prompt, where a verdict and a note can be changed by
@@ -126,13 +130,13 @@ recorded run again, for example after a check was improved.
 
 Each benchmark run keeps `results.jsonl`, `report.md` and `run.json` (date,
 models, wording of the tasks, and your note about hardware and settings, asked
-before the run). *Window → Compare runs* puts two runs side by side and says
+before the run). *LLM → Compare runs* puts two runs side by side and says
 where a model got better or worse; it warns when the wording of a task changed
 or was not stored.
 
 ## Passing results to a model, and files from models
 
-*Window → Hand results to a window* takes a benchmark run or the results of the
+*LLM → Hand results to a window* takes a benchmark run or the results of the
 shared prompt and gives them to an open chat or agent with your task, for
 example "make an SVG chart and a CSV table".
 
@@ -144,7 +148,7 @@ example "make an SVG chart and a CSV table".
   files of any other answer are saved with *LLM → Save files from the answer*.
   An existing file is never overwritten.
 
-*Window → Saved files* lists them, newest first. They are in
+*LLM → Saved files* lists them, newest first. They are in
 `~/.local/share/mcprack-tui/artifacts/`, separately for each instance.
 
 The results quote answers of the tested models, and a model may have written
@@ -167,8 +171,8 @@ with the URL and token of this application and its output is shown in a window.
 
 ## Agents menu
 
-Cline, Hermes, Claude Code, Codex, omp and Mistral Vibe found in `PATH` are offered
-in the *Agents* menu; without any there is no menu. Each runs in its own terminal window, started
+Cline, Hermes, Claude Code, Codex, omp, Mistral Vibe and GitHub Copilot CLI found
+in `PATH` are offered in the *Agents* menu; without any there is no menu. Each runs in its own terminal window, started
 in the directory mcprack-tui was started from, with your environment except
 `MCPRACK_TOKEN`.
 
@@ -179,6 +183,9 @@ The synchronisation window closes when it succeeds. When the tool is missing,
 the token lacks `proxy:access` or the synchronisation fails, you are told why
 and may start the agent as it is. *Stop* in the synchronisation window cancels
 the start. With `--envfile` you are asked before the configuration is written.
+
+GitHub Copilot CLI has no `mcprack-sync-*` tool yet, so it always starts as it
+is, with its own configuration (`~/.copilot/mcp-config.json`).
 
 The configuration written this way holds the token of this application (except
 where the agent signs in by OAuth), so **the agent can use every right of that
@@ -207,7 +214,8 @@ an agent ends, its output stays until you press a key.
 | --- | --- |
 | Enter | detail |
 | n, e, d | new, edit, delete |
-| r, / | refresh, filter |
+| r, / | refresh, filter (applied while typing, Esc clears it) |
+| in LLM models: c, Space, a | chat, check the model, chat with all checked |
 | i or F2 | actions; possible values in a form |
 | F10, F6, F5, Alt-F3, Alt-X | menu, next window, zoom, close, exit |
 | in a chat: Enter, Ctrl-Enter or Alt-Enter, Esc | send, new line, stop the answer |

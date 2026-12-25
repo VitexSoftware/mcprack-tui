@@ -17,8 +17,8 @@ BroadcastWindow::BroadcastWindow(const TRect &bounds)
     insert(input_);
     targets_ = new CheckList(TRect(0, 0, 10, 3), _("All windows"));
     insert(targets_);
-    sequential_ = new CheckList(TRect(0, 0, 10, 1), "");
-    sequential_->setItems({{1, _("Chats one after another")}});
+    sequential_ = new tvw::CheckBox(TRect(0, 0, 10, 1), _("Chats one after another"));
+    sequential_->setChecked(true);
     insert(sequential_);
     const std::pair<const char *, ushort> buttons[] = {
         {_("Send"), cmBroadcastSend}, {_("Reset"), cmBroadcastReset}, {_("Results"), cmBroadcastResults}};
@@ -44,9 +44,10 @@ void BroadcastWindow::layout() {
     const auto place = [](TView *view, bool visible, TRect r) {
         if (visible) {
             view->changeBounds(r);
-            view->setState(sfVisible, True);
-        } else {
-            view->setState(sfVisible, False);
+        }
+        // Showing or hiding a view moves the focus, even when nothing changes.
+        if (visible != ((view->state & sfVisible) != 0)) {
+            view->setState(sfVisible, visible ? True : False);
         }
     };
     place(input_, h > 2, TRect(1, 1, w - 1, inputBottom));

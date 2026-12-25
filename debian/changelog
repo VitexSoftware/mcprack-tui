@@ -15,6 +15,11 @@ mcprack-tui (0.3.0) unstable; urgency=medium
   * Windows and dialogs use the width of the terminal.
   * Agents menu: offer Mistral Vibe.
   * LLM models window: a Chat button (c) starts a chat with the selected model.
+  * LLM models window: a check box on every row, and a Chat all button (a)
+    which opens side by side a chat with each checked model and the shared
+    prompt.
+  * Use the widgets of tvision-widgets: the filter of a list applies while
+    typing, forms offer drop-down lists of values.
 
  -- Vitex Software <info@vitexsoftware.cz>  Thu, 24 Dec 2026 02:00:00 +0100
 

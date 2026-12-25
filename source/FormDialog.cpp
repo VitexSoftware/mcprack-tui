@@ -8,7 +8,6 @@
 #include "mcpracktui/i18n.h"
 
 #include <algorithm>
-#include <cstring>
 
 namespace mcpracktui {
 
@@ -93,6 +92,11 @@ public:
     }
 
 private:
+    // One value out of the choices, or any other; a list collects more (F2).
+    static bool hasDropDown(const FieldDef &f) {
+        return !f.choices.empty() && f.type == FieldType::Text && !f.secret;
+    }
+
     static int height(const FormSpec &spec) {
         return static_cast<int>(std::min(spec.fields.size(), kFieldsPerPage)) + 8;
     }
@@ -115,9 +119,7 @@ private:
         for (std::size_t i = 0; i < inputs_.size(); ++i) {
             const FieldDef &f = spec_.fields[page_ * kFieldsPerPage + i];
             if (f.type == FieldType::Bool) {
-                ushort mark = 0;
-                inputs_[i]->getData(&mark);
-                values_[f.key] = (mark & 1) != 0 ? "true" : "false";
+                values_[f.key] = static_cast<tvw::CheckBox *>(inputs_[i])->isChecked() ? "true" : "false";
             } else if (!tooLong(f.key)) {
                 values_[f.key] = static_cast<TInputLine *>(inputs_[i])->data;
             }
@@ -142,24 +144,34 @@ private:
             const int x = kLabelWidth + 3;
             TView *input = nullptr;
             if (f.type == FieldType::Bool) {
-                input = new TCheckBoxes(TRect(x, y, x + 8, y + 1), new TSItem("", nullptr));
-                ushort mark = values_[f.key] == "true" ? 1 : 0;
-                input->setData(&mark);
+                auto *box = new tvw::CheckBox(TRect(x, y, x + 8, y + 1), "");
+                box->setChecked(values_[f.key] == "true");
+                input = box;
             } else {
                 const TRect r(x, y, size.x - 2, y + 1);
-                TInputLine *line = nullptr;
-                if (f.secret) {
-                    auto *password = new tvw::PasswordLine(r, static_cast<int>(kMaxFieldLength));
-                    password->revealable = false;
-                    line = password;
-                } else {
-                    line = new TInputLine(r, static_cast<int>(kMaxFieldLength) + 1);
-                }
                 const std::string text = values_[f.key].substr(0, kMaxFieldLength);
-                std::vector<char> buf(line->dataSize() + 1u, '\0');
-                std::memcpy(buf.data(), text.data(), text.size());
-                line->setData(buf.data());
-                input = line;
+                const int limit = static_cast<int>(kMaxFieldLength);
+                if (hasDropDown(f)) {
+                    auto *combo = new tvw::EditableComboBox(r, limit);
+                    std::vector<tvw::Item> items;
+                    for (const auto &choice : f.choices) {
+                        items.emplace_back(choice, choice);
+                    }
+                    combo->setItems(std::move(items));
+                    combo->setText(text);
+                    input = combo;
+                } else {
+                    tvw::LineEdit *line = nullptr;
+                    if (f.secret) {
+                        auto *password = new tvw::PasswordLine(r, limit);
+                        password->revealable = false;
+                        line = password;
+                    } else {
+                        line = new tvw::LineEdit(r, limit);
+                    }
+                    line->setText(text);
+                    input = line;
+                }
             }
             auto *label = new TLabel(TRect(1, y, kLabelWidth + 2, y + 1),
                                      fit(f.label + (f.required ? " *" : ""), kLabelWidth), input);
@@ -180,6 +192,11 @@ private:
         if (f == nullptr || f->choices.empty()) {
             return;
         }
+        const auto at = static_cast<std::size_t>(f - spec_.fields.data()) - page_ * kFieldsPerPage;
+        if (hasDropDown(*f)) {
+            static_cast<tvw::EditableComboBox *>(inputs_[at])->open();
+            return;
+        }
         readPage();
         const int i = pickIndex(f->choices, f->label);
         if (i < 0) {
@@ -189,11 +206,7 @@ private:
         std::string &value = values_[f->key];
         // A list collects the choices, anything else is replaced.
         value = f->type == FieldType::List && !trim(value).empty() ? value + ", " + choice : choice;
-        const auto at = static_cast<std::size_t>(f - spec_.fields.data()) - page_ * kFieldsPerPage;
-        auto *line = static_cast<TInputLine *>(inputs_[at]);
-        std::vector<char> buf(line->dataSize() + 1u, '\0');
-        std::memcpy(buf.data(), value.data(), std::min(value.size(), kMaxFieldLength));
-        line->setData(buf.data());
+        static_cast<tvw::LineEdit *>(inputs_[at])->setText(value.substr(0, kMaxFieldLength));
     }
 
     void submit() {

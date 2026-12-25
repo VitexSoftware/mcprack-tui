@@ -19,6 +19,7 @@ Description: terminal user interface for the mcprack MCP server catalog
   * private instances, Agent Skills, API tokens and client configuration
   * LLM models and usage, chat in several windows with local history
   * running the installed mcprack-sync-* tools
-  * Cline, Hermes, Claude Code, Codex, omp and Mistral Vibe in terminal windows
+  * Cline, Hermes, Claude Code, Codex, omp, Mistral Vibe and GitHub Copilot
+    CLI in terminal windows
   * administration of servers, users, permissions, templates, LLM backends
     and the audit log, for administrators
