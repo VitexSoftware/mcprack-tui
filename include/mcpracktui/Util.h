@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <set>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,8 @@ std::string sanitize(const std::string &text);
 std::string showHidden(const std::string &text);
 // "12.3 s"; empty when not measured.
 std::string formatSeconds(long ms);
+// Local time of day; with the date when it is not today.
+std::string formatClock(std::int64_t time);
 
 std::string trim(const std::string &text);
 

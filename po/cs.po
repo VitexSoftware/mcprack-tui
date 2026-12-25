@@ -577,11 +577,9 @@ msgstr "Neplatný název konverzace."
 
 #: source/ChatWindow.cpp:27
 msgid ""
-"This API token lacks the chat:access scope. Create a token with it to chat "
-"with MCP tools."
-msgstr ""
-"Tomuto API tokenu chybí rozsah chat:access. Pro chat s nástroji MCP vytvořte "
-"token, který ho má."
+"This API token cannot chat with MCP tools: it needs the chat:access and "
+"llm:access scopes."
+msgstr "Tento API token nemůže chatovat s nástroji MCP: potřebuje rozsahy chat:access a llm:access."
 
 #: source/ChatWindow.cpp:69 source/ChatWindow.cpp:84 source/SyncWindow.cpp:23
 msgid "Stop"
@@ -713,6 +711,9 @@ msgstr "Asistent"
 #: source/ChatWindow.cpp:744
 msgid "interrupted"
 msgstr "přerušeno"
+
+msgid "first text"
+msgstr "první text"
 
 #: source/ChatWindow.cpp:756 source/ChatWindow.cpp:923
 msgid "Tool"
@@ -2259,3 +2260,7 @@ msgstr "Selhalo, návratový kód:"
 
 #~ msgid "Reply to a customer in Czech"
 #~ msgstr "Česká odpověď zákazníkovi"
+
+#: source/ChatWindow.cpp
+msgid "The chat leaves out these servers of the group:"
+msgstr "Chat vynechává tyto servery skupiny:"

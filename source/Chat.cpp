@@ -81,6 +81,12 @@ nlohmann::json toJson(const Conversation &conversation) {
         if (m.waitMs >= 0) {
             item["wait_ms"] = m.waitMs;
         }
+        if (m.firstTextMs >= 0) {
+            item["first_text_ms"] = m.firstTextMs;
+        }
+        if (m.time > 0) {
+            item["time"] = m.time;
+        }
         if (m.toolCalls.is_array() && !m.toolCalls.empty()) {
             item["tool_calls"] = m.toolCalls;
         }
@@ -146,6 +152,10 @@ bool fromJson(const nlohmann::json &data, Conversation &conversation) {
         }
         m.callId = jsonToString(jsonAt(item, "tool_call_id"));
         m.toolName = jsonToString(jsonAt(item, "tool"));
+        const auto sent = jsonAt(item, "time");
+        m.time = sent.is_number_integer() ? sent.get<std::int64_t>() : 0;
+        const auto first = jsonAt(item, "first_text_ms");
+        m.firstTextMs = first.is_number_integer() ? first.get<long>() : -1;
     }
     conversation = std::move(c);
     return true;

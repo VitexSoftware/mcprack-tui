@@ -17,7 +17,8 @@ The token needs the scopes of what you want to do;
 is necessary to recognise an administrator, chat needs
 .BR llm:access ,
 chat with a group of MCP servers
-.BR chat:access .
+.B chat:access
+too.
 .PP
 .B LLM \(-> New chat
 opens a chat window; several may be open at once.
@@ -139,7 +140,10 @@ starts a new line,
 stops the answer,
 .B F4
 switches between formatted answers and their Markdown source.
-The name above an answer tells how long you waited for it.
+The name above a prompt tells when it was sent.
+The name above an answer tells when it arrived, how long you waited for it
+and how long it took until its first text. Chats with a group of MCP servers
+do not stream, so there the first text comes with a whole step.
 .SH ENVIRONMENT
 .TP
 .B MCPRACK_URL

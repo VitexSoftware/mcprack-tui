@@ -430,12 +430,17 @@ void checkChatStore(const std::filesystem::path &dir) {
     c.title = "Title";
     c.model = "m";
     c.messages = {{"user", "q"}, {"assistant", "half", true, 1234}};
+    c.messages[0].time = 1700000000;
+    c.messages[1].firstTextMs = 56;
     CHECK(store.save(c).empty());
     CHECK(!c.id.empty() && c.created > 0);
 
     Conversation back;
     CHECK(store.load(c.id, back));
     CHECK(back.messages.size() == 2 && back.messages[0].waitMs == -1 && back.messages[1].waitMs == 1234);
+    CHECK(back.messages.size() == 2 && back.messages[0].time == 1700000000 && back.messages[1].time == 0);
+    CHECK(back.messages.size() == 2 && back.messages[1].firstTextMs == 56 && back.messages[0].firstTextMs == -1);
+    CHECK(formatClock(1700000000).size() == 19 && formatClock(std::time(nullptr)).size() == 8);
     CHECK(formatSeconds(1234) == "1.2 s" && formatSeconds(-1).empty());
     CHECK(back.title == "Title" && back.model == "m" && back.messages.size() == 2);
     CHECK(back.messages.size() == 2 && back.messages[1].interrupted && !back.messages[0].interrupted);

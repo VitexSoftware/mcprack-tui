@@ -65,14 +65,16 @@ a looper caterpillar crawls to and fro in the status row of the window.
 Answers are formatted from Markdown: headings, emphasis, lists, quotes, code
 blocks, tables and links. *F4* (or *LLM → Formatted / source text*) switches the
 window to the source and back. *Copy*, *Save* and the saved files always keep
-the source. The name above an answer and the status row tell how long you waited
-for it, from sending to its end.
+the source. The name above a prompt tells when it was sent. The name above an
+answer tells when it arrived, how long you waited for it, from sending to its end,
+and how long until its first text (a chat with a group does not stream, so there
+the first text comes with a whole step). The status row repeats the wait.
 
 ### MCP tools in a chat
 
 *LLM → MCP server group* (or the *Group* button) offers the model the tools of
 the servers in one of your groups. Groups are created on the *Groups* page of the
-web interface. The token needs the `chat:access` scope. The server must provide
+web interface. The token needs the `chat:access` and `llm:access` scopes. The server must provide
 the `/api/v1/groups` and `/api/v1/chat` endpoints.
 
 A tool never runs by itself. The call and its arguments are shown with the

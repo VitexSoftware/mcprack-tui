@@ -7,6 +7,7 @@
 #include "mcpracktui/WindowColors.h"
 #include "mcpracktui/i18n.h"
 
+#include <ctime>
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -22,9 +23,28 @@ constexpr long kToolTimeoutMs = 600000;
 // How much of a tool result the transcript shows; the model gets all of it.
 constexpr std::size_t kShownResult = 1500;
 
+// " (22:41:19, 12.3 s)": when a message was sent or arrived, and how long it took.
+std::string messageDetails(const ChatMessage &m) {
+    std::string details;
+    const auto add = [&details](const std::string &part) { details += (details.empty() ? "" : ", ") + part; };
+    if (m.time > 0) {
+        add(formatClock(m.time));
+    }
+    if (m.interrupted) {
+        add(_("interrupted"));
+    }
+    if (m.waitMs >= 0) {
+        add(formatSeconds(m.waitMs));
+    }
+    if (m.firstTextMs >= 0) {
+        add(std::string(_("first text")) + " " + formatSeconds(m.firstTextMs));
+    }
+    return details.empty() ? details : " (" + details + ")";
+}
+
 std::string apiError(const ApiResponse &response) {
     if (response.status == 403 && response.code == "insufficient_scope") {
-        return _("This API token lacks the chat:access scope. Create a token with it to chat with MCP tools.");
+        return _("This API token cannot chat with MCP tools: it needs the chat:access and llm:access scopes.");
     }
     return response.error;
 }
@@ -277,11 +297,13 @@ void ChatWindow::submit(const std::string &text) {
             updateTitle();
         }
         messages.push_back({"user", text, false});
+        messages.back().time = std::time(nullptr);
     }
     error_.clear();
     note_.clear();
     promptTokens_ = completionTokens_ = -1;
     waitMs_ = -1;
+    firstTextMs_ = -1;
     save();
 
     if (conversation_.group.active()) {
@@ -383,13 +405,18 @@ void ChatWindow::takeStep(const ApiResponse &response) {
     if (tools.is_object()) {
         turn_->meta.update(tools);
     }
+    if (firstTextMs_ < 0 && !content.empty()) {
+        firstTextMs_ = elapsedMs();
+    }
     if (done_ && outcome_.firstTextMs < 0 && !content.empty()) {
         outcome_.firstTextMs = elapsedMs();
     }
     if (!content.empty() || !calls.empty()) {
         ChatMessage answer{"assistant", content, false};
+        answer.time = std::time(nullptr);
         if (calls.empty()) {
             answer.waitMs = elapsedMs();
+            answer.firstTextMs = firstTextMs_;
         }
         answer.toolCalls = calls.empty() ? nlohmann::json() : calls;
         conversation_.messages.push_back(std::move(answer));
@@ -560,6 +587,7 @@ void ChatWindow::pickGroup() {
     }
     std::vector<ChatGroup> groups{ChatGroup{}};
     std::vector<std::string> labels{_("(none - chat without tools)")};
+    std::vector<std::string> leftOut{std::string()};
     int current = conversation_.group.active() ? -1 : 0;
     for (const auto &item : response.data) {
         ChatGroup group;
@@ -580,6 +608,11 @@ void ChatWindow::pickGroup() {
         if (group.id == conversation_.group.id) {
             current = static_cast<int>(groups.size());
         }
+        std::string inactive;
+        for (const auto &name : jsonAt(item, "inactive_server_names")) {
+            inactive += (inactive.empty() ? "" : ", ") + jsonToString(name);
+        }
+        leftOut.push_back(sanitize(inactive));
         labels.push_back(sanitize(group.name + " - " + list));
         groups.push_back(std::move(group));
     }
@@ -601,6 +634,11 @@ void ChatWindow::pickGroup() {
         note_ = std::string(_("Servers of the group which you cannot use:")) + " " +
                 std::to_string(conversation_.group.unavailable);
     }
+    const std::string &inactive = leftOut[static_cast<std::size_t>(at)];
+    if (!inactive.empty()) {
+        note_ += (note_.empty() ? "" : "\n") + std::string(_("The chat leaves out these servers of the group:")) + " " +
+                 inactive;
+    }
     save();
     update();
 }
@@ -615,6 +653,9 @@ void ChatWindow::pump() {
         return;
     }
     queue_.pump(false); // several windows must not add up their waits
+    if (stream_ && firstTextMs_ < 0 && !stream_->content().empty()) {
+        firstTextMs_ = elapsedMs();
+    }
     if (stream_ && done_ && outcome_.firstTextMs < 0 && !stream_->content().empty()) {
         outcome_.firstTextMs = elapsedMs();
     }
@@ -637,6 +678,10 @@ void ChatWindow::keepAnswer(bool interrupted, const std::string &error) {
     report(error);
     if (!stream_->content().empty()) {
         conversation_.messages.push_back({"assistant", stream_->content(), interrupted, waitMs_});
+        ChatMessage &answer = conversation_.messages.back();
+        answer.time = std::time(nullptr);
+        // All of it may have arrived at once, before idle() saw any.
+        answer.firstTextMs = firstTextMs_ >= 0 ? firstTextMs_ : waitMs_;
     }
     promptTokens_ = stream_->promptTokens();
     completionTokens_ = stream_->completionTokens();
@@ -738,25 +783,18 @@ void ChatWindow::updateTitle() {
 // Rebuilds the transcript and the status row.
 void ChatWindow::update() {
     std::vector<TranscriptBlock> blocks;
-    const auto add = [&blocks](const std::string &role, const std::string &content, bool interrupted, long waitMs) {
-        const bool user = role == "user";
-        std::string name = user ? _("You") : _("Assistant");
-        std::string details = interrupted ? _("interrupted") : "";
-        if (waitMs >= 0) {
-            details += (details.empty() ? "" : ", ") + formatSeconds(waitMs);
-        }
-        if (!details.empty()) {
-            name += " (" + details + ")";
-        }
+    const auto add = [&blocks](const ChatMessage &m) {
+        const bool user = m.role == "user";
+        const std::string name = std::string(user ? _("You") : _("Assistant")) + messageDetails(m);
         blocks.push_back({user ? TranscriptBlock::UserName : TranscriptBlock::AssistantName, name + ":"});
-        blocks.push_back({user ? TranscriptBlock::User : TranscriptBlock::Assistant, content});
+        blocks.push_back({user ? TranscriptBlock::User : TranscriptBlock::Assistant, m.content});
     };
     for (const auto &m : conversation_.messages) {
         if (m.role == "tool") {
             blocks.push_back({TranscriptBlock::AssistantName, std::string(_("Tool")) + " " + m.toolName});
             blocks.push_back({TranscriptBlock::Note, shortened(m.content)});
         } else if (!m.content.empty()) {
-            add(m.role, m.content, m.interrupted, m.waitMs);
+            add(m);
         }
     }
     if (turn_ && turn_->next < turn_->calls.size()) {
@@ -770,7 +808,7 @@ void ChatWindow::update() {
         }
     }
     if (stream_ && !stream_->content().empty()) {
-        add("assistant", stream_->content(), false, -1);
+        add({"assistant", stream_->content()});
     }
     if (blocks.empty()) {
         blocks.push_back({TranscriptBlock::Note,
@@ -922,7 +960,8 @@ void ChatWindow::exportChat() {
         if (m.role == "tool") {
             out += std::string("\n## ") + _("Tool") + " " + m.toolName + "\n\n~~~~\n" + m.content + "\n~~~~\n";
         } else if (!m.content.empty()) {
-            out += std::string("\n## ") + (m.role == "user" ? _("You") : _("Assistant")) + "\n\n" + m.content + "\n";
+            out += std::string("\n## ") + (m.role == "user" ? _("You") : _("Assistant")) + messageDetails(m) +
+                   "\n\n" + m.content + "\n";
         }
     }
     showSavable(_("Conversation"), out, out, "chat-" + conversation_.id + ".md");

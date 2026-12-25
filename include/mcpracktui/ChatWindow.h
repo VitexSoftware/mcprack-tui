@@ -127,6 +127,7 @@ private:
     int promptTokens_ = -1;
     int completionTokens_ = -1;
     long waitMs_ = -1; // of the last answer
+    long firstTextMs_ = -1; // of the answer being received
     long elapsedMs() const; // since the request was sent
     bool shownReasoning_ = false;
 };

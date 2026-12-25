@@ -45,6 +45,8 @@ struct ChatMessage {
     nlohmann::json toolCalls = nullptr; // assistant: the tools it asked for, as sent by the server
     std::string callId = {};           // tool: the call this is the result of
     std::string toolName = {};         // tool: server, tool and arguments, for reading
+    std::int64_t time = 0;             // Unix time: user sent it, assistant's arrived; 0 = unknown
+    long firstTextMs = -1;             // answer: from sending to its first text
 };
 
 // A named group (chat preset) of MCP servers on the mcprack instance.

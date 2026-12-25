@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstdint>
+#include <ctime>
 #include <random>
 #include <algorithm>
 #include <cerrno>
@@ -112,6 +113,20 @@ std::string showHidden(const std::string &text) {
         i += length;
     }
     return out;
+}
+
+std::string formatClock(std::int64_t time) {
+    const auto format = [](std::int64_t at, const char *pattern) {
+        const std::time_t seconds = static_cast<std::time_t>(at);
+        std::tm local{};
+        char out[32] = "";
+        if (localtime_r(&seconds, &local) != nullptr) {
+            std::strftime(out, sizeof out, pattern, &local);
+        }
+        return std::string(out);
+    };
+    const bool today = format(time, "%F") == format(std::time(nullptr), "%F");
+    return format(time, today ? "%T" : "%F %T");
 }
 
 std::string formatSeconds(long ms) {
