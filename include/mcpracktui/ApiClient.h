@@ -20,6 +20,7 @@ struct ApiRequest {
     // Set for a stream: receives the body of a successful answer in pieces.
     // It runs inside libcurl, so it must only store the data.
     std::function<void(const std::string &)> onData = {};
+    long timeoutMs = 0; // of the whole request without onData, 0 = the client's
 };
 
 struct ApiResponse {

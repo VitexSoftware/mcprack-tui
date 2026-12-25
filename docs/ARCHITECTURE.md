@@ -7,7 +7,8 @@ main ── AppShell (menu, windows, idle)
           ├─ Operations       workflows that do not fit the registry
           ├─ FormDialog, Dialogs
           ├─ ChatWindow (TranscriptView, ChatInput), SavedChats
-          │    └─ Chat         stream parser, saved conversations
+          │    ├─ Chat         stream parser, saved conversations
+          │    └─ Markdown     answer to styled lines (md4c)
           ├─ SyncWindow ─ SyncTools   runs mcprack-sync-*
           ├─ AgentWindow ─ AgentTools terminals running coding agents (tvterm)
           ├─ BroadcastWindow (CheckList), ComparisonsWindow
@@ -15,7 +16,7 @@ main ── AppShell (menu, windows, idle)
           └─ ApiClient / AsyncApiQueue ── libcurl ── mcprack /api/v1
 ```
 
-- **`core` library** (`ApiClient`, `Caterpillar`, `Chat`, `Comparison`, `Fields`, `Paste`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
+- **`core` library** (`ApiClient`, `Caterpillar`, `Chat`, `Comparison`, `Fields`, `Markdown`, `Paste`, `Settings`, `SyncTools`, `AgentTools`, `Util`, `i18n`) does not
   use Turbo Vision and is what the tests cover.
 - **`AppDeskTop`** draws the looper of the mcprack logo on the background, from
   the pixels of `pida.svg` copied into the source.
@@ -48,6 +49,14 @@ main ── AppShell (menu, windows, idle)
   only when the picture changes.
 - The web chat (`/chat/api/*`) refuses API tokens, so chat uses the LLM gateway
   `POST /llm/v1/chat/completions` with server-sent events.
+- A chat with a group uses `POST /api/v1/chat/complete` (not streamed) and
+  `POST /api/v1/chat/tool` instead. `ChatWindow` runs the loop as a `Turn`: one
+  model step, then its calls one by one, at most 15 steps. The server does not
+  enforce approval, so no call is sent before `decide()` or an earlier *Always*.
+- `requestMessages()` sends a tool result only together with its call, and
+  answers a call which never ran, so that a stopped turn leaves a valid history.
+- `layout()` remembers the focus before placing the views: showing or hiding a
+  button moves it.
 - Every chat window has its own `AsyncApiQueue`: the shared one runs one request
   at a time. `idle()` pumps every window implementing `Pumped`.
 - A window destroyed while a modal dialog is open leaves Turbo Vision with a

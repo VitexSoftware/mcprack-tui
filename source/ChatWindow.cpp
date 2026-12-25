@@ -15,6 +15,31 @@ namespace mcpracktui {
 
 namespace {
 
+// Like the web chat: a model which keeps asking for tools has to stop.
+constexpr int kMaxSteps = 15;
+// A model may need minutes to load, and a tool may be slow.
+constexpr long kToolTimeoutMs = 600000;
+// How much of a tool result the transcript shows; the model gets all of it.
+constexpr std::size_t kShownResult = 1500;
+
+std::string apiError(const ApiResponse &response) {
+    if (response.status == 403 && response.code == "insufficient_scope") {
+        return _("This API token lacks the chat:access scope. Create a token with it to chat with MCP tools.");
+    }
+    return response.error;
+}
+
+std::string shortened(const std::string &text) {
+    if (text.size() <= kShownResult) {
+        return text;
+    }
+    std::size_t cut = kShownResult;
+    while (cut > 0 && (static_cast<unsigned char>(text[cut]) & 0xC0) == 0x80) {
+        --cut;
+    }
+    return text.substr(0, cut) + "...";
+}
+
 // The font of the Linux console lacks some of the block characters.
 bool plainConsole() {
     const char *term = std::getenv("TERM");
@@ -43,12 +68,24 @@ ChatWindow::ChatWindow(const TRect &bounds, ApiClient &client, Conversation conv
     const std::pair<const char *, ushort> buttons[] = {{_("Send"), cmChatSend},
                                                        {_("Stop"), cmChatStop},
                                                        {_("Model"), cmChatModel},
+                                                       {_("Group"), cmChatGroup},
                                                        {_("Copy"), cmChatCopy},
                                                        {_("Save"), cmChatSave}};
     for (const auto &b : buttons) {
         TView *button = new AppButton(TRect(0, 0, 11, 2), b.first, b.second, bfNormal);
         insert(button);
         buttons_.push_back(button);
+    }
+    // Shown instead of the others while a tool waits for permission. They have
+    // no hot keys: a letter typed elsewhere must not run a tool.
+    const std::pair<const char *, ushort> approval[] = {{_("Allow"), cmChatAllow},
+                                                        {_("Always"), cmChatAllowAlways},
+                                                        {_("Deny"), cmChatDeny},
+                                                        {_("Stop"), cmChatStop}};
+    for (const auto &b : approval) {
+        TView *button = new AppButton(TRect(0, 0, 11, 2), b.first, b.second, bfNormal);
+        insert(button);
+        approvalButtons_.push_back(button);
     }
     layout();
     updateTitle();
@@ -66,6 +103,8 @@ void ChatWindow::layout() {
     const int buttonsTop = buttons ? h - 3 : h - 1;
     const int inputTop = buttonsTop - (h >= 9 ? 3 : 1);
     statusRow_ = body ? inputTop - 1 : -1;
+    // Placing a view may move the focus, so remember where it was first.
+    TView *const focused = current;
     const auto place = [](TView *view, bool visible, TRect r) {
         if (visible) {
             view->changeBounds(r);
@@ -77,11 +116,23 @@ void ChatWindow::layout() {
     place(scrollBar_, body, TRect(w - 1, 1, w, statusRow_));
     place(transcript_, body, TRect(1, 1, w - 1, statusRow_));
     place(input_, body, TRect(1, inputTop, w - 1, buttonsTop));
-    const int width = std::max(4, std::min(11, (w - 2) / static_cast<int>(buttons_.size())));
-    int x = 1;
-    for (TView *button : buttons_) {
-        place(button, buttons, TRect(x, buttonsTop, x + width, h - 1));
-        x += width;
+    const bool asking = turn_ && turn_->asking;
+    const auto row = [&](const std::vector<TView *> &views, bool visible) {
+        const int width = std::max(4, std::min(11, (w - 2) / static_cast<int>(views.size())));
+        int x = 1;
+        for (TView *view : views) {
+            place(view, visible, TRect(x, buttonsTop, x + width, h - 1));
+            x += width;
+        }
+    };
+    row(buttons_, buttons && !asking);
+    row(approvalButtons_, buttons && asking);
+    // Showing a button would move the focus to it, and Enter or Space meant
+    // for the message must not press it.
+    if (focused != nullptr && (focused->state & sfVisible) != 0) {
+        focused->select();
+    } else if (body) {
+        input_->select();
     }
 }
 
@@ -127,20 +178,21 @@ void ChatWindow::applyModels(const ApiResponse &response) {
         const auto d = std::find_if(models_.begin(), models_.end(), [](const Model &m) { return m.isDefault; });
         conversation_.model = d != models_.end() ? d->id : "";
     }
-    if (models_.empty()) {
+    // A chat with a group can use the server's default model without any.
+    if (models_.empty() && !conversation_.group.active()) {
         error_ = _("No model is available to you.");
     }
     update();
 }
 
 void ChatWindow::send() {
-    if (stream_) {
+    if (busy()) {
         return;
     }
     const std::string text = trim(input_->text());
     const auto &messages = conversation_.messages;
     // Enter on an empty line asks an unanswered question again.
-    if (text.empty() && (messages.empty() || messages.back().role != "user")) {
+    if (text.empty() && (messages.empty() || messages.back().role == "assistant")) {
         return;
     }
     if (!text.empty()) {
@@ -162,7 +214,7 @@ std::string ChatWindow::unready() const {
     if (discarded_) {
         return _("deleted");
     }
-    return stream_ ? _("answering") : "";
+    return busy() ? _("answering") : "";
 }
 
 bool ChatWindow::sendPrompt(const std::string &text, Done done) {
@@ -172,7 +224,6 @@ bool ChatWindow::sendPrompt(const std::string &text, Done done) {
     done_ = std::move(done);
     outcome_ = {};
     outcome_.model = conversation_.model;
-    sentAt_ = std::chrono::steady_clock::now();
     submit(text);
     return true;
 }
@@ -181,15 +232,24 @@ void ChatWindow::reset() {
     stop();
     Conversation fresh;
     fresh.model = conversation_.model;
+    fresh.group = conversation_.group;
     conversation_ = std::move(fresh);
+    allowed_.clear();
+    toolServers_ = nullptr;
     input_->clear();
     caterpillar_.stop();
     error_.clear();
     note_.clear();
     omitted_ = 0;
     promptTokens_ = completionTokens_ = -1;
+    waitMs_ = -1;
     updateTitle();
     update();
+}
+
+long ChatWindow::elapsedMs() const {
+    return static_cast<long>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - sentAt_).count());
 }
 
 void ChatWindow::report(const std::string &error) {
@@ -197,9 +257,7 @@ void ChatWindow::report(const std::string &error) {
         return;
     }
     outcome_.error = error;
-    outcome_.totalMs = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(
-                                             std::chrono::steady_clock::now() - sentAt_)
-                                             .count());
+    outcome_.totalMs = elapsedMs();
     if (stream_) {
         outcome_.answer = stream_->content();
         outcome_.finishReason = stream_->finishReason();
@@ -223,8 +281,15 @@ void ChatWindow::submit(const std::string &text) {
     error_.clear();
     note_.clear();
     promptTokens_ = completionTokens_ = -1;
+    waitMs_ = -1;
     save();
 
+    if (conversation_.group.active()) {
+        sentAt_ = std::chrono::steady_clock::now();
+        turn_ = std::make_unique<Turn>();
+        requestStep();
+        return;
+    }
     int maxInput = 0;
     for (const auto &m : models_) {
         if (m.id == conversation_.model) {
@@ -239,6 +304,7 @@ void ChatWindow::submit(const std::string &text) {
     if (!conversation_.model.empty()) {
         body["model"] = conversation_.model; // else the user's default
     }
+    sentAt_ = std::chrono::steady_clock::now();
     stream_ = std::make_unique<ChatStream>();
     shownBytes_ = 0;
     shownReasoning_ = false;
@@ -248,6 +314,286 @@ void ChatWindow::submit(const std::string &text) {
     request.onData = [stream](const std::string &piece) { stream->feed(piece); };
     queue_.enqueue(client_, std::move(request), [this](const ApiResponse &response) { finish(response); });
     caterpillar_.start(std::chrono::steady_clock::now());
+    update();
+}
+
+// One request to the model, with the tools of the group.
+void ChatWindow::requestStep() {
+    if (turn_->steps >= kMaxSteps) {
+        note_ = _("The model asked for tools too many times; the answer was stopped.");
+        endTurn({});
+        return;
+    }
+    ++turn_->steps;
+    int maxInput = 0;
+    for (const auto &m : models_) {
+        if (m.id == conversation_.model) {
+            maxInput = m.maxInput;
+        }
+    }
+    ChatContext context = requestMessages(conversation_.messages, maxInput, true);
+    omitted_ = context.omitted;
+    nlohmann::json body = {{"group", conversation_.group.id}, {"messages", std::move(context.messages)}};
+    if (!conversation_.model.empty()) {
+        body["model"] = conversation_.model;
+    }
+    if (!toolServers_.is_null()) {
+        body["tool_servers"] = toolServers_;
+    }
+    ApiRequest request{"POST", "/chat/complete", std::move(body), false};
+    request.timeoutMs = kToolTimeoutMs;
+    queue_.enqueue(client_, std::move(request), [this](const ApiResponse &response) { takeStep(response); });
+    caterpillar_.start(std::chrono::steady_clock::now());
+    update();
+}
+
+void ChatWindow::takeStep(const ApiResponse &response) {
+    if (!turn_) {
+        return;
+    }
+    const auto message = jsonAt(response.data, "message");
+    if (!response.ok || !message.is_object()) {
+        error_ = response.ok ? std::string(_("The server returned an unexpected answer.")) : apiError(response);
+        endTurn(error_);
+        return;
+    }
+    const std::string content = jsonToString(jsonAt(message, "content"));
+    nlohmann::json calls = jsonAt(message, "tool_calls");
+    if (!calls.is_array()) {
+        calls = nlohmann::json::array();
+    }
+    const auto usage = jsonAt(response.data, "usage");
+    const auto add = [&usage](int &total, const char *key) {
+        const int n = jsonToInt(usage, key, -1);
+        if (n >= 0) {
+            total = std::max(total, 0) + n;
+        }
+    };
+    add(turn_->promptTokens, "prompt_tokens");
+    add(turn_->completionTokens, "completion_tokens");
+    const std::string note = jsonToString(jsonAt(response.data, "note"));
+    if (!note.empty()) {
+        note_ = sanitize(note);
+    }
+    const auto servers = jsonAt(response.data, "tool_servers");
+    if (!servers.is_null()) {
+        toolServers_ = servers;
+    }
+    const auto tools = jsonAt(response.data, "tools");
+    if (tools.is_object()) {
+        turn_->meta.update(tools);
+    }
+    if (done_ && outcome_.firstTextMs < 0 && !content.empty()) {
+        outcome_.firstTextMs = elapsedMs();
+    }
+    if (!content.empty() || !calls.empty()) {
+        ChatMessage answer{"assistant", content, false};
+        if (calls.empty()) {
+            answer.waitMs = elapsedMs();
+        }
+        answer.toolCalls = calls.empty() ? nlohmann::json() : calls;
+        conversation_.messages.push_back(std::move(answer));
+    }
+    if (calls.empty()) {
+        outcome_.answer = content;
+        outcome_.finishReason = "stop";
+        if (content.empty()) {
+            note_ = _("The model sent an empty answer.");
+        } else if (note_.empty() && !extractArtifacts(content).empty()) {
+            note_ = _("The answer contains files: LLM, Save files from the answer.");
+        }
+        endTurn({});
+        return;
+    }
+    turn_->calls = std::move(calls);
+    turn_->next = 0;
+    save();
+    nextCall();
+}
+
+std::string ChatWindow::callLabel(const nlohmann::json &call) const {
+    const auto function = jsonAt(call, "function");
+    const std::string name = jsonToString(jsonAt(function, "name"));
+    const auto meta = turn_ ? jsonAt(turn_->meta, name.c_str()) : nlohmann::json();
+    const std::string server = jsonToString(jsonAt(meta, "server"));
+    const std::string tool = jsonToString(jsonAt(meta, "tool_name"));
+    std::string label = server.empty() || tool.empty() ? name : server + ": " + tool;
+    if (jsonToBool(meta, "destructive")) {
+        label += std::string(" [") + _("destructive") + "]";
+    }
+    return sanitize(label + " " + jsonToString(jsonAt(function, "arguments")));
+}
+
+// Runs the next call, asks about it, or goes back to the model.
+void ChatWindow::nextCall() {
+    if (turn_->next >= turn_->calls.size()) {
+        requestStep();
+        return;
+    }
+    const std::string name = jsonToString(jsonAt(jsonAt(turn_->calls[turn_->next], "function"), "name"));
+    const auto meta = jsonAt(turn_->meta, name.c_str());
+    // "Always run" may have been granted in the web chat.
+    if (allowed_.count(name) != 0 ||
+        (jsonToBool(meta, "always_approved") && !jsonToBool(meta, "destructive"))) {
+        runCall();
+        return;
+    }
+    turn_->asking = true;
+    caterpillar_.stop();
+    layout();
+    update();
+}
+
+void ChatWindow::runCall() {
+    const auto function = jsonAt(turn_->calls[turn_->next], "function");
+    nlohmann::json body = {{"group", conversation_.group.id},
+                           {"name", jsonToString(jsonAt(function, "name"))},
+                           {"arguments", jsonAt(function, "arguments")}};
+    if (body["arguments"].is_null()) {
+        body["arguments"] = "{}";
+    }
+    ApiRequest request{"POST", "/chat/tool", std::move(body), false};
+    request.timeoutMs = kToolTimeoutMs;
+    turn_->asking = false;
+    turn_->running = true;
+    queue_.enqueue(client_, std::move(request), [this](const ApiResponse &response) {
+        if (!turn_) {
+            return;
+        }
+        // The model is told about a failure, so that it can react.
+        addResult(response.ok ? jsonToString(jsonAt(response.data, "content"))
+                              : "Tool call failed: " + apiError(response));
+        nextCall();
+    });
+    caterpillar_.start(std::chrono::steady_clock::now());
+    layout();
+    update();
+}
+
+// Stores the result of the current call and moves on to the next one.
+void ChatWindow::addResult(const std::string &content) {
+    const auto &call = turn_->calls[turn_->next];
+    ChatMessage result{"tool", content, false};
+    result.callId = jsonToString(jsonAt(call, "id"));
+    result.toolName = callLabel(call);
+    conversation_.messages.push_back(std::move(result));
+    ++turn_->next;
+    turn_->running = false;
+    save();
+}
+
+void ChatWindow::decide(unsigned short command) {
+    if (!turn_ || !turn_->asking) {
+        return;
+    }
+    if (command == cmChatDeny) {
+        turn_->asking = false;
+        addResult("The user denied this tool call.");
+        layout();
+        nextCall();
+        update();
+        return;
+    }
+    if (command == cmChatAllowAlways) {
+        const std::string name = jsonToString(jsonAt(jsonAt(turn_->calls[turn_->next], "function"), "name"));
+        const auto meta = jsonAt(turn_->meta, name.c_str());
+        // A destructive or unknown tool is approved call by call.
+        if (!meta.is_object() || jsonToBool(meta, "destructive")) {
+            note_ = _("A destructive tool has to be allowed call by call.");
+            update();
+            return;
+        }
+        allowed_.insert(name);
+    }
+    runCall();
+}
+
+void ChatWindow::endTurn(const std::string &error) {
+    // Before save(), which may change what `error` refers to.
+    if (error.empty()) {
+        caterpillar_.complete(std::chrono::steady_clock::now());
+    } else {
+        caterpillar_.stop();
+    }
+    waitMs_ = elapsedMs();
+    promptTokens_ = turn_->promptTokens;
+    completionTokens_ = turn_->completionTokens;
+    outcome_.promptTokens = promptTokens_;
+    outcome_.completionTokens = completionTokens_;
+    report(error);
+    turn_.reset();
+    save();
+    layout();
+    update();
+}
+
+// Gives every call which is left a result, so that the chat can go on.
+void ChatWindow::stopTurn(const std::string &reason) {
+    queue_.cancel();
+    if (turn_->running) {
+        addResult("Stopped by the user while running; the tool may have completed anyway.");
+    }
+    while (turn_->next < turn_->calls.size()) {
+        addResult("The user stopped before this tool ran.");
+    }
+    turn_->asking = false;
+    endTurn(reason);
+}
+
+void ChatWindow::pickGroup() {
+    if (busy()) {
+        return;
+    }
+    const ApiResponse response = client_.fetchAll("/groups");
+    if (!response.ok) {
+        error_ = apiError(response);
+        update();
+        return;
+    }
+    std::vector<ChatGroup> groups{ChatGroup{}};
+    std::vector<std::string> labels{_("(none - chat without tools)")};
+    int current = conversation_.group.active() ? -1 : 0;
+    for (const auto &item : response.data) {
+        ChatGroup group;
+        group.id = jsonToString(jsonAt(item, "id"));
+        group.name = jsonToString(jsonAt(item, "name"));
+        const auto names = jsonAt(item, "server_names");
+        std::string list;
+        if (names.is_array()) {
+            for (const auto &name : names) {
+                group.serverNames.push_back(jsonToString(name));
+                list += (list.empty() ? "" : ", ") + group.serverNames.back();
+            }
+        }
+        group.unavailable = jsonToInt(item, "unavailable");
+        if (!group.active()) {
+            continue;
+        }
+        if (group.id == conversation_.group.id) {
+            current = static_cast<int>(groups.size());
+        }
+        labels.push_back(sanitize(group.name + " - " + list));
+        groups.push_back(std::move(group));
+    }
+    if (groups.size() == 1) {
+        note_ = _("You have no group of MCP servers. Create one on the Groups page of the web interface.");
+        update();
+        return;
+    }
+    const int at = pickIndex(labels, _("MCP server group"), current);
+    if (at < 0 || busy()) {
+        return;
+    }
+    conversation_.group = groups[static_cast<std::size_t>(at)];
+    allowed_.clear();
+    toolServers_ = nullptr;
+    error_.clear();
+    note_.clear();
+    if (conversation_.group.unavailable > 0) {
+        note_ = std::string(_("Servers of the group which you cannot use:")) + " " +
+                std::to_string(conversation_.group.unavailable);
+    }
+    save();
     update();
 }
 
@@ -262,9 +608,7 @@ void ChatWindow::pump() {
     }
     queue_.pump(false); // several windows must not add up their waits
     if (stream_ && done_ && outcome_.firstTextMs < 0 && !stream_->content().empty()) {
-        outcome_.firstTextMs = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(
-                                                     std::chrono::steady_clock::now() - sentAt_)
-                                                     .count());
+        outcome_.firstTextMs = elapsedMs();
     }
     if (stream_ && (stream_->content().size() != shownBytes_ || stream_->reasoning() != shownReasoning_)) {
         shownBytes_ = stream_->content().size();
@@ -281,9 +625,10 @@ void ChatWindow::keepAnswer(bool interrupted, const std::string &error) {
     } else {
         caterpillar_.stop();
     }
+    waitMs_ = elapsedMs();
     report(error);
     if (!stream_->content().empty()) {
-        conversation_.messages.push_back({"assistant", stream_->content(), interrupted});
+        conversation_.messages.push_back({"assistant", stream_->content(), interrupted, waitMs_});
     }
     promptTokens_ = stream_->promptTokens();
     completionTokens_ = stream_->completionTokens();
@@ -318,6 +663,15 @@ void ChatWindow::finish(const ApiResponse &response) {
 }
 
 void ChatWindow::stop() {
+    if (turn_) {
+        stopTurn(_("Stopped."));
+        note_ = _("Stopped.");
+        if (models_.empty()) {
+            loadModels(); // it was still waiting in the cancelled queue
+        }
+        update();
+        return;
+    }
     if (!stream_) {
         return;
     }
@@ -334,11 +688,14 @@ void ChatWindow::shutDown() {
     queue_.cancel();
     if (stream_) {
         keepAnswer(true, _("window closed"));
+    } else if (turn_) {
+        stopTurn(_("window closed"));
     }
     transcript_ = nullptr;
     scrollBar_ = nullptr;
     input_ = nullptr;
     buttons_.clear();
+    approvalButtons_.clear();
     TWindow::shutDown();
 }
 
@@ -347,6 +704,7 @@ void ChatWindow::discard() {
     caterpillar_.stop();
     queue_.cancel();
     report(_("conversation deleted"));
+    turn_.reset();
     stream_.reset(); // stays visible: hidden, it would keep the focus when destroyed
 }
 
@@ -372,24 +730,39 @@ void ChatWindow::updateTitle() {
 // Rebuilds the transcript and the status row.
 void ChatWindow::update() {
     std::vector<TranscriptBlock> blocks;
-    const auto add = [&blocks](const std::string &role, const std::string &content, bool interrupted) {
+    const auto add = [&blocks](const std::string &role, const std::string &content, bool interrupted, long waitMs) {
         const bool user = role == "user";
         std::string name = user ? _("You") : _("Assistant");
-        if (interrupted) {
-            name += std::string(" (") + _("interrupted") + ")";
+        std::string details = interrupted ? _("interrupted") : "";
+        if (waitMs >= 0) {
+            details += (details.empty() ? "" : ", ") + formatSeconds(waitMs);
+        }
+        if (!details.empty()) {
+            name += " (" + details + ")";
         }
         blocks.push_back({user ? TranscriptBlock::UserName : TranscriptBlock::AssistantName, name + ":"});
         blocks.push_back({user ? TranscriptBlock::User : TranscriptBlock::Assistant, content});
     };
     for (const auto &m : conversation_.messages) {
-        add(m.role, m.content, m.interrupted);
+        if (m.role == "tool") {
+            blocks.push_back({TranscriptBlock::AssistantName, std::string(_("Tool")) + " " + m.toolName});
+            blocks.push_back({TranscriptBlock::Note, shortened(m.content)});
+        } else if (!m.content.empty()) {
+            add(m.role, m.content, m.interrupted, m.waitMs);
+        }
+    }
+    if (turn_ && turn_->next < turn_->calls.size()) {
+        const std::string label = callLabel(turn_->calls[turn_->next]);
+        blocks.push_back({TranscriptBlock::AssistantName,
+                          std::string(turn_->asking ? _("Allow this tool call?") : _("Running the tool")) + " " +
+                              label});
     }
     if (stream_ && !stream_->content().empty()) {
-        add("assistant", stream_->content(), false);
+        add("assistant", stream_->content(), false, -1);
     }
     if (blocks.empty()) {
         blocks.push_back({TranscriptBlock::Note,
-                          _("Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer.")});
+                          _("Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer, F4 shows the source.")});
     }
     if (omitted_ > 0) {
         blocks.push_back({TranscriptBlock::Note,
@@ -413,7 +786,14 @@ void ChatWindow::draw() {
 
 std::string ChatWindow::statusText() const {
     std::string text = conversation_.model.empty() ? std::string(_("default model")) : conversation_.model;
-    if (stream_) {
+    if (conversation_.group.active()) {
+        text += "  [" + conversation_.group.name + "]";
+    }
+    if (turn_) {
+        text += std::string("  ") + (turn_->asking    ? _("allow the tool?")
+                                     : turn_->running ? _("running a tool...")
+                                                      : _("answering..."));
+    } else if (stream_) {
         text += std::string("  ") + (stream_->content().empty() && stream_->reasoning() ? _("thinking...")
                                                                                           : _("answering..."));
     } else if (!error_.empty()) {
@@ -421,6 +801,9 @@ std::string ChatWindow::statusText() const {
     } else if (promptTokens_ >= 0) {
         text += std::string("  ") + _("tokens") + ": " + std::to_string(promptTokens_) + " + " +
                 std::to_string(completionTokens_);
+    }
+    if (!busy() && waitMs_ >= 0) {
+        text += std::string("  ") + _("waited") + " " + formatSeconds(waitMs_);
     }
     return trim(fit(sanitize(text), size.x - 4)); // fit() pads with blanks
 }
@@ -436,7 +819,7 @@ void ChatWindow::drawStatus() {
         shownCaterpillar_.clear();
         return; // minimized
     }
-    const TColorAttr color = !stream_ && !error_.empty()
+    const TColorAttr color = !busy() && !error_.empty()
                                  ? TColorAttr(TColor(TColorRGB(0xFF8080)), TColor(TColorRGB(kWindowBg)))
                                  : mapColor(6);
     const int width = size.x - 4;
@@ -452,7 +835,7 @@ void ChatWindow::drawStatus() {
 }
 
 void ChatWindow::pickModel() {
-    if (stream_ || models_.empty()) {
+    if (busy() || models_.empty()) {
         return;
     }
     std::vector<std::string> labels;
@@ -522,7 +905,11 @@ void ChatWindow::exportChat() {
     }
     std::string out = "# " + conversation_.title + "\n";
     for (const auto &m : conversation_.messages) {
-        out += std::string("\n## ") + (m.role == "user" ? _("You") : _("Assistant")) + "\n\n" + m.content + "\n";
+        if (m.role == "tool") {
+            out += std::string("\n## ") + _("Tool") + " " + m.toolName + "\n\n~~~~\n" + m.content + "\n~~~~\n";
+        } else if (!m.content.empty()) {
+            out += std::string("\n## ") + (m.role == "user" ? _("You") : _("Assistant")) + "\n\n" + m.content + "\n";
+        }
     }
     showSavable(_("Conversation"), out, out, "chat-" + conversation_.id + ".md");
 }
@@ -530,7 +917,7 @@ void ChatWindow::exportChat() {
 void ChatWindow::handleEvent(TEvent &event) {
     if (event.what == evKeyDown) {
         const ushort key = event.keyDown.keyCode;
-        if (key == kbEsc && stream_) {
+        if (key == kbEsc && busy()) {
             stop();
             clearEvent(event);
             return;
@@ -540,6 +927,12 @@ void ChatWindow::handleEvent(TEvent &event) {
             transcript_->handleEvent(event);
             return;
         }
+    }
+    // Not a menu accelerator: a terminal window needs its F4.
+    if (event.what == evKeyDown && event.keyDown.keyCode == kbF4) {
+        transcript_->setFormatted(!transcript_->formatted());
+        clearEvent(event);
+        return;
     }
     TWindow::handleEvent(event);
     if (event.what != evCommand) {
@@ -557,6 +950,15 @@ void ChatWindow::handleEvent(TEvent &event) {
     case cmChatModel:
         pickModel();
         break;
+    case cmChatGroup:
+        pickGroup();
+        break;
+    case cmChatAllow:
+    case cmChatAllowAlways:
+    case cmChatDeny:
+        decide(event.message.command);
+        input_->select();
+        break;
     case cmChatCopy:
         copyAnswer();
         break;
@@ -565,6 +967,9 @@ void ChatWindow::handleEvent(TEvent &event) {
         break;
     case cmChatArtifacts:
         saveAnswerFiles();
+        break;
+    case cmChatSource:
+        transcript_->setFormatted(!transcript_->formatted());
         break;
     default:
         return;

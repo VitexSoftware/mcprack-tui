@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -52,6 +53,28 @@ private:
         int maxInput = 0;
         bool isDefault = false;
     };
+    // A question to a group: the model may ask for tools, several times over.
+    struct Turn {
+        nlohmann::json calls = nlohmann::json::array(); // of the last step
+        nlohmann::json meta = nlohmann::json::object(); // about the tools, by name
+        std::size_t next = 0;                           // the call to decide or run
+        int steps = 0;
+        bool asking = false;  // waits for the user's permission
+        bool running = false; // the tool of calls[next]
+        int promptTokens = -1;
+        int completionTokens = -1;
+    };
+    bool busy() const { return stream_ || turn_; }
+    void pickGroup();
+    void requestStep();
+    void takeStep(const ApiResponse &response);
+    void nextCall();
+    void runCall();
+    void decide(unsigned short command);
+    void addResult(const std::string &content);
+    void endTurn(const std::string &error);
+    void stopTurn(const std::string &reason);
+    std::string callLabel(const nlohmann::json &call) const;
     void layout();
     void loadModels();
     void applyModels(const ApiResponse &response);
@@ -85,6 +108,10 @@ private:
     TScrollBar *scrollBar_ = nullptr;
     ChatInput *input_ = nullptr;
     std::vector<TView *> buttons_;
+    std::vector<TView *> approvalButtons_; // Allow, Always, Deny, Stop
+    std::unique_ptr<Turn> turn_;           // set while a group chat works
+    std::set<std::string> allowed_;        // tools not asked about in this window
+    nlohmann::json toolServers_;           // the server's choice of servers, passed back
     std::string error_;
     std::string note_;
     bool discarded_ = false;
@@ -98,6 +125,8 @@ private:
     std::size_t omitted_ = 0;
     int promptTokens_ = -1;
     int completionTokens_ = -1;
+    long waitMs_ = -1; // of the last answer
+    long elapsedMs() const; // since the request was sent
     bool shownReasoning_ = false;
 };
 

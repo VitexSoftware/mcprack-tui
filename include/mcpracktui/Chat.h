@@ -38,9 +38,23 @@ private:
 };
 
 struct ChatMessage {
-    std::string role; // "user" or "assistant"
+    std::string role; // "user", "assistant" or "tool" (the result of a tool call)
     std::string content;
     bool interrupted = false;
+    long waitMs = -1; // how long the answer took, from sending to its end
+    nlohmann::json toolCalls = nullptr; // assistant: the tools it asked for, as sent by the server
+    std::string callId = {};           // tool: the call this is the result of
+    std::string toolName = {};         // tool: server, tool and arguments, for reading
+};
+
+// A named group (chat preset) of MCP servers on the mcprack instance.
+struct ChatGroup {
+    std::string id; // preset id as text, empty = no group
+    std::string name;
+    std::vector<std::string> serverNames;
+    int unavailable = 0;
+
+    bool active() const { return !id.empty(); }
 };
 
 struct Conversation {
@@ -50,6 +64,7 @@ struct Conversation {
     std::int64_t created = 0;
     std::int64_t updated = 0;
     std::vector<ChatMessage> messages;
+    ChatGroup group; // optional: chat with the tools of this group
 };
 
 nlohmann::json toJson(const Conversation &conversation);
@@ -65,7 +80,9 @@ struct ChatContext {
 
 // Leaves out the oldest exchanges while the estimated size exceeds
 // `maxTokens` (0 = no limit). The last question is always sent.
-ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTokens);
+// With `withTools` (a chat with a group) tool calls and their results are sent
+// too, within the limits of the chat API; a call without a result gets one.
+ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTokens, bool withTools = false);
 
 // ${XDG_DATA_HOME:-~/.local/share}/mcprack-tui/chats
 std::string defaultChatDirectory();

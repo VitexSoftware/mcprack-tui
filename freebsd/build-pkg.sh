@@ -11,7 +11,7 @@ TVTERM_SHA256=9c7c29ff8ff792d6016533e20b061d515159a78ea6c3d769e3638b3e1dc7a5ea
 TVWIDGETS_COMMIT=43c102300839fd00babcf0cae2cd09e6c6b11ee2
 TVWIDGETS_SHA256=b30ae1c6254c516d4b490758af181ccd8a029b2d87276a1351687b13588b93ec
 
-RUNTIME_PACKAGES="curl gettext-runtime libvterm tvision"
+RUNTIME_PACKAGES="curl gettext-runtime libvterm md4c tvision"
 BUILD_PACKAGES="cmake-core gettext-tools nlohmann-json pkgconf python3"
 
 src=$(cd "$(dirname "$0")/.." && pwd)

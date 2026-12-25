@@ -71,6 +71,11 @@ constexpr unsigned short cmChatSave = 1244;
 constexpr unsigned short cmChatOpen = 1245;
 constexpr unsigned short cmChatDelete = 1246;
 constexpr unsigned short cmChatArtifacts = 1249;
+constexpr unsigned short cmChatSource = 1268; // formatted answers or their source
+constexpr unsigned short cmChatGroup = 1269; // the MCP servers of the chat
+constexpr unsigned short cmChatAllow = 1270;
+constexpr unsigned short cmChatAllowAlways = 1271;
+constexpr unsigned short cmChatDeny = 1272;
 constexpr unsigned short cmSyncStop = 1247;
 constexpr unsigned short cmSyncClose = 1248;
 

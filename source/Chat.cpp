@@ -78,13 +78,30 @@ nlohmann::json toJson(const Conversation &conversation) {
         if (m.interrupted) {
             item["interrupted"] = true;
         }
+        if (m.waitMs >= 0) {
+            item["wait_ms"] = m.waitMs;
+        }
+        if (m.toolCalls.is_array() && !m.toolCalls.empty()) {
+            item["tool_calls"] = m.toolCalls;
+        }
+        if (m.role == "tool") {
+            item["tool_call_id"] = m.callId;
+            item["tool"] = m.toolName;
+        }
         messages.push_back(std::move(item));
     }
-    return {{"title", conversation.title},
+    nlohmann::json out = {{"title", conversation.title},
             {"model", conversation.model},
             {"created", conversation.created},
             {"updated", conversation.updated},
             {"messages", std::move(messages)}};
+    if (conversation.group.active()) {
+        out["group"] = {{"id", conversation.group.id},
+                        {"name", conversation.group.name},
+                        {"servers", conversation.group.serverNames},
+                        {"unavailable", conversation.group.unavailable}};
+    }
+    return out;
 }
 
 bool fromJson(const nlohmann::json &data, Conversation &conversation) {
@@ -101,13 +118,34 @@ bool fromJson(const nlohmann::json &data, Conversation &conversation) {
     };
     c.created = time("created");
     c.updated = time("updated");
+    const auto group = jsonAt(data, "group");
+    if (group.is_object()) {
+        c.group.id = jsonToString(jsonAt(group, "id"));
+        c.group.name = jsonToString(jsonAt(group, "name"));
+        c.group.unavailable = jsonToInt(group, "unavailable");
+        const auto servers = jsonAt(group, "servers");
+        if (servers.is_array()) {
+            for (const auto &server : servers) {
+                c.group.serverNames.push_back(jsonToString(server));
+            }
+        }
+    }
     for (const auto &item : messages) {
         const auto role = jsonAt(item, "role");
         const auto content = jsonAt(item, "content");
-        if (!role.is_string() || !content.is_string() || (role != "user" && role != "assistant")) {
+        if (!role.is_string() || !content.is_string() || (role != "user" && role != "assistant" && role != "tool")) {
             return false;
         }
-        c.messages.push_back({role.get<std::string>(), content.get<std::string>(), jsonToBool(item, "interrupted")});
+        const auto wait = jsonAt(item, "wait_ms");
+        c.messages.push_back({role.get<std::string>(), content.get<std::string>(), jsonToBool(item, "interrupted"),
+                              wait.is_number_integer() ? wait.get<long>() : -1});
+        ChatMessage &m = c.messages.back();
+        const auto calls = jsonAt(item, "tool_calls");
+        if (calls.is_array()) {
+            m.toolCalls = calls;
+        }
+        m.callId = jsonToString(jsonAt(item, "tool_call_id"));
+        m.toolName = jsonToString(jsonAt(item, "tool"));
     }
     conversation = std::move(c);
     return true;
@@ -126,15 +164,33 @@ std::string chatTitle(const std::string &question) {
     return title;
 }
 
-ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTokens) {
+ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTokens, bool withTools) {
+    // The chat API refuses more than 200 messages or 600 000 characters.
+    constexpr std::size_t kMaxMessages = 200;
+    constexpr std::size_t kMaxBytes = 500000;
+    const auto hasCalls = [](const ChatMessage &m) { return m.toolCalls.is_array() && !m.toolCalls.empty(); };
+    const auto bytes = [&](const ChatMessage &m) -> std::size_t {
+        if (!withTools) {
+            return m.role == "tool" ? 0 : m.content.size();
+        }
+        return m.content.size() +
+               (hasCalls(m) ? m.toolCalls.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).size() : 0);
+    };
     // Three bytes a token is on the safe side for English and Czech.
-    const auto tokens = [](const ChatMessage &m) { return m.content.size() / 3 + 4; };
-    std::size_t total = 0;
+    const auto tokens = [&](const ChatMessage &m) { return bytes(m) / 3 + 4; };
+    // Results are counted with the calls which they answer.
+    const auto entries = [&](const ChatMessage &m) -> std::size_t {
+        return m.role == "tool" ? 0 : hasCalls(m) ? 1 + m.toolCalls.size() : 1;
+    };
+    std::size_t total = 0, size = 0, count = 0;
     for (const auto &m : messages) {
         total += tokens(m);
+        size += bytes(m);
+        count += entries(m);
     }
     std::size_t first = 0;
-    while (maxTokens > 0 && total > static_cast<std::size_t>(maxTokens)) {
+    while ((maxTokens > 0 && total > static_cast<std::size_t>(maxTokens)) ||
+           (withTools && (size > kMaxBytes || count > kMaxMessages))) {
         std::size_t next = first + 1; // the next question starts the next exchange
         while (next < messages.size() && messages[next].role != "user") {
             ++next;
@@ -144,14 +200,34 @@ ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTok
         }
         for (; first < next; ++first) {
             total -= tokens(messages[first]);
+            size -= bytes(messages[first]);
+            count -= entries(messages[first]);
         }
     }
     ChatContext context;
     context.omitted = first;
     context.messages = nlohmann::json::array();
     for (std::size_t i = first; i < messages.size(); ++i) {
-        if (!messages[i].content.empty()) {
-            context.messages.push_back({{"role", messages[i].role}, {"content", messages[i].content}});
+        const ChatMessage &m = messages[i];
+        if (m.role == "tool") {
+            continue; // sent right after the call, below
+        }
+        if (withTools && hasCalls(m)) {
+            context.messages.push_back({{"role", m.role}, {"content", m.content}, {"tool_calls", m.toolCalls}});
+            // A model API refuses a call which has no result.
+            for (const auto &call : m.toolCalls) {
+                const std::string id = jsonToString(jsonAt(call, "id"));
+                std::string result = "This tool call was not run.";
+                for (std::size_t j = i + 1; j < messages.size() && messages[j].role == "tool"; ++j) {
+                    if (messages[j].callId == id) {
+                        result = messages[j].content;
+                        break;
+                    }
+                }
+                context.messages.push_back({{"role", "tool"}, {"tool_call_id", id}, {"content", result}});
+            }
+        } else if (!m.content.empty()) {
+            context.messages.push_back({{"role", m.role}, {"content", m.content}});
         }
     }
     return context;

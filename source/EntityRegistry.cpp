@@ -144,7 +144,7 @@ void addUserEntities() {
             required(choices(field("scopes", _("Scopes"), FieldType::List,
                                    _("Comma separated. * means an unrestricted token.")),
                              {"profile:read", "tokens:manage", "servers:read", "selections:manage",
-                              "overrides:manage", "config:read", "proxy:access", "llm:access", "admin:read",
+                              "overrides:manage", "config:read", "proxy:access", "llm:access", "chat:access", "admin:read",
                               "admin:write", "*"})),
             field("expires_in_days", _("Expires in days"), FieldType::Int, _("Empty = the server's default.")),
         };

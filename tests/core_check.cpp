@@ -1,5 +1,6 @@
 // Usage: core-check            offline checks
 //        core-check BASE_URL   checks against tests/run_api_check.py
+#include "mcpracktui/Markdown.h"
 #include "mcpracktui/ApiClient.h"
 #include "mcpracktui/Caterpillar.h"
 #include "mcpracktui/Chat.h"
@@ -415,12 +416,14 @@ void checkChatStore(const std::filesystem::path &dir) {
     Conversation c;
     c.title = "Title";
     c.model = "m";
-    c.messages = {{"user", "q"}, {"assistant", "half", true}};
+    c.messages = {{"user", "q"}, {"assistant", "half", true, 1234}};
     CHECK(store.save(c).empty());
     CHECK(!c.id.empty() && c.created > 0);
 
     Conversation back;
     CHECK(store.load(c.id, back));
+    CHECK(back.messages.size() == 2 && back.messages[0].waitMs == -1 && back.messages[1].waitMs == 1234);
+    CHECK(formatSeconds(1234) == "1.2 s" && formatSeconds(-1).empty());
     CHECK(back.title == "Title" && back.model == "m" && back.messages.size() == 2);
     CHECK(back.messages.size() == 2 && back.messages[1].interrupted && !back.messages[0].interrupted);
 
@@ -448,6 +451,49 @@ void checkChatStore(const std::filesystem::path &dir) {
     CHECK(!store.load("../x", back));
     CHECK(store.remove(c.id).empty());
     CHECK(store.list().empty());
+}
+
+// A conversation with a group: calls and results are kept, sent and saved.
+void checkToolHistory(const std::filesystem::path &dir) {
+    const auto call = [](const char *id) {
+        return nlohmann::json{{"id", id}, {"type", "function"}, {"function", {{"name", "fs_read"}, {"arguments", "{}"}}}};
+    };
+    ChatMessage asking{"assistant", ""};
+    asking.toolCalls = nlohmann::json::array({call("a"), call("b")});
+    ChatMessage result{"tool", "file text"};
+    result.callId = "a";
+    result.toolName = "files: read {}";
+    const std::vector<ChatMessage> messages{{"user", "q"}, asking, result, {"assistant", "answer"}, {"user", "next"}};
+
+    const auto sent = requestMessages(messages, 0, true).messages;
+    CHECK(sent.size() == 6); // the call without a result got one
+    CHECK(sent[1]["tool_calls"].size() == 2);
+    CHECK(sent[2]["role"] == "tool" && sent[2]["tool_call_id"] == "a" && sent[2]["content"] == "file text");
+    CHECK(sent[3]["tool_call_id"] == "b" && !sent[3]["content"].get<std::string>().empty());
+    const auto plain = requestMessages(messages, 0).messages; // group switched off
+    CHECK(plain.size() == 3 && plain[1]["content"] == "answer" && !plain[1].contains("tool_calls"));
+    CHECK(requestMessages(messages, 1, true).messages.size() == 1); // never a result without its call
+
+    std::vector<ChatMessage> many;
+    for (int i = 0; i < 150; ++i) {
+        many.push_back({"user", "q"});
+        many.push_back({"assistant", "a"});
+    }
+    many.push_back({"user", "last"});
+    CHECK(requestMessages(many, 0, true).messages.size() <= 200);
+    CHECK(requestMessages(many, 0).messages.size() == 301);
+
+    const ChatStore store("https://tools.example", (dir / "tools").string());
+    Conversation c;
+    c.messages = messages;
+    c.group = {"7", "Files", {"filesystem"}, 1};
+    CHECK(store.save(c).empty());
+    Conversation back;
+    CHECK(store.load(c.id, back));
+    CHECK(back.group.id == "7" && back.group.name == "Files" && back.group.unavailable == 1);
+    CHECK(back.group.serverNames.size() == 1);
+    CHECK(back.messages.size() == 5 && back.messages[1].toolCalls.size() == 2);
+    CHECK(back.messages[2].callId == "a" && back.messages[2].toolName == "files: read {}");
 }
 
 void script(const std::filesystem::path &file, const std::string &body, bool executable = true) {
@@ -917,6 +963,96 @@ void checkCaterpillar() {
     CHECK(plain.frame(now, 20) == "____o");
 }
 
+std::string flat(const std::vector<StyledLine> &lines) {
+    std::string out;
+    for (const auto &line : lines) {
+        for (const auto &span : line) {
+            out += span.text;
+        }
+        out += '\n';
+    }
+    return out;
+}
+
+// One cell for every code point, two from U+3000 on.
+int testCells(const std::string &text) {
+    int width = 0;
+    for (const char ch : text) {
+        const auto c = static_cast<unsigned char>(ch);
+        if ((c & 0xC0) != 0x80) {
+            width += c >= 0xE3 ? 2 : 1;
+        }
+    }
+    return width;
+}
+
+std::string md(const std::string &text, int width = 40) { return flat(renderMarkdown(text, width, testCells)); }
+
+bool styled(const std::string &markdown, const std::string &text, unsigned style) {
+    for (const auto &line : renderMarkdown(markdown, 40, testCells)) {
+        for (const auto &span : line) {
+            if (span.text.find(text) != std::string::npos && (span.style & style) == style) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void checkMarkdown() {
+    CHECK(md("# Title\ntext") == "Title\n\ntext\n");
+    CHECK(styled("# Title", "Title", kHeading | kBold));
+    CHECK(md("**b** *i* ~~s~~ `c`") == "b i s c\n");
+    CHECK(styled("**b**", "b", kBold) && styled("*i*", "i", kItalic) && styled("~~s~~", "s", kStrike));
+    CHECK(styled("`c`", "c", kCode));
+    CHECK(md("one\ntwo") == "one\ntwo\n");
+    CHECK(md("- a\n- b\n  - c") == "• a\n• b\n  • c\n");
+    CHECK(md("3. a\n4. b") == "3. a\n4. b\n");
+    CHECK(md("- a\n\n- b") == "• a\n\n• b\n");
+    CHECK(md("- [x] done\n- [ ] open") == "• [x] done\n• [ ] open\n");
+    CHECK(md("- aaaa bbbb", 8) == "• aaaa\n  bbbb\n");
+    CHECK(md("> q\n> r") == "│ q\n│ r\n");
+    CHECK(md("```sh\n  ls -l\n```", 10) == "sh        \n  ls -l   \n");
+    CHECK(md("```\nabcdef\n```", 4) == "abcd\nef  \n"); // cut, nothing lost
+    CHECK(md("```\nopen", 6) == "open  \n");
+    CHECK(md("| a | n |\n|---|--:|\n| x | 1 |\n| yy | 22 |") == "a  │  n\n───┼───\nx  │  1\nyy │ 22\n");
+    CHECK(md("| name | value |\n|---|---|\n| first | second |", 10) == "name:\nfirst\nvalue:\nsecond\n");
+    CHECK(md("[text](http://e.x/a)") == "text (http://e.x/a)\n");
+    CHECK(md("<http://e.x/a>") == "http://e.x/a\n");
+    CHECK(styled("[text](http://e.x)", "text", kLink));
+    CHECK(md("---", 3) == "───\n");
+    CHECK(md("a &amp; &#x41; &unknown;") == "a & A &unknown;\n");
+    CHECK(md("<b>x</b>") == "<b>x</b>\n");
+    CHECK(md("&#27;[31m").find('\x1b') == std::string::npos);
+    CHECK(md("a\x1b[2Jb\tc") == "a [2Jb    c\n");
+    CHECK(md("`a\x07`").find('\x07') == std::string::npos);
+    CHECK(md("") == "\n");
+    CHECK(md("[a]: http://e.x") == "[a]: http://e.x\n"); // nothing to format
+    CHECK(md(std::string(5000, '>') + " deep").find("deep") != std::string::npos);
+    std::string nested;
+    for (int i = 0; i < 100; ++i) {
+        nested += std::string(static_cast<std::size_t>(i * 2), ' ') + "- x\n";
+    }
+    CHECK(!md(nested).empty());
+
+    const std::string sample = "# Nadpis žluťoučký\n\n**tučné** a *kurzíva* 漢字漢字 [odkaz](http://e.x/dlouha/cesta)\n\n"
+                               "- položka\n  1. vnořená\n     > citace\n\n```cpp\nint main() {}\n```\n\n"
+                               "| sloupec | druhý sloupec |\n|:-:|---|\n| á | 漢字 |\n\n***\n";
+    for (int width = 2; width <= 80; ++width) {
+        for (const auto &line : renderMarkdown(sample, width, testCells)) {
+            int used = 0;
+            for (const auto &span : line) {
+                used += testCells(span.text);
+            }
+            CHECK(used <= width);
+        }
+    }
+    // As the answer arrives.
+    for (std::size_t n = 0; n <= sample.size(); ++n) {
+        renderMarkdown(sample.substr(0, n), 30, testCells);
+    }
+}
+
 int main(int argc, char **argv) {
     checkColumns();
     checkResults();
@@ -930,12 +1066,14 @@ int main(int argc, char **argv) {
         checkFields();
         checkCaterpillar();
         checkChatStream();
+        checkMarkdown();
         checkPaste();
         char templ[] = "/tmp/mcprack-tui-check-XXXXXX";
         const char *tmp = ::mkdtemp(templ);
         CHECK(tmp != nullptr);
         if (tmp != nullptr) {
             checkChatStore(tmp);
+            checkToolHistory(tmp);
             checkComparison(tmp);
             checkSync(tmp);
             checkAgents(tmp);

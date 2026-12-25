@@ -1,5 +1,6 @@
 #pragma once
 
+#include "mcpracktui/Markdown.h"
 #include "mcpracktui/TV.h"
 
 #include <cstddef>
@@ -14,13 +15,16 @@ struct TranscriptBlock {
     std::string text;
 };
 
-// The conversation: wrapped to the width, indentation kept. It follows the
-// end unless the user scrolled up.
+// The conversation, wrapped to the width. Answers are formatted from Markdown
+// unless the source is asked for; other text keeps its indentation. It follows
+// the end unless the user scrolled up.
 class TranscriptView : public TScroller {
 public:
     TranscriptView(const TRect &bounds, TScrollBar *vScrollBar);
 
     void setBlocks(std::vector<TranscriptBlock> blocks);
+    void setFormatted(bool formatted);
+    bool formatted() const { return formatted_; }
 
     void draw() override;
     void changeBounds(const TRect &bounds) override;
@@ -30,7 +34,7 @@ public:
 private:
     struct Line {
         TranscriptBlock::Kind kind;
-        std::string text;
+        StyledLine text;
     };
     bool atEnd() const;
     void wrapFrom(std::size_t first);
@@ -39,6 +43,7 @@ private:
     std::vector<TranscriptBlock> blocks_;
     std::vector<std::size_t> starts_; // first line of every block
     std::vector<Line> lines_;
+    bool formatted_ = true;
 };
 
 // Lines of at most `width` cells; leading spaces stay.

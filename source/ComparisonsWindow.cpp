@@ -12,10 +12,6 @@ namespace mcpracktui {
 
 namespace {
 
-std::string seconds(long ms) {
-    return ms < 0 ? std::string() : std::to_string(ms / 1000) + "." + std::to_string(ms / 100 % 10) + " s";
-}
-
 std::string firstLine(const std::string &text) { return sanitize(text.substr(0, text.find('\n'))); }
 
 std::string wrapped(const std::string &text) {
@@ -55,7 +51,7 @@ void showSummary(const std::vector<Comparison> &comparisons) {
     for (const auto &row : rows) {
         out += fit(sanitize(row.subject.empty() ? std::string("?") : row.subject), name) +
                fit(std::to_string(row.attempts), 7) + fit(std::to_string(row.pass), 9) +
-               fit(std::to_string(row.partial), 9) + fit(std::to_string(row.fail), 9) + seconds(row.medianMs) + "\n";
+               fit(std::to_string(row.partial), 9) + fit(std::to_string(row.fail), 9) + formatSeconds(row.medianMs) + "\n";
         if (!row.settings.empty()) {
             out += "  " + sanitize(row.settings) + "\n";
         }
@@ -143,7 +139,7 @@ private:
             if (!r.error.empty()) {
                 state = _("error");
             }
-            std::string row = fit(verdictName(r.verdict), 17) + fit(state, 12) + fit(seconds(r.totalMs), 9) +
+            std::string row = fit(verdictName(r.verdict), 17) + fit(state, 12) + fit(formatSeconds(r.totalMs), 9) +
                               sanitize(r.label);
             const std::string extra = !r.note.empty() ? r.note : !r.error.empty() ? r.error : r.skipReason;
             if (!extra.empty()) {

@@ -13,6 +13,7 @@ include(GNUInstallDirs)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl>=7.66)
 find_package(nlohmann_json REQUIRED)
+pkg_check_modules(MD4C REQUIRED IMPORTED_TARGET md4c)
 find_package(Intl REQUIRED)
 find_program(MSGFMT_EXECUTABLE msgfmt REQUIRED)
 
@@ -75,6 +76,7 @@ add_library(core STATIC
     source/Chat.cpp
     source/Comparison.cpp
     source/Fields.cpp
+    source/Markdown.cpp
     source/Paste.cpp
     source/Results.cpp
     source/Settings.cpp
@@ -83,7 +85,7 @@ add_library(core STATIC
     source/i18n.cpp
 )
 target_include_directories(core PUBLIC include ${Intl_INCLUDE_DIRS})
-target_link_libraries(core PUBLIC PkgConfig::CURL nlohmann_json::nlohmann_json ${Intl_LIBRARIES})
+target_link_libraries(core PUBLIC PkgConfig::CURL PkgConfig::MD4C nlohmann_json::nlohmann_json ${Intl_LIBRARIES})
 target_compile_options(core PUBLIC -Wall -Wextra)
 target_compile_definitions(core PUBLIC
     MCPRACK_TUI_LOCALEDIR="${MCPRACK_TUI_LOCALEDIR}"

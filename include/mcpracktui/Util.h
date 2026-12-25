@@ -19,6 +19,9 @@ int jsonToInt(const nlohmann::json &obj, const std::string &path, int fallback =
 
 // Text from the server goes to a terminal: control characters become spaces.
 std::string sanitize(const std::string &text);
+// "12.3 s"; empty when not measured.
+std::string formatSeconds(long ms);
+
 std::string trim(const std::string &text);
 
 // Column widths for a table `available` cells wide, one blank after each

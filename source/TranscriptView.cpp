@@ -93,9 +93,34 @@ void TranscriptView::wrapFrom(std::size_t first) {
         if ((kind == TranscriptBlock::UserName || kind == TranscriptBlock::AssistantName) && !lines_.empty()) {
             lines_.push_back({kind, {}});
         }
-        for (auto &line : wrapKeepingIndent(blocks_[i].text, size.x)) {
-            lines_.push_back({kind, std::move(line)});
+        if (formatted_ && kind == TranscriptBlock::Assistant) {
+            const auto cells = [](const std::string &text) { return static_cast<int>(strwidth(text)); };
+            for (auto &line : renderMarkdown(blocks_[i].text, size.x, cells)) {
+                lines_.push_back({kind, std::move(line)});
+            }
+        } else {
+            for (auto &line : wrapKeepingIndent(blocks_[i].text, size.x)) {
+                lines_.push_back({kind, {{std::move(line), 0}}});
+            }
         }
+    }
+}
+
+void TranscriptView::setFormatted(bool formatted) {
+    if (formatted == formatted_) {
+        return;
+    }
+    const bool follow = atEnd();
+    // Stay at the block which was on the top.
+    std::size_t top = 0;
+    while (top + 1 < starts_.size() && starts_[top + 1] <= static_cast<std::size_t>(delta.y)) {
+        ++top;
+    }
+    formatted_ = formatted;
+    wrapFrom(0);
+    show(follow);
+    if (!follow && top < starts_.size()) {
+        scrollTo(0, static_cast<int>(starts_[top]));
     }
 }
 
@@ -114,6 +139,32 @@ void TranscriptView::changeBounds(const TRect &bounds) {
     wrapFrom(0);
     show(follow);
 }
+
+namespace {
+
+// Every style has a colour too: not every terminal knows italic or strike.
+TColorAttr spanColor(uint32_t fg, unsigned style) {
+    uint32_t bg = kWindowBg;
+    if (style & kCodeBlock) {
+        fg = 0xD8E0EC;
+        bg = 0x0C1626;
+    }
+    if (style & kQuote) fg = 0xB4C0D4;
+    if (style & kItalic) fg = 0xD7BDF0;
+    if (style & kBold) fg = 0xFFFFFF;
+    if (style & kHeading) fg = 0xF2C23E;
+    if (style & kCode) fg = 0x9CDCA0;
+    if (style & kLink) fg = 0x7FB4FF;
+    if (style & (kMuted | kStrike)) fg = 0x8FA0B8;
+    ushort attributes = 0;
+    if (style & kBold) attributes |= slBold;
+    if (style & kItalic) attributes |= slItalic;
+    if (style & kLink) attributes |= slUnderline;
+    if (style & kStrike) attributes |= slStrike;
+    return TColorAttr(TColor(TColorRGB(fg)), TColor(TColorRGB(bg)), attributes);
+}
+
+} // namespace
 
 void TranscriptView::draw() {
     const TColor background = TColorRGB(kWindowBg);
@@ -134,7 +185,15 @@ void TranscriptView::draw() {
         TDrawBuffer b;
         b.moveChar(0, ' ', color, static_cast<ushort>(size.x));
         if (at < lines_.size()) {
-            b.moveStr(0, lines_[at].text, color, static_cast<ushort>(size.x));
+            int x = 0;
+            for (const auto &span : lines_[at].text) {
+                if (x >= size.x) {
+                    break;
+                }
+                b.moveStr(static_cast<ushort>(x), span.text, spanColor(fg, span.style),
+                          static_cast<ushort>(size.x - x));
+                x += static_cast<int>(strwidth(span.text));
+            }
         }
         writeLine(0, y, size.x, 1, b);
     }

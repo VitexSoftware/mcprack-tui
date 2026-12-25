@@ -15,10 +15,19 @@ is always shown in the status line.
 The token needs the scopes of what you want to do;
 .B profile:read
 is necessary to recognise an administrator, chat needs
-.BR llm:access .
+.BR llm:access ,
+chat with a group of MCP servers
+.BR chat:access .
 .PP
 .B LLM \(-> New chat
 opens a chat window; several may be open at once.
+.B LLM \(-> MCP server group
+gives the chat the tools of the servers of one of your groups. Every tool call
+is shown first and runs only after you choose
+.BR Allow ,
+.B Always
+(this tool, in this window; not offered for a destructive tool) or
+.BR Deny .
 .B Saved chats
 reopens or deletes them. The
 .B Sync
@@ -127,7 +136,10 @@ sends,
 .BR Ctrl-Enter " or " Alt-Enter
 starts a new line,
 .B Esc
-stops the answer.
+stops the answer,
+.B F4
+switches between formatted answers and their Markdown source.
+The name above an answer tells how long you waited for it.
 .SH ENVIRONMENT
 .TP
 .B MCPRACK_URL

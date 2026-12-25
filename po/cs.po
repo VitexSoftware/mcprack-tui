@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mcprack-tui 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:00+0100\n"
+"POT-Creation-Date: 2026-12-25 18:36+0100\n"
 "PO-Revision-Date: 2026-12-22 21:00+0100\n"
 "Last-Translator: Vitex Software <info@vitexsoftware.cz>\n"
 "Language-Team: Czech <info@vitexsoftware.cz>\n"
@@ -12,16 +12,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: source/AboutView.cpp:50
+#: source/AboutView.cpp:51
 msgid "About"
 msgstr "O aplikaci"
 
-#: source/AboutView.cpp:52
+#: source/AboutView.cpp:53
 msgid "Space opens the link in a browser."
 msgstr "Mezerník otevře odkaz v prohlížeči."
 
-#: source/AboutView.cpp:61 source/ComparisonsWindow.cpp:84
-#: source/ComparisonsWindow.cpp:291 source/Dialogs.cpp:153
+#: source/AboutView.cpp:62 source/ComparisonsWindow.cpp:80
+#: source/ComparisonsWindow.cpp:287 source/Dialogs.cpp:153
 #: source/EntityDetailView.cpp:36 source/SavedChats.cpp:40
 #: source/StatusView.cpp:22 source/SyncWindow.cpp:26
 msgid "Close"
@@ -59,11 +59,11 @@ msgstr "Agent stále běží. Ukončit ho a zavřít okno?"
 msgid "~Alt-End~ All keys to agent"
 msgstr "~Alt-End~ Klávesy agentovi"
 
-#: source/AgentWindow.cpp:289 source/AppShell.cpp:177
+#: source/AgentWindow.cpp:289 source/AppShell.cpp:182
 msgid "~Alt-X~ Exit"
 msgstr "~Alt-X~ Konec"
 
-#: source/AgentWindow.cpp:289 source/AppShell.cpp:178
+#: source/AgentWindow.cpp:289 source/AppShell.cpp:183
 msgid "~F10~ Menu"
 msgstr "~F10~ Menu"
 
@@ -114,7 +114,7 @@ msgstr "API token je neplatný, vypršel nebo byl zneplatněn."
 msgid "Try again in (seconds):"
 msgstr "Zkuste to znovu za (sekund):"
 
-#: source/ApiClient.cpp:218 source/ChatWindow.cpp:102
+#: source/ApiClient.cpp:218 source/ChatWindow.cpp:153 source/ChatWindow.cpp:356
 #: source/EntityListView.cpp:162
 msgid "The server returned an unexpected answer."
 msgstr "Server vrátil neočekávanou odpověď."
@@ -143,11 +143,11 @@ msgstr "~K~atalog"
 msgid "MCP ~s~ervers"
 msgstr "MCP ~s~ervery"
 
-#: source/AppShell.cpp:106 source/AppShell.cpp:128
+#: source/AppShell.cpp:106 source/AppShell.cpp:133
 msgid "Private ~i~nstances"
 msgstr "Soukromé ~i~nstance"
 
-#: source/AppShell.cpp:107 source/AppShell.cpp:126
+#: source/AppShell.cpp:107 source/AppShell.cpp:131
 msgid "Access ~r~equests"
 msgstr "Žád~o~sti o přístup"
 
@@ -176,154 +176,170 @@ msgid "Saved c~h~ats..."
 msgstr "Uložené c~h~aty..."
 
 #: source/AppShell.cpp:114
+msgid "MCP server ~g~roup..."
+msgstr "S~k~upina MCP serverů..."
+
+#: source/AppShell.cpp:115
+msgid "~A~llow the tool call"
+msgstr "Povo~l~it volání nástroje"
+
+#: source/AppShell.cpp:116
+msgid "~D~eny the tool call"
+msgstr "Zamítno~u~t volání nástroje"
+
+#: source/AppShell.cpp:117
 msgid "Save ~f~iles from the answer"
 msgstr "Uložit sou~b~ory z odpovědi"
 
-#: source/AppShell.cpp:115
+#: source/AppShell.cpp:118
+msgid "Formatted / source te~x~t"
+msgstr "Formátovaný / ~z~drojový text"
+
+#: source/AppShell.cpp:120
 msgid "~M~odels"
 msgstr "~M~odely"
 
-#: source/AppShell.cpp:116
+#: source/AppShell.cpp:121
 msgid "My ~u~sage..."
 msgstr "Moje s~p~otřeba..."
 
-#: source/AppShell.cpp:117
+#: source/AppShell.cpp:122
 msgid "Shared ~p~rompt..."
 msgstr "S~d~ílený prompt..."
 
-#: source/AppShell.cpp:118
+#: source/AppShell.cpp:123
 msgid "Model ~b~enchmark..."
 msgstr "~T~est modelů..."
 
-#: source/AppShell.cpp:119
+#: source/AppShell.cpp:124
 msgid "Benchmark ~r~esults..."
 msgstr "V~y~hodnocení testu..."
 
-#: source/AppShell.cpp:120
+#: source/AppShell.cpp:125
 msgid "Compare run~s~..."
 msgstr "Poro~v~nat běhy testu..."
 
-#: source/AppShell.cpp:121
+#: source/AppShell.cpp:126
 msgid "Han~d~ results to a window..."
 msgstr "Před~a~t výsledky oknu..."
 
-#: source/AppShell.cpp:122
+#: source/AppShell.cpp:127
 msgid "Sa~v~ed files..."
 msgstr "~U~ložené soubory..."
 
-#: source/AppShell.cpp:123
+#: source/AppShell.cpp:128
 msgid "~A~dministration"
 msgstr "~S~práva"
 
-#: source/AppShell.cpp:124
+#: source/AppShell.cpp:129
 msgid "~S~ervers"
 msgstr "~S~ervery"
 
-#: source/AppShell.cpp:125
+#: source/AppShell.cpp:130
 msgid "~U~sers"
 msgstr "~U~živatelé"
 
-#: source/AppShell.cpp:127
+#: source/AppShell.cpp:132
 msgid "~T~emplates"
 msgstr "Šab~l~ony"
 
-#: source/AppShell.cpp:129
+#: source/AppShell.cpp:134
 msgid "LLM ~m~odels"
 msgstr "LLM ~m~odely"
 
-#: source/AppShell.cpp:130
+#: source/AppShell.cpp:135
 msgid "LLM ~b~ackends"
 msgstr "LLM ~b~ackendy"
 
-#: source/AppShell.cpp:131
+#: source/AppShell.cpp:136
 msgid "LLM usa~g~e..."
 msgstr "LLM s~p~otřeba..."
 
-#: source/AppShell.cpp:132
+#: source/AppShell.cpp:137
 msgid "~A~udit log"
 msgstr "Audit ~z~áznam"
 
-#: source/AppShell.cpp:133
+#: source/AppShell.cpp:138
 msgid "~W~indow"
 msgstr "~O~kna"
 
-#: source/AppShell.cpp:133
+#: source/AppShell.cpp:138
 msgid "~T~ile"
 msgstr "~D~laždice"
 
-#: source/AppShell.cpp:134
+#: source/AppShell.cpp:139
 msgid "C~a~scade"
 msgstr "~K~askáda"
 
-#: source/AppShell.cpp:135
+#: source/AppShell.cpp:140
 msgid "~M~inimize all"
 msgstr "~M~inimalizovat vše"
 
-#: source/AppShell.cpp:136
+#: source/AppShell.cpp:141
 msgid "~R~estore"
 msgstr "~O~bnovit"
 
-#: source/AppShell.cpp:137
+#: source/AppShell.cpp:142
 msgid "~N~ext"
 msgstr "Da~l~ší"
 
-#: source/AppShell.cpp:138
+#: source/AppShell.cpp:143
 msgid "~Z~oom"
 msgstr "~Z~většit"
 
-#: source/AppShell.cpp:139
+#: source/AppShell.cpp:144
 msgid "~C~lose"
 msgstr "Za~v~řít"
 
-#: source/AppShell.cpp:140
+#: source/AppShell.cpp:145
 msgid "Close a~l~l"
 msgstr "Zavřít vš~e~"
 
-#: source/AppShell.cpp:141
+#: source/AppShell.cpp:146
 msgid "~H~elp"
 msgstr "~N~ápověda"
 
-#: source/AppShell.cpp:142
+#: source/AppShell.cpp:147
 msgid "~A~bout"
 msgstr "O ~a~plikaci"
 
-#: source/AppShell.cpp:143
+#: source/AppShell.cpp:148
 msgid "Language: ~S~ystem"
 msgstr "Jazyk: ~s~ystémový"
 
-#: source/AppShell.cpp:153
+#: source/AppShell.cpp:158
 msgid "~S~ync"
 msgstr "S~y~nchronizace"
 
-#: source/AppShell.cpp:165
+#: source/AppShell.cpp:170
 msgid "A~g~ents"
 msgstr "~A~genti"
 
-#: source/AppShell.cpp:179
+#: source/AppShell.cpp:184
 msgid "~F2~ Actions"
 msgstr "~F2~ Akce"
 
-#: source/AppShell.cpp:335
+#: source/AppShell.cpp:340
 msgid "A synchronisation is running. Wait for it or stop it."
 msgstr "Probíhá synchronizace. Počkejte na ni, nebo ji zastavte."
 
-#: source/AppShell.cpp:375 source/AppShell.cpp:424
+#: source/AppShell.cpp:380 source/AppShell.cpp:429
 msgid "Synchronise the client with this instance?"
 msgstr "Synchronizovat klienta s touto instancí?"
 
-#: source/AppShell.cpp:376
+#: source/AppShell.cpp:381
 msgid "The tool gets the API token of this application."
 msgstr "Nástroj dostane API token této aplikace."
 
-#: source/AppShell.cpp:379 source/AppShell.cpp:425
+#: source/AppShell.cpp:384 source/AppShell.cpp:430
 msgid "Its hourly timer still uses client.env and will switch the client back."
 msgstr "Jeho hodinový časovač dál používá client.env a klienta přepne zpět."
 
-#: source/AppShell.cpp:397
+#: source/AppShell.cpp:402
 msgid "The tool which configures the agent is not installed:"
 msgstr "Nástroj, který agenta konfiguruje, není nainstalovaný:"
 
-#: source/AppShell.cpp:417
+#: source/AppShell.cpp:422
 msgid ""
 "The API token has no scope proxy:access, so the agent could not use the MCP "
 "servers. Create a token with the preset \"Terminal application\" and save it "
@@ -333,15 +349,15 @@ msgstr ""
 "servery. Vytvořte token s předvolbou „Terminálová aplikace“ a uložte jej v "
 "nabídce Připojení."
 
-#: source/AppShell.cpp:426
+#: source/AppShell.cpp:431
 msgid "The agent was not synchronised."
 msgstr "Agent nebyl synchronizován."
 
-#: source/AppShell.cpp:444
+#: source/AppShell.cpp:449
 msgid "The synchronisation failed; see its window."
 msgstr "Synchronizace selhala; podívejte se do jejího okna."
 
-#: source/AppShell.cpp:451
+#: source/AppShell.cpp:456
 msgid ""
 "This instance uses OAuth. In Claude Code, type /mcp to sign in to the MCP "
 "servers."
@@ -349,55 +365,55 @@ msgstr ""
 "Tato instance používá OAuth. V Claude Code zadejte /mcp a přihlaste se k MCP "
 "serverům."
 
-#: source/AppShell.cpp:456
+#: source/AppShell.cpp:461
 msgid "Start the agent without preparation?"
 msgstr "Spustit agenta bez přípravy?"
 
-#: source/AppShell.cpp:560 source/AppShell.cpp:643
+#: source/AppShell.cpp:565 source/AppShell.cpp:648
 msgid "Nothing is checked."
 msgstr "Nic není zaškrtnuto."
 
-#: source/AppShell.cpp:564
+#: source/AppShell.cpp:569
 msgid "Write the prompt first."
 msgstr "Nejdřív napište prompt."
 
-#: source/AppShell.cpp:569 source/Comparison.cpp:170
+#: source/AppShell.cpp:574 source/Comparison.cpp:170
 msgid "sent"
 msgstr "odesláno"
 
-#: source/AppShell.cpp:571 source/Comparison.cpp:164 source/Comparison.cpp:407
+#: source/AppShell.cpp:576 source/Comparison.cpp:164 source/Comparison.cpp:407
 msgid "waiting"
 msgstr "čeká"
 
-#: source/AppShell.cpp:574 source/Comparison.cpp:175
+#: source/AppShell.cpp:579 source/Comparison.cpp:175
 msgid "skipped"
 msgstr "přeskočeno"
 
-#: source/AppShell.cpp:582
+#: source/AppShell.cpp:587
 msgid "The result record could not be saved:"
 msgstr "Záznam výsledků se nepodařilo uložit:"
 
-#: source/AppShell.cpp:593
+#: source/AppShell.cpp:598
 msgid "The window has been closed."
 msgstr "Okno už bylo zavřeno."
 
-#: source/AppShell.cpp:613
+#: source/AppShell.cpp:618
 msgid "The window cannot take a prompt now:"
 msgstr "Okno teď prompt nepřijme:"
 
-#: source/AppShell.cpp:614
+#: source/AppShell.cpp:619
 msgid "unknown reason"
 msgstr "neznámý důvod"
 
-#: source/AppShell.cpp:646
+#: source/AppShell.cpp:651
 msgid "Restart these agents and start new chats?"
 msgstr "Restartovat tyto agenty a začít nové chaty?"
 
-#: source/AppShell.cpp:698
+#: source/AppShell.cpp:703
 msgid "reset"
 msgstr "resetováno"
 
-#: source/AppShell.cpp:708
+#: source/AppShell.cpp:713
 msgid "Agents are still running. Stop them and quit?"
 msgstr "Agenti stále běží. Ukončit je i aplikaci?"
 
@@ -454,7 +470,7 @@ msgid "Repetitions"
 msgstr "Opakování"
 
 #: source/BenchmarkWizard.cpp:129 source/Comparison.cpp:257
-#: source/ComparisonsWindow.cpp:234
+#: source/ComparisonsWindow.cpp:230
 msgid "Note"
 msgstr "Poznámka"
 
@@ -543,7 +559,7 @@ msgstr "Všechna okna"
 msgid "Chats one after another"
 msgstr "Chaty postupně"
 
-#: source/BroadcastWindow.cpp:24 source/ChatWindow.cpp:43
+#: source/BroadcastWindow.cpp:24 source/ChatWindow.cpp:68
 msgid "Send"
 msgstr "Odeslat"
 
@@ -551,148 +567,227 @@ msgstr "Odeslat"
 msgid "Reset"
 msgstr "Resetovat"
 
-#: source/BroadcastWindow.cpp:24 source/ComparisonsWindow.cpp:279
+#: source/BroadcastWindow.cpp:24 source/ComparisonsWindow.cpp:275
 msgid "Results"
 msgstr "Výsledky"
 
-#: source/Chat.cpp:190 source/Comparison.cpp:331
+#: source/Chat.cpp:266 source/Comparison.cpp:331
 msgid "Invalid conversation name."
 msgstr "Neplatný název konverzace."
 
-#: source/ChatWindow.cpp:44 source/SyncWindow.cpp:23
+#: source/ChatWindow.cpp:27
+msgid ""
+"This API token lacks the chat:access scope. Create a token with it to chat "
+"with MCP tools."
+msgstr "Tomuto API tokenu chybí rozsah chat:access. Pro chat s nástroji MCP vytvořte token, který ho má."
+
+#: source/ChatWindow.cpp:69 source/ChatWindow.cpp:84 source/SyncWindow.cpp:23
 msgid "Stop"
 msgstr "Zastavit"
 
-#: source/ChatWindow.cpp:45 source/ChatWindow.cpp:473 source/Comparison.cpp:245
-#: source/ComparisonsWindow.cpp:232
+#: source/ChatWindow.cpp:70 source/ChatWindow.cpp:856 source/Comparison.cpp:245
+#: source/ComparisonsWindow.cpp:228
 msgid "Model"
 msgstr "Model"
 
-#: source/ChatWindow.cpp:46
+#: source/ChatWindow.cpp:71
+msgid "Group"
+msgstr "Skupina"
+
+#: source/ChatWindow.cpp:72
 msgid "Copy"
 msgstr "Kopie"
 
-#: source/ChatWindow.cpp:47
+#: source/ChatWindow.cpp:73
 msgid "Save"
 msgstr "Uložit"
 
-#: source/ChatWindow.cpp:125
+#: source/ChatWindow.cpp:81
+msgid "Allow"
+msgstr "Povolit"
+
+#: source/ChatWindow.cpp:82
+msgid "Always"
+msgstr "Vždy"
+
+#: source/ChatWindow.cpp:83 source/EntityRegistry.cpp:290
+msgid "Deny"
+msgstr "Zamítnout"
+
+#: source/ChatWindow.cpp:176
 msgid "The model is no longer available:"
 msgstr "Model už není dostupný:"
 
-#: source/ChatWindow.cpp:131
+#: source/ChatWindow.cpp:183
 msgid "No model is available to you."
 msgstr "Nemáte dostupný žádný model."
 
-#: source/ChatWindow.cpp:154 source/ChatWindow.cpp:365
+#: source/ChatWindow.cpp:206 source/ChatWindow.cpp:723
 msgid "New chat"
 msgstr "Nový chat"
 
-#: source/ChatWindow.cpp:163
+#: source/ChatWindow.cpp:215
 msgid "deleted"
 msgstr "smazáno"
 
-#: source/ChatWindow.cpp:165 source/Comparison.cpp:167
+#: source/ChatWindow.cpp:217 source/Comparison.cpp:167
 msgid "answering"
 msgstr "odpovídá"
 
-#: source/ChatWindow.cpp:304
-msgid "The answer was cut off."
-msgstr "Odpověď byla přerušena."
+#: source/ChatWindow.cpp:323
+msgid "The model asked for tools too many times; the answer was stopped."
+msgstr "Model žádal o nástroje příliš mnohokrát; odpověď byla zastavena."
 
-#: source/ChatWindow.cpp:308
-msgid "The model reached its output limit."
-msgstr "Model dosáhl limitu délky odpovědi."
-
-#: source/ChatWindow.cpp:310
+#: source/ChatWindow.cpp:401 source/ChatWindow.cpp:655
 msgid "The model sent an empty answer."
 msgstr "Model vrátil prázdnou odpověď."
 
-#: source/ChatWindow.cpp:314
+#: source/ChatWindow.cpp:403 source/ChatWindow.cpp:659
 msgid "The answer contains files: LLM, Save files from the answer."
 msgstr "Odpověď obsahuje soubory: LLM, Uložit soubory z odpovědi."
 
-#: source/ChatWindow.cpp:325 source/ChatWindow.cpp:326 source/SyncWindow.cpp:84
+#: source/ChatWindow.cpp:422
+msgid "destructive"
+msgstr "destruktivní"
+
+#: source/ChatWindow.cpp:502
+msgid "A destructive tool has to be allowed call by call."
+msgstr "Destruktivní nástroj je třeba povolit při každém volání."
+
+#: source/ChatWindow.cpp:554
+msgid "(none - chat without tools)"
+msgstr "(žádná - chat bez nástrojů)"
+
+#: source/ChatWindow.cpp:579
+msgid ""
+"You have no group of MCP servers. Create one on the Groups page of the web "
+"interface."
+msgstr "Nemáte žádnou skupinu MCP serverů. Vytvořte ji na stránce Skupiny ve webovém rozhraní."
+
+#: source/ChatWindow.cpp:583
+msgid "MCP server group"
+msgstr "Skupina MCP serverů"
+
+#: source/ChatWindow.cpp:593
+msgid "Servers of the group which you cannot use:"
+msgstr "Servery skupiny, které nemůžete použít:"
+
+#: source/ChatWindow.cpp:649
+msgid "The answer was cut off."
+msgstr "Odpověď byla přerušena."
+
+#: source/ChatWindow.cpp:653
+msgid "The model reached its output limit."
+msgstr "Model dosáhl limitu délky odpovědi."
+
+#: source/ChatWindow.cpp:667 source/ChatWindow.cpp:668
+#: source/ChatWindow.cpp:679 source/ChatWindow.cpp:680 source/SyncWindow.cpp:84
 msgid "Stopped."
 msgstr "Zastaveno."
 
-#: source/ChatWindow.cpp:336 source/Comparison.cpp:451
+#: source/ChatWindow.cpp:690 source/ChatWindow.cpp:692
+#: source/Comparison.cpp:451
 msgid "window closed"
 msgstr "okno zavřeno"
 
-#: source/ChatWindow.cpp:349
+#: source/ChatWindow.cpp:706
 msgid "conversation deleted"
 msgstr "konverzace smazána"
 
-#: source/ChatWindow.cpp:359
+#: source/ChatWindow.cpp:717
 msgid "The conversation could not be saved:"
 msgstr "Konverzaci se nepodařilo uložit:"
 
-#: source/ChatWindow.cpp:377 source/ChatWindow.cpp:525
+#: source/ChatWindow.cpp:735 source/ChatWindow.cpp:911
 msgid "You"
 msgstr "Vy"
 
-#: source/ChatWindow.cpp:377 source/ChatWindow.cpp:525
+#: source/ChatWindow.cpp:735 source/ChatWindow.cpp:911
 msgid "Assistant"
 msgstr "Asistent"
 
-#: source/ChatWindow.cpp:379
+#: source/ChatWindow.cpp:736
 msgid "interrupted"
 msgstr "přerušeno"
 
-#: source/ChatWindow.cpp:392
+#: source/ChatWindow.cpp:748 source/ChatWindow.cpp:909
+msgid "Tool"
+msgstr "Nástroj"
+
+#: source/ChatWindow.cpp:757
+msgid "Allow this tool call?"
+msgstr "Povolit volání tohoto nástroje?"
+
+#: source/ChatWindow.cpp:757
+msgid "Running the tool"
+msgstr "Spouští se nástroj"
+
+#: source/ChatWindow.cpp:765
 msgid ""
-"Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer."
+"Enter sends, Ctrl-Enter or Alt-Enter starts a new line, Esc stops an answer, "
+"F4 shows the source."
 msgstr ""
 "Enter odešle, Ctrl-Enter nebo Alt-Enter začne nový řádek, Esc zastaví "
-"odpověď."
+"odpověď, F4 ukáže zdrojový text."
 
-#: source/ChatWindow.cpp:396
+#: source/ChatWindow.cpp:769
 msgid "Too long for the model; oldest messages not sent:"
 msgstr "Pro model příliš dlouhé; neodeslané nejstarší zprávy:"
 
-#: source/ChatWindow.cpp:415
+#: source/ChatWindow.cpp:788
 msgid "default model"
 msgstr "výchozí model"
 
-#: source/ChatWindow.cpp:417
-msgid "thinking..."
-msgstr "přemýšlí..."
+#: source/ChatWindow.cpp:793
+msgid "allow the tool?"
+msgstr "povolit nástroj?"
 
-#: source/ChatWindow.cpp:418
+#: source/ChatWindow.cpp:794
+msgid "running a tool..."
+msgstr "běží nástroj..."
+
+#: source/ChatWindow.cpp:795 source/ChatWindow.cpp:798
 msgid "answering..."
 msgstr "odpovídá..."
 
-#: source/ChatWindow.cpp:420
+#: source/ChatWindow.cpp:797
+msgid "thinking..."
+msgstr "přemýšlí..."
+
+#: source/ChatWindow.cpp:800
 msgid "failed"
 msgstr "selhalo"
 
-#: source/ChatWindow.cpp:422
+#: source/ChatWindow.cpp:802
 msgid "tokens"
 msgstr "tokeny"
 
-#: source/ChatWindow.cpp:469 source/EntityRegistry.cpp:164
+#: source/ChatWindow.cpp:806
+msgid "waited"
+msgstr "čekání"
+
+#: source/ChatWindow.cpp:852 source/EntityRegistry.cpp:164
 #: source/EntityRegistry.cpp:328 source/EntityRegistry.cpp:340
 msgid "Default"
 msgstr "Výchozí"
 
-#: source/ChatWindow.cpp:485
+#: source/ChatWindow.cpp:868
 msgid "The last answer was copied."
 msgstr "Poslední odpověď byla zkopírována."
 
-#: source/ChatWindow.cpp:505 source/Handover.cpp:109
+#: source/ChatWindow.cpp:888 source/Handover.cpp:109
 msgid "Could not save the files:"
 msgstr "Soubory se nepodařilo uložit:"
 
-#: source/ChatWindow.cpp:507
+#: source/ChatWindow.cpp:890
 msgid "Saved:"
 msgstr "Uloženo:"
 
-#: source/ChatWindow.cpp:515
+#: source/ChatWindow.cpp:898
 msgid "The last answer contains no file."
 msgstr "Poslední odpověď neobsahuje žádný soubor."
 
-#: source/ChatWindow.cpp:527 source/Comparison.cpp:254 source/SavedChats.cpp:78
+#: source/ChatWindow.cpp:914 source/Comparison.cpp:254 source/SavedChats.cpp:78
 msgid "Conversation"
 msgstr "Konverzace"
 
@@ -724,12 +819,12 @@ msgstr "Ověřené schopnosti"
 msgid "Kind"
 msgstr "Druh"
 
-#: source/Comparison.cpp:231 source/ComparisonsWindow.cpp:53
+#: source/Comparison.cpp:231 source/ComparisonsWindow.cpp:49
 msgid "Model or agent"
 msgstr "Model nebo agent"
 
 #: source/Comparison.cpp:231 source/Comparison.cpp:246
-#: source/ComparisonsWindow.cpp:233
+#: source/ComparisonsWindow.cpp:229
 msgid "Settings"
 msgstr "Nastavení"
 
@@ -737,15 +832,15 @@ msgstr "Nastavení"
 msgid "Attempts"
 msgstr "Pokusy"
 
-#: source/Comparison.cpp:232 source/ComparisonsWindow.cpp:53
+#: source/Comparison.cpp:232 source/ComparisonsWindow.cpp:49
 msgid "Solved"
 msgstr "Zvládl"
 
-#: source/Comparison.cpp:232 source/ComparisonsWindow.cpp:54
+#: source/Comparison.cpp:232 source/ComparisonsWindow.cpp:50
 msgid "Partly"
 msgstr "Částečně"
 
-#: source/Comparison.cpp:232 source/ComparisonsWindow.cpp:54
+#: source/Comparison.cpp:232 source/ComparisonsWindow.cpp:50
 msgid "Failed"
 msgstr "Nezvládl"
 
@@ -806,128 +901,128 @@ msgstr "neodesláno"
 msgid "cancelled"
 msgstr "zrušeno"
 
-#: source/ComparisonsWindow.cpp:37 source/ComparisonsWindow.cpp:42
+#: source/ComparisonsWindow.cpp:33 source/ComparisonsWindow.cpp:38
 msgid "Export"
 msgstr "Export"
 
-#: source/ComparisonsWindow.cpp:53
+#: source/ComparisonsWindow.cpp:49
 msgid "Tries"
 msgstr "Pokusů"
 
-#: source/ComparisonsWindow.cpp:54
+#: source/ComparisonsWindow.cpp:50
 msgid "Median"
 msgstr "Medián"
 
-#: source/ComparisonsWindow.cpp:63
+#: source/ComparisonsWindow.cpp:59
 msgid "Agents run with tools, chats ask the model alone."
 msgstr "Agenti mají nástroje, chat se ptá jen modelu."
 
-#: source/ComparisonsWindow.cpp:64
+#: source/ComparisonsWindow.cpp:60
 msgid "A few tries prove little: answers differ."
 msgstr "Pár pokusů dokazuje málo: odpovědi se liší."
 
-#: source/ComparisonsWindow.cpp:65
+#: source/ComparisonsWindow.cpp:61
 msgid "Summary"
 msgstr "Souhrn"
 
-#: source/ComparisonsWindow.cpp:73
+#: source/ComparisonsWindow.cpp:69
 msgid "Attempt"
 msgstr "Pokus"
 
-#: source/ComparisonsWindow.cpp:82
+#: source/ComparisonsWindow.cpp:78
 msgid "~S~olved"
 msgstr "~Z~vládl"
 
-#: source/ComparisonsWindow.cpp:82
+#: source/ComparisonsWindow.cpp:78
 msgid "~P~artly"
 msgstr "Čás~t~ečně"
 
-#: source/ComparisonsWindow.cpp:82
+#: source/ComparisonsWindow.cpp:78
 msgid "~F~ailed"
 msgstr "~N~ezvládl"
 
-#: source/ComparisonsWindow.cpp:83
+#: source/ComparisonsWindow.cpp:79
 msgid "~E~dit"
 msgstr "~U~pravit"
 
-#: source/ComparisonsWindow.cpp:83
+#: source/ComparisonsWindow.cpp:79
 msgid "~A~nswer"
 msgstr "~O~dpověď"
 
-#: source/ComparisonsWindow.cpp:83
+#: source/ComparisonsWindow.cpp:79
 msgid "P~r~ompt"
 msgstr "~P~rompt"
 
-#: source/ComparisonsWindow.cpp:123 source/ComparisonsWindow.cpp:341
+#: source/ComparisonsWindow.cpp:119 source/ComparisonsWindow.cpp:337
 msgid "Prompt"
 msgstr "Prompt"
 
-#: source/ComparisonsWindow.cpp:140
+#: source/ComparisonsWindow.cpp:136
 msgid "Rating"
 msgstr "Hodnocení"
 
-#: source/ComparisonsWindow.cpp:140
+#: source/ComparisonsWindow.cpp:136
 msgid "State"
 msgstr "Stav"
 
-#: source/ComparisonsWindow.cpp:140 source/EntityRegistry.cpp:388
+#: source/ComparisonsWindow.cpp:136 source/EntityRegistry.cpp:388
 msgid "Time"
 msgstr "Čas"
 
-#: source/ComparisonsWindow.cpp:140
+#: source/ComparisonsWindow.cpp:136
 msgid "Window"
 msgstr "Okno"
 
-#: source/ComparisonsWindow.cpp:144
+#: source/ComparisonsWindow.cpp:140
 msgid "error"
 msgstr "chyba"
 
-#: source/ComparisonsWindow.cpp:196
+#: source/ComparisonsWindow.cpp:192
 msgid "The prompt did not reach this window."
 msgstr "Prompt se do tohoto okna nedostal."
 
-#: source/ComparisonsWindow.cpp:232
+#: source/ComparisonsWindow.cpp:228
 msgid "For an agent: the model it was set to."
 msgstr "U agenta: model, který měl nastavený."
 
-#: source/ComparisonsWindow.cpp:233
+#: source/ComparisonsWindow.cpp:229
 msgid "What could change the result."
 msgstr "Co mohlo ovlivnit výsledek."
 
-#: source/ComparisonsWindow.cpp:261
+#: source/ComparisonsWindow.cpp:257
 msgid "There is no answer yet."
 msgstr "Odpověď zatím není."
 
-#: source/ComparisonsWindow.cpp:287
+#: source/ComparisonsWindow.cpp:283
 msgid "~O~pen"
 msgstr "~O~tevřít"
 
-#: source/ComparisonsWindow.cpp:288
+#: source/ComparisonsWindow.cpp:284
 msgid "S~u~mmary"
 msgstr "So~u~hrn"
 
-#: source/ComparisonsWindow.cpp:289
+#: source/ComparisonsWindow.cpp:285
 msgid "E~x~port"
 msgstr "E~x~port"
 
-#: source/ComparisonsWindow.cpp:290
+#: source/ComparisonsWindow.cpp:286
 msgid "~D~elete"
 msgstr "~S~mazat"
 
-#: source/ComparisonsWindow.cpp:341
+#: source/ComparisonsWindow.cpp:337
 msgid "Sent"
 msgstr "Odesláno"
 
-#: source/ComparisonsWindow.cpp:341
+#: source/ComparisonsWindow.cpp:337
 msgid "Rated"
 msgstr "Hodnoceno"
 
-#: source/ComparisonsWindow.cpp:353 source/Dialogs.cpp:95
+#: source/ComparisonsWindow.cpp:349 source/Dialogs.cpp:95
 #: source/SavedChats.cpp:83
 msgid "(empty)"
 msgstr "(prázdné)"
 
-#: source/ComparisonsWindow.cpp:369
+#: source/ComparisonsWindow.cpp:365
 msgid "Delete the record?"
 msgstr "Smazat záznam?"
 
@@ -1449,10 +1544,6 @@ msgstr "Schválit"
 #: source/EntityRegistry.cpp:289
 msgid "Allow {username} to use the server {server_name}?"
 msgstr "Povolit uživateli {username} server {server_name}?"
-
-#: source/EntityRegistry.cpp:290
-msgid "Deny"
-msgstr "Zamítnout"
 
 #: source/EntityRegistry.cpp:292
 msgid "Deny {username} the server {server_name}?"
@@ -2100,9 +2191,6 @@ msgstr "Selhalo, návratový kód:"
 
 #~ msgid "sum"
 #~ msgstr "součet"
-
-#~ msgid "other structure"
-#~ msgstr "jiná struktura"
 
 #~ msgid "time limit reached"
 #~ msgstr "vypršel čas"

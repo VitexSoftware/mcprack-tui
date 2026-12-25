@@ -58,8 +58,29 @@ the one in the header switches all the shown rows. *Chat all* (or `a`) opens a
 new chat with every model that is both shown (see the filter) and checked, lays
 them side by side and opens the shared prompt next to them, so that one
 assignment can be sent to all of them. Nothing is sent by itself. The token needs the `llm:access` scope. It is a plain conversation
-with the model: no MCP tools, skills or attachments. While an answer is awaited
+with the model: no skills or attachments, and no MCP tools unless you choose a
+group. While an answer is awaited
 a looper caterpillar crawls to and fro in the status row of the window.
+
+Answers are formatted from Markdown: headings, emphasis, lists, quotes, code
+blocks, tables and links. *F4* (or *LLM → Formatted / source text*) switches the
+window to the source and back. *Copy*, *Save* and the saved files always keep
+the source. The name above an answer and the status row tell how long you waited
+for it, from sending to its end.
+
+### MCP tools in a chat
+
+*LLM → MCP server group* (or the *Group* button) offers the model the tools of
+the servers in one of your groups. Groups are created on the *Groups* page of the
+web interface. The token needs the `chat:access` scope. The server must provide
+the `/api/v1/groups` and `/api/v1/chat` endpoints.
+
+A tool never runs by itself. The call and its arguments are shown with the
+buttons *Allow*, *Always*, *Deny* and *Stop*; *LLM → Allow* or *Deny the tool
+call* do the same from the keyboard. *Always* holds for that tool in that window
+and is not offered for a destructive one. The approval is asked by this client:
+the server runs whatever a token with `chat:access` sends it. The answer arrives
+at once, not word by word. The group and the tool calls are saved with the chat.
 
 *LLM → Saved chats* reopens or deletes conversations. They are kept on this
 computer in `~/.local/share/mcprack-tui/chats/`, separately for each instance,
@@ -87,7 +108,8 @@ each instance, in files only you can read.
 
 What the results do and do not show:
 
-- A chat has no MCP tools or skills: it shows what the model alone can do, an
+- A chat without a group has no MCP tools or skills: it shows what the model
+  alone can do, an
   agent what the whole setup can do. The summary keeps them apart.
 - One attempt proves nothing, answers differ. Look at the number of attempts.
 - Times depend on other load on the model server, and on its hardware. They do
@@ -219,13 +241,14 @@ an agent ends, its output stays until you press a key.
 | i or F2 | actions; possible values in a form |
 | F10, F6, F5, Alt-F3, Alt-X | menu, next window, zoom, close, exit |
 | in a chat: Enter, Ctrl-Enter or Alt-Enter, Esc | send, new line, stop the answer |
+| in a chat: F4 | formatted answers or their source |
 | in the shared prompt: Enter, Ctrl-Enter or Alt-Enter | send, new line |
 
 ## Build
 
 ```sh
 sudo apt install cmake g++ pkgconf gettext python3 libtvision-dev libtvision-widgets-dev tvterm-core-dev \
-     libncurses-dev nlohmann-json3-dev libcurl4-openssl-dev
+     libncurses-dev nlohmann-json3-dev libcurl4-openssl-dev libmd4c-dev
 make          # compile into build/
 make test     # run the tests
 make run ARGS=--envfile=test.env
@@ -255,7 +278,7 @@ FreeBSD 15.2.
 
 To build it, on FreeBSD:
 
-    pkg install curl gettext-runtime libvterm tvision \
+    pkg install curl gettext-runtime libvterm md4c tvision \
         cmake-core gettext-tools nlohmann-json pkgconf python3
     sh freebsd/build-pkg.sh
 

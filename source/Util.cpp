@@ -81,6 +81,10 @@ std::string sanitize(const std::string &text) {
     return out;
 }
 
+std::string formatSeconds(long ms) {
+    return ms < 0 ? std::string() : std::to_string(ms / 1000) + "." + std::to_string(ms / 100 % 10) + " s";
+}
+
 std::string trim(const std::string &text) {
     const char *ws = " \t\r\n";
     const auto b = text.find_first_not_of(ws);

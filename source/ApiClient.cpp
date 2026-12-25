@@ -43,7 +43,7 @@ public:
             curl_easy_setopt(easy_, CURLOPT_LOW_SPEED_LIMIT, 1L);
             curl_easy_setopt(easy_, CURLOPT_LOW_SPEED_TIME, kStreamIdleSeconds);
         } else {
-            curl_easy_setopt(easy_, CURLOPT_TIMEOUT_MS, totalMs);
+            curl_easy_setopt(easy_, CURLOPT_TIMEOUT_MS, request.timeoutMs > 0 ? request.timeoutMs : totalMs);
         }
         curl_easy_setopt(easy_, CURLOPT_USERAGENT, "mcprack-tui/" MCPRACK_TUI_VERSION);
         curl_easy_setopt(easy_, CURLOPT_ERRORBUFFER, errorBuffer_);

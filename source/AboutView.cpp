@@ -23,6 +23,7 @@ constexpr Link kLinks[] = {
     {"Turbo Vision", "https://github.com/magiblot/tvision"},
     {"libcurl", "https://curl.se/libcurl/"},
     {"nlohmann/json", "https://github.com/nlohmann/json"},
+    {"MD4C", "https://github.com/mity/md4c"},
 };
 
 // Detached and silent, so that nothing writes over the screen.
