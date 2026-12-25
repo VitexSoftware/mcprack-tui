@@ -70,6 +70,11 @@ answer tells when it arrived, how long you waited for it, from sending to its en
 and how long until its first text (a chat with a group does not stream, so there
 the first text comes with a whole step). The status row repeats the wait.
 
+The bar at the right of the status row shows how much of the context of the
+model the conversation takes, when the server tells the size of that context and
+the window is wide enough. It follows the tokens the server counted for the last
+answer; `~` marks a value which is (partly) estimated by this client.
+
 ### MCP tools in a chat
 
 *LLM → MCP server group* (or the *Group* button) offers the model the tools of

@@ -86,6 +86,10 @@ struct ChatContext {
 // too, within the limits of the chat API; a call without a result gets one.
 ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTokens, bool withTools = false);
 
+// Roughly what the messages take of the context of a model, counted as
+// requestMessages() does.
+std::size_t estimateTokens(const std::vector<ChatMessage> &messages, std::size_t from, bool withTools);
+
 // ${XDG_DATA_HOME:-~/.local/share}/mcprack-tui/chats
 std::string defaultChatDirectory();
 

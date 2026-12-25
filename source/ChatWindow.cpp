@@ -21,6 +21,11 @@ namespace {
 constexpr int kMaxSteps = 15;
 // A model may need minutes to load, and a tool may be slow.
 constexpr long kToolTimeoutMs = 600000;
+// Allow is ignored this long after a question appears.
+constexpr std::chrono::milliseconds kAnswerDelay{400};
+// The bar of the context occupancy, and the narrowest window which has one.
+constexpr int kContextBar = 16;
+constexpr int kContextMinWidth = 56;
 // How much of a tool result the transcript shows; the model gets all of it.
 constexpr std::size_t kShownResult = 1500;
 
@@ -93,6 +98,9 @@ ChatWindow::ChatWindow(const TRect &bounds, ApiClient &client, Conversation conv
     panel_ = new ApprovalPanel(TRect(0, 0, 10, 3));
     panel_->setState(sfVisible, False);
     insert(panel_);
+    context_ = new tvw::ProgressBar(TRect(0, 0, kContextBar, 1));
+    context_->setState(sfVisible, False);
+    insert(context_);
     const std::pair<const char *, ushort> buttons[] = {{_("Send"), cmChatSend},
                                                        {_("Stop"), cmChatStop},
                                                        {_("Model"), cmChatModel},
@@ -181,12 +189,15 @@ void ChatWindow::layout() {
             }
             return view != approvalButtons_[0] || viewable_;
         };
-        const auto count = std::count_if(views.begin(), views.end(), offered);
+        // Every button keeps its place: a click meant for Deny of the previous
+        // question must not land on Always of the next one.
+        const auto count = views.size();
         const int width = std::max(4, std::min(11, (w - 2) / static_cast<int>(count)));
         int x = 1;
         for (TView *view : views) {
             if (!offered(view)) {
                 view->setState(sfVisible, False);
+                x += width;
                 continue;
             }
             place(view, visible, TRect(x, buttonsTop, x + width, h - 1));
@@ -202,6 +213,7 @@ void ChatWindow::layout() {
     } else if (body) {
         focusDefault();
     }
+    updateContext();
     if (asking != shownAsking_) {
         shownAsking_ = asking;
         updateTitle();
@@ -213,6 +225,57 @@ void ChatWindow::layout() {
 
 // A button is pressed by Space only, so an Enter typed into the input cannot
 // answer a question which has just appeared.
+int ChatWindow::modelMaxInput() const {
+    for (const auto &m : models_) {
+        if (conversation_.model.empty() ? m.isDefault : m.id == conversation_.model) {
+            return m.maxInput;
+        }
+    }
+    return 0;
+}
+
+int ChatWindow::contextWidth() const {
+    // The label, "~" of an estimate, blanks around and the bar.
+    return context_ != nullptr && (context_->state & sfVisible) != 0 ? strwidth(_("context")) + 4 + kContextBar : 0;
+}
+
+// The server tells the size of a request with its answer: the messages up to
+// this one. Without it, and for what came later, the size is estimated.
+void ChatWindow::measureContext(int promptTokens, int completionTokens) {
+    if (promptTokens < 0) {
+        return;
+    }
+    contextTokens_ = promptTokens + std::max(completionTokens, 0);
+    measured_ = conversation_.messages.size();
+}
+
+void ChatWindow::updateContext() {
+    if (context_ == nullptr) {
+        return;
+    }
+    const int maximum = modelMaxInput();
+    // A waiting question needs the whole status row.
+    const bool visible = maximum > 0 && statusRow_ >= 0 && size.x >= kContextMinWidth && !(turn_ && turn_->asking);
+    if (!visible) {
+        context_->setState(sfVisible, False);
+        return;
+    }
+    TRect r(size.x - 2 - kContextBar, statusRow_, size.x - 2, statusRow_ + 1);
+    context_->changeBounds(r);
+    context_->setState(sfVisible, True);
+
+    const bool tools = conversation_.group.active();
+    const bool measured = contextTokens_ >= 0 && measured_ <= conversation_.messages.size();
+    const std::size_t from = measured ? measured_ : 0;
+    std::size_t used = (measured ? static_cast<std::size_t>(contextTokens_) : 0) +
+                       estimateTokens(conversation_.messages, from, tools);
+    const std::size_t streamed = stream_ ? stream_->content().size() / 3 : 0;
+    used += streamed;
+    contextEstimated_ = !measured || from < conversation_.messages.size() || streamed > 0;
+    context_->setRange(maximum);
+    context_->setValue(static_cast<long>(used));
+}
+
 void ChatWindow::focusDefault() {
     if (turn_ && turn_->asking) {
         approvalButtons_[kDeny]->select();
@@ -335,6 +398,8 @@ void ChatWindow::reset() {
     omitted_ = 0;
     promptTokens_ = completionTokens_ = -1;
     waitMs_ = -1;
+    contextTokens_ = -1;
+    measured_ = 0;
     updateTitle();
     update();
 }
@@ -465,6 +530,9 @@ void ChatWindow::takeStep(const ApiResponse &response) {
     };
     add(turn_->promptTokens, "prompt_tokens");
     add(turn_->completionTokens, "completion_tokens");
+    // The turn sums all its steps; the context is what the last one took.
+    const int stepPrompt = jsonToInt(usage, "prompt_tokens", -1);
+    const int stepCompletion = jsonToInt(usage, "completion_tokens", -1);
     const std::string note = jsonToString(jsonAt(response.data, "note"));
     if (!note.empty()) {
         note_ = sanitize(note);
@@ -492,6 +560,7 @@ void ChatWindow::takeStep(const ApiResponse &response) {
         }
         answer.toolCalls = calls.empty() ? nlohmann::json() : calls;
         conversation_.messages.push_back(std::move(answer));
+        measureContext(stepPrompt, stepCompletion);
     }
     if (calls.empty()) {
         outcome_.answer = content;
@@ -545,6 +614,7 @@ void ChatWindow::nextCall() {
         return;
     }
     turn_->asking = true;
+    askedAt_ = std::chrono::steady_clock::now();
     caterpillar_.stop();
     layout();
     update();
@@ -590,6 +660,10 @@ void ChatWindow::addResult(const std::string &content) {
 
 void ChatWindow::decide(unsigned short command) {
     if (!turn_ || !turn_->asking || (command != cmChatDeny && !viewable_)) {
+        return;
+    }
+    // A double click or a repeated key must not answer the next question too.
+    if (command != cmChatDeny && std::chrono::steady_clock::now() - askedAt_ < kAnswerDelay) {
         return;
     }
     if (command == cmChatDeny) {
@@ -756,6 +830,7 @@ void ChatWindow::keepAnswer(bool interrupted, const std::string &error) {
     }
     promptTokens_ = stream_->promptTokens();
     completionTokens_ = stream_->completionTokens();
+    measureContext(promptTokens_, completionTokens_);
     stream_.reset();
     save();
 }
@@ -819,6 +894,7 @@ void ChatWindow::shutDown() {
     scrollBar_ = nullptr;
     input_ = nullptr;
     panel_ = nullptr;
+    context_ = nullptr;
     buttons_.clear();
     approvalButtons_.clear();
     TWindow::shutDown();
@@ -899,6 +975,7 @@ void ChatWindow::update() {
         blocks.push_back({TranscriptBlock::Error, error_});
     }
     transcript_->setBlocks(std::move(blocks));
+    updateContext();
     drawView();
 }
 
@@ -936,7 +1013,7 @@ std::string ChatWindow::statusText() const {
 int ChatWindow::caterpillarColumn() const { return 2 + static_cast<int>(strwidth(statusText())) + 2; }
 
 int ChatWindow::caterpillarWidth() const {
-    return statusRow_ < 0 ? 0 : std::max(0, size.x - 2 - caterpillarColumn());
+    return statusRow_ < 0 ? 0 : std::max(0, size.x - 2 - contextWidth() - caterpillarColumn());
 }
 
 void ChatWindow::drawStatus() {
@@ -948,15 +1025,21 @@ void ChatWindow::drawStatus() {
                                  ? TColorAttr(TColor(TColorRGB(0xFF8080)), TColor(TColorRGB(kWindowBg)))
                                  : mapColor(6);
     const int width = size.x - 4;
+    const int context = contextWidth();
     TDrawBuffer b;
     b.moveChar(0, ' ', mapColor(6), static_cast<ushort>(width));
-    b.moveStr(0, statusText(), color);
+    b.moveStr(0, fit(statusText(), width - context), color);
+    if (context > 0) {
+        const std::string label = std::string(contextEstimated_ ? "~" : "") + _("context");
+        b.moveStr(static_cast<ushort>(width - kContextBar - 1 - strwidth(label)), label, mapColor(6));
+    }
     shownCaterpillar_ = caterpillar_.frame(std::chrono::steady_clock::now(), caterpillarWidth());
     if (!shownCaterpillar_.empty()) {
         b.moveStr(static_cast<ushort>(caterpillarColumn() - 2), shownCaterpillar_,
                   TColorAttr(TColor(TColorRGB(0x65AD4B)), TColor(TColorRGB(kWindowBg))));
     }
-    writeLine(2, static_cast<short>(statusRow_), static_cast<short>(width), 1, b);
+    // Stops short of the bar, which a window does not clip out of its own lines.
+    writeLine(2, static_cast<short>(statusRow_), static_cast<short>(context > 0 ? width - kContextBar : width), 1, b);
 }
 
 void ChatWindow::pickModel() {

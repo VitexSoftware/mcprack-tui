@@ -174,20 +174,42 @@ std::string chatTitle(const std::string &question) {
     return title;
 }
 
+namespace {
+
+bool hasCalls(const ChatMessage &m) {
+    return m.toolCalls.is_array() && !m.toolCalls.empty();
+}
+
+// What a message adds to the request; without tools their results are not sent.
+std::size_t messageBytes(const ChatMessage &m, bool withTools) {
+    if (!withTools) {
+        return m.role == "tool" ? 0 : m.content.size();
+    }
+    return m.content.size() +
+           (hasCalls(m) ? m.toolCalls.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).size() : 0);
+}
+
+// Three bytes a token is on the safe side for English and Czech.
+std::size_t messageTokens(const ChatMessage &m, bool withTools) {
+    return messageBytes(m, withTools) / 3 + 4;
+}
+
+} // namespace
+
+std::size_t estimateTokens(const std::vector<ChatMessage> &messages, std::size_t from, bool withTools) {
+    std::size_t total = 0;
+    for (std::size_t i = from; i < messages.size(); ++i) {
+        total += messageTokens(messages[i], withTools);
+    }
+    return total;
+}
+
 ChatContext requestMessages(const std::vector<ChatMessage> &messages, int maxTokens, bool withTools) {
     // The chat API refuses more than 200 messages or 600 000 characters.
     constexpr std::size_t kMaxMessages = 200;
     constexpr std::size_t kMaxBytes = 500000;
-    const auto hasCalls = [](const ChatMessage &m) { return m.toolCalls.is_array() && !m.toolCalls.empty(); };
-    const auto bytes = [&](const ChatMessage &m) -> std::size_t {
-        if (!withTools) {
-            return m.role == "tool" ? 0 : m.content.size();
-        }
-        return m.content.size() +
-               (hasCalls(m) ? m.toolCalls.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).size() : 0);
-    };
-    // Three bytes a token is on the safe side for English and Czech.
-    const auto tokens = [&](const ChatMessage &m) { return bytes(m) / 3 + 4; };
+    const auto bytes = [&](const ChatMessage &m) { return messageBytes(m, withTools); };
+    const auto tokens = [&](const ChatMessage &m) { return messageTokens(m, withTools); };
     // Results are counted with the calls which they answer.
     const auto entries = [&](const ChatMessage &m) -> std::size_t {
         return m.role == "tool" ? 0 : hasCalls(m) ? 1 + m.toolCalls.size() : 1;

@@ -78,6 +78,10 @@ private:
     std::string callLabel(const nlohmann::json &call) const;
     std::string toolTitle(const nlohmann::json &call) const;
     void layout();
+    int modelMaxInput() const; // of the model in use; 0 = not told
+    int contextWidth() const;  // cells of the status row the context takes
+    void updateContext();
+    void measureContext(int promptTokens, int completionTokens);
     // The input, or the Deny button while a tool waits for permission.
     void focusDefault();
     // Rings the terminal bell.
@@ -126,7 +130,12 @@ private:
     RunOutcome outcome_;
     std::chrono::steady_clock::time_point sentAt_;
     int statusRow_ = -1;
+    tvw::ProgressBar *context_ = nullptr;
+    int contextTokens_ = -1;        // as the server counted them; -1 = not told
+    std::size_t measured_ = 0;      // messages which contextTokens_ covers
+    bool contextEstimated_ = false; // part of the shown value is a guess
     bool viewable_ = false; // the waiting call can be read in full
+    std::chrono::steady_clock::time_point askedAt_{}; // when the last question appeared
     bool shownAsking_ = false; // the title marks a waiting window
     Caterpillar caterpillar_;
     std::string shownCaterpillar_;

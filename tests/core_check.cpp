@@ -439,6 +439,8 @@ void checkChatStore(const std::filesystem::path &dir) {
     c.messages = {{"user", "q"}, {"assistant", "half", true, 1234}};
     c.messages[0].time = 1700000000;
     c.messages[1].firstTextMs = 56;
+    CHECK(estimateTokens(c.messages, 0, false) == 9 && estimateTokens(c.messages, 1, false) == 5);
+    CHECK(estimateTokens(c.messages, 2, false) == 0);
     CHECK(store.save(c).empty());
     CHECK(!c.id.empty() && c.created > 0);
 
