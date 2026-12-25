@@ -9,7 +9,7 @@
 namespace mcpracktui {
 
 namespace {
-enum Line : std::size_t { kUrl, kHealth, kUser, kRole, kMfa, kServers, kClient, kLlm, kPending, kLines };
+enum Line : std::size_t { kUrl, kHealth, kUser, kRole, kMfa, kServers, kModels, kSkills, kClient, kLlm, kPending, kLines };
 } // namespace
 
 StatusView::StatusView(ApiClient &client, AsyncApiQueue &queue, std::function<void(const ApiResponse &)> onUser)
@@ -58,6 +58,8 @@ void StatusView::reload() {
     lines_[kRole] = {_("Role"), "..."};
     lines_[kMfa] = {_("Two-factor login"), "..."};
     lines_[kServers] = {_("MCP servers"), "..."};
+    lines_[kModels] = {_("LLM models"), "..."};
+    lines_[kSkills] = {_("Agent Skills"), "..."};
     lines_[kClient] = {_("Recommended client"), "..."};
     lines_[kLlm] = {_("Recommended LLM"), "..."};
     show();
@@ -100,6 +102,23 @@ void StatusView::reload() {
         }
         set(kServers, std::string(_("subscribed")) + " " + std::to_string(selected) + ", " + _("allowed") + " " +
                           std::to_string(allowed) + ", " + _("in the catalog") + " " + std::to_string(r.data.size()));
+    });
+    ask({"GET", "/me/llm/models", nullptr, false}, [this](const ApiResponse &r) {
+        set(kModels, !r.ok              ? r.error
+                     : r.data.is_array() ? std::string(_("available")) + " " + std::to_string(r.data.size())
+                                         : std::string(_("The server returned an unexpected answer.")));
+    });
+    ask({"GET", "/me/skill-selections", nullptr, false}, [this](const ApiResponse &r) {
+        if (!r.ok || !r.data.is_array()) {
+            set(kSkills, r.ok ? std::string(_("The server returned an unexpected answer.")) : r.error);
+            return;
+        }
+        int selected = 0;
+        for (const auto &s : r.data) {
+            selected += jsonToBool(s, "selected") ? 1 : 0;
+        }
+        set(kSkills, std::string(_("selected")) + " " + std::to_string(selected) + ", " + _("available") + " " +
+                         std::to_string(r.data.size()));
     });
     ask({"GET", "/me/agent", nullptr, false}, [this](const ApiResponse &r) {
         const auto llm = jsonAt(r.data, "llm");

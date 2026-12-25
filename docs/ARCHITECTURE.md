@@ -53,6 +53,9 @@ main ── AppShell (menu, windows, idle)
   `POST /api/v1/chat/tool` instead. `ChatWindow` runs the loop as a `Turn`: one
   model step, then its calls one by one, at most 15 steps. The server does not
   enforce approval, so no call is sent before `decide()` or an earlier *Always*.
+- While a turn is asking, `ApprovalPanel` and its buttons replace the input.
+  `viewable_` gates *Allow*: never allow a call which cannot be read in full.
+  `focusDefault()` focuses *Deny* then; never select the hidden input.
 - `requestMessages()` sends a tool result only together with its call, and
   answers a call which never ran, so that a stopped turn leaves a valid history.
 - `layout()` remembers the focus before placing the views: showing or hiding a

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mcpracktui/ApiClient.h"
+#include "mcpracktui/ApprovalPanel.h"
 #include "mcpracktui/Caterpillar.h"
 #include "mcpracktui/Chat.h"
 #include "mcpracktui/ChatInput.h"
@@ -77,6 +78,10 @@ private:
     std::string callLabel(const nlohmann::json &call) const;
     std::string toolTitle(const nlohmann::json &call) const;
     void layout();
+    // The input, or the Deny button while a tool waits for permission.
+    void focusDefault();
+    // Rings the terminal bell.
+    static void beep();
     void loadModels();
     void applyModels(const ApiResponse &response);
     void send();
@@ -108,6 +113,7 @@ private:
     TranscriptView *transcript_ = nullptr;
     TScrollBar *scrollBar_ = nullptr;
     ChatInput *input_ = nullptr;
+    ApprovalPanel *panel_ = nullptr; // instead of the input while asking
     std::vector<TView *> buttons_;
     std::vector<TView *> approvalButtons_; // Allow, Always, Deny, Stop
     std::unique_ptr<Turn> turn_;           // set while a group chat works
@@ -120,6 +126,8 @@ private:
     RunOutcome outcome_;
     std::chrono::steady_clock::time_point sentAt_;
     int statusRow_ = -1;
+    bool viewable_ = false; // the waiting call can be read in full
+    bool shownAsking_ = false; // the title marks a waiting window
     Caterpillar caterpillar_;
     std::string shownCaterpillar_;
     std::size_t shownBytes_ = 0;

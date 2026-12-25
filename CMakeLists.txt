@@ -101,6 +101,7 @@ add_executable(mcprack-tui
     source/CheckList.cpp
     source/ComparisonsWindow.cpp
     source/AppButton.cpp
+    source/ApprovalPanel.cpp
     source/AppDeskTop.cpp
     source/AppShell.cpp
     source/Benchmark.cpp

@@ -9,6 +9,7 @@
 
 #include <ctime>
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -60,6 +61,10 @@ std::string shortened(const std::string &text) {
     return text.substr(0, cut) + "...";
 }
 
+// Positions in approvalButtons_.
+constexpr std::size_t kAlways = 1;
+constexpr std::size_t kDeny = 2;
+
 // The font of the Linux console lacks some of the block characters.
 bool plainConsole() {
     const char *term = std::getenv("TERM");
@@ -85,6 +90,9 @@ ChatWindow::ChatWindow(const TRect &bounds, ApiClient &client, Conversation conv
     insert(transcript_);
     input_ = new ChatInput(TRect(0, 0, 10, 3));
     insert(input_);
+    panel_ = new ApprovalPanel(TRect(0, 0, 10, 3));
+    panel_->setState(sfVisible, False);
+    insert(panel_);
     const std::pair<const char *, ushort> buttons[] = {{_("Send"), cmChatSend},
                                                        {_("Stop"), cmChatStop},
                                                        {_("Model"), cmChatModel},
@@ -114,15 +122,27 @@ ChatWindow::ChatWindow(const TRect &bounds, ApiClient &client, Conversation conv
     update();
 }
 
-// Short windows (tiled, minimized) lose the buttons first, then input rows.
+// Short windows (tiled, minimized) lose the buttons first, then input rows. A
+// question about a tool keeps its buttons as long as there is room for them.
 void ChatWindow::layout() {
     const int w = size.x;
     const int h = size.y;
-    const bool buttons = h >= 12;
+    const bool asking = turn_ && turn_->asking;
     const bool body = h >= 6;
+    const bool buttons = asking ? body : h >= 12;
     const int buttonsTop = buttons ? h - 3 : h - 1;
-    const int inputTop = buttonsTop - (h >= 9 ? 3 : 1);
-    statusRow_ = body ? inputTop - 1 : -1;
+    int inputTop = buttonsTop - (h >= 9 ? 3 : 1);
+    bool transcript = body;
+    if (asking) {
+        // The panel takes the place of the input and some of the transcript,
+        // all of it when what would be left is of no use.
+        inputTop = std::max(1, buttonsTop - 6);
+        if (inputTop < 4) {
+            inputTop = 1;
+            transcript = false;
+        }
+    }
+    statusRow_ = transcript ? inputTop - 1 : -1;
     // Placing a view may move the focus, so remember where it was first.
     TView *const focused = current;
     const auto place = [](TView *view, bool visible, TRect r) {
@@ -133,14 +153,42 @@ void ChatWindow::layout() {
             view->setState(sfVisible, False);
         }
     };
-    place(scrollBar_, body, TRect(w - 1, 1, w, statusRow_));
-    place(transcript_, body, TRect(1, 1, w - 1, statusRow_));
-    place(input_, body, TRect(1, inputTop, w - 1, buttonsTop));
-    const bool asking = turn_ && turn_->asking;
+    place(scrollBar_, transcript, TRect(w - 1, 1, w, statusRow_));
+    place(transcript_, transcript, TRect(1, 1, w - 1, statusRow_));
+    place(input_, body && !asking, TRect(1, inputTop, w - 1, buttonsTop));
+    place(panel_, body && asking, TRect(1, inputTop, w - 1, buttonsTop));
+    // Always is not offered for a destructive or unknown tool.
+    bool destructive = false;
+    bool always = false;
+    if (asking) {
+        const auto function = jsonAt(turn_->calls[turn_->next], "function");
+        const std::string name = jsonToString(jsonAt(function, "name"));
+        const auto meta = toolInfo(turn_->meta, name);
+        const std::string server = jsonToString(jsonAt(meta, "server"));
+        const std::string tool = jsonToString(jsonAt(meta, "tool_name"));
+        destructive = jsonToBool(meta, "destructive");
+        always = !toolGrantKey(meta, name).empty();
+        panel_->set(showHidden(sanitize(server.empty() || tool.empty() ? name : server + ": " + tool)),
+                    showHidden(sanitize(jsonToString(jsonAt(function, "arguments")))), destructive, transcript);
+    }
+    // Nothing is allowed unseen: a minimized window shows nothing, and a low
+    // one may have cut the arguments with no transcript to read them in.
+    viewable_ = asking && body && (transcript || panel_->showsAll());
     const auto row = [&](const std::vector<TView *> &views, bool visible) {
-        const int width = std::max(4, std::min(11, (w - 2) / static_cast<int>(views.size())));
+        const auto offered = [&](TView *view) {
+            if (view == approvalButtons_[kAlways]) {
+                return always && viewable_;
+            }
+            return view != approvalButtons_[0] || viewable_;
+        };
+        const auto count = std::count_if(views.begin(), views.end(), offered);
+        const int width = std::max(4, std::min(11, (w - 2) / static_cast<int>(count)));
         int x = 1;
         for (TView *view : views) {
+            if (!offered(view)) {
+                view->setState(sfVisible, False);
+                continue;
+            }
             place(view, visible, TRect(x, buttonsTop, x + width, h - 1));
             x += width;
         }
@@ -152,7 +200,31 @@ void ChatWindow::layout() {
     if (focused != nullptr && (focused->state & sfVisible) != 0) {
         focused->select();
     } else if (body) {
+        focusDefault();
+    }
+    if (asking != shownAsking_) {
+        shownAsking_ = asking;
+        updateTitle();
+        if (asking) {
+            beep();
+        }
+    }
+}
+
+// A button is pressed by Space only, so an Enter typed into the input cannot
+// answer a question which has just appeared.
+void ChatWindow::focusDefault() {
+    if (turn_ && turn_->asking) {
+        approvalButtons_[kDeny]->select();
+    } else {
         input_->select();
+    }
+}
+
+void ChatWindow::beep() {
+    if (std::FILE *tty = std::fopen("/dev/tty", "w")) {
+        std::fputc('\a', tty);
+        std::fclose(tty);
     }
 }
 
@@ -517,8 +589,7 @@ void ChatWindow::addResult(const std::string &content) {
 }
 
 void ChatWindow::decide(unsigned short command) {
-    // A minimized window shows nothing, so nothing can be allowed in it.
-    if (!turn_ || !turn_->asking || (command != cmChatDeny && statusRow_ < 0)) {
+    if (!turn_ || !turn_->asking || (command != cmChatDeny && !viewable_)) {
         return;
     }
     if (command == cmChatDeny) {
@@ -747,6 +818,7 @@ void ChatWindow::shutDown() {
     transcript_ = nullptr;
     scrollBar_ = nullptr;
     input_ = nullptr;
+    panel_ = nullptr;
     buttons_.clear();
     approvalButtons_.clear();
     TWindow::shutDown();
@@ -758,6 +830,7 @@ void ChatWindow::discard() {
     queue_.cancel();
     report(_("conversation deleted"));
     turn_.reset();
+    layout(); // takes the question about a tool away
     stream_.reset(); // stays visible: hidden, it would keep the focus when destroyed
 }
 
@@ -774,7 +847,7 @@ void ChatWindow::save() {
 void ChatWindow::updateTitle() {
     delete[] title;
     const std::string text = conversation_.title.empty() ? std::string(_("New chat")) : sanitize(conversation_.title);
-    title = newStr(text);
+    title = newStr(turn_ && turn_->asking ? "(?) " + text : text);
     if (frame != nullptr) {
         frame->drawView();
     }
@@ -994,11 +1067,11 @@ void ChatWindow::handleEvent(TEvent &event) {
     switch (event.message.command) {
     case cmChatSend:
         send();
-        input_->select();
+        focusDefault();
         break;
     case cmChatStop:
         stop();
-        input_->select();
+        focusDefault();
         break;
     case cmChatModel:
         pickModel();
@@ -1010,7 +1083,7 @@ void ChatWindow::handleEvent(TEvent &event) {
     case cmChatAllowAlways:
     case cmChatDeny:
         decide(event.message.command);
-        input_->select();
+        focusDefault();
         break;
     case cmChatCopy:
         copyAnswer();

@@ -77,10 +77,15 @@ the servers in one of your groups. Groups are created on the *Groups* page of th
 web interface. The token needs the `chat:access` and `llm:access` scopes. The server must provide
 the `/api/v1/groups` and `/api/v1/chat` endpoints.
 
-A tool never runs by itself. The call and its arguments are shown with the
-buttons *Allow*, *Always*, *Deny* and *Stop*; *LLM → Allow* or *Deny the tool
-call* do the same from the keyboard. *Always* holds for that tool in that window
-and is not offered for a destructive one. The approval is asked by this client:
+A tool never runs by itself. A framed panel takes the place of the input and
+shows the call and its arguments, yellow, or red for a destructive tool, with the
+buttons *Allow*, *Always*, *Deny* and *Stop*. The window title gets `(?)` and the
+terminal bell rings. *Deny* has the focus and only Space presses it, so an Enter
+typed into the message answers nothing; *LLM → Allow* or *Deny the tool call* do
+the same from the menu. *Always* holds for that tool in that window and is not
+offered for a destructive one. A call which a low window cannot show in full,
+neither in the panel nor in the transcript, can only be denied until the window
+is enlarged. The approval is asked by this client:
 the server runs whatever a token with `chat:access` sends it. The answer arrives
 at once, not word by word. The group and the tool calls are saved with the chat.
 
