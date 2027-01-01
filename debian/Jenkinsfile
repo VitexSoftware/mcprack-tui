@@ -10,7 +10,7 @@ String[] distributions = [
     'debian:forky',
     'ubuntu:jammy',
     'ubuntu:noble',
-    // 'ubuntu:resolute',    // build dependency tvterm-core-dev not available, vitex#433
+    'ubuntu:resolute',
 ]
 
 String vendor = 'vitexsoftware'
